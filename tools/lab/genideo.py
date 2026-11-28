@@ -29,6 +29,8 @@ usage: python3 -I tools/lab/genideo.py [--kinds lanes,arena,...] [--n 4] [--outd
   Every name starts with gen_, so abl.sh's default list never changes; sprt.py does not use this family.
   Seeds: seed-base + 100000 x kind + 1000 x i + attempt (7,000,000+; gen_u uses 5,000,000+, gen_up 6,000,000+).
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import argparse
 import json
 import os
@@ -44,7 +46,7 @@ import mapfeat  # noqa: E402
 FLOOR, WALL, HOLE, BUSH, ALTAR = G.FLOOR, G.WALL, G.HOLE, G.BUSH, G.ALTAR
 WOLF, ELK, GEM, GOLD, MONO, GOLEM = G.WOLF, G.ELK, G.GEM, G.GOLD, G.MONO, G.GOLEM
 REPO_MAPS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'maps')
-INSTALL = '/data/USER/work301/maps'
+INSTALL = (NOVA_DATA + '/work301/maps')
 CH = {'w': WOLF, 'e': ELK, 'g': GEM, '$': GOLD, 'M': MONO, 'G': GOLEM}
 
 # small groups as rows of characters ('.' = no camp); every camp of a template is 4-connected to the others
@@ -535,7 +537,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--kinds', default=','.join(KINDS))
     ap.add_argument('--n', type=int, default=4)
-    ap.add_argument('--outdir', default='/data/USER/genmaps_i')
+    ap.add_argument('--outdir', default=(NOVA_DATA + '/genmaps_i'))
     ap.add_argument('--seed-base', type=int, default=7000000)
     ap.add_argument('--repo-maps', action='store_true')
     ap.add_argument('--install', action='store_true')

@@ -14,6 +14,8 @@ Prints, all with file:line so you can open exactly what you need:
   HISTORY    closed-idea rows (docs/claude_archive.md, CLAUDE.md) and report/board/queue lines naming it, newest first
 For a flag NAME: where it is defined and its value, which functions read it, and the HISTORY lines.
 Reads only text files (a fraction of a second; the per-bot index is cached in /data/USER/st/card/)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME  # machine paths: .env at the repo root
 import glob
 import json
 import os
@@ -26,15 +28,15 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 from codeindex import code, index_file  # noqa: E402
 
-REP = "/homes/USER/condor-work/reports"
-CACHE = "/data/USER/st/card"
+REP = (NOVA_HOME + "/condor-work/reports")
+CACHE = (NOVA_DATA + "/st/card")
 KW = set("if for while switch return sizeof static_cast reinterpret_cast const_cast decltype alignof catch else case new delete "
          "defined int long short char unsigned bool void auto float double".split())
 
 
 def live_bot():
     try:
-        return open("/data/USER/st/bq/live.txt").readline().split()[1]
+        return open((NOVA_DATA + "/st/bq/live.txt")).readline().split()[1]
     except (OSError, IndexError):
         sys.exit("card: no live.txt; pass --bot")
 
@@ -111,7 +113,7 @@ def history(name, mx):
         if (f, ln[:80]) in seen:
             continue
         seen.add((f, ln[:80]))
-        res.append(f"  {'closed ' if k == 0 else ''}{f.replace('/homes/USER/', '~/')}:{n}  {short(ln, name, 230)}")
+        res.append(f"  {'closed ' if k == 0 else ''}{f.replace(NOVA_HOME + '/', '~/')}:{n}  {short(ln, name, 230)}")
         if len(res) >= mx:
             break
     return res
@@ -228,7 +230,7 @@ def main():
     if not os.path.isdir(src):
         sys.exit(f"card: no {src}")
     try:  # 11 Nov (RC X325: a ship moved live mid-read): name the bot every card reads, and its version when it is live
-        lv = open("/data/USER/st/bq/live.txt").readline().split()
+        lv = open((NOVA_DATA + "/st/bq/live.txt")).readline().split()
         tag = f"live {lv[0]}, since {lv[2]}" if lv[1:2] == [bot] else f"NOT live; live is {lv[0]} {lv[1]}"
     except (OSError, IndexError):
         tag = "live unknown"

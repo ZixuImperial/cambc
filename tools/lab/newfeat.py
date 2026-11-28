@@ -16,12 +16,14 @@ usage: python3 -I tools/lab/newfeat.py check BOT BASE [--maps 20]
   (3) cxeident BASE BOT --maps N (N x 2 seats): flag 0 plays exactly as BASE. Prints PASS or FAIL per step and overall.
 Then: tools/lab/firecount.py BOT "FLAG_BITS=1" for a firing count, then armq.py add.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_REPO  # machine paths: .env at the repo root
 import os
 import re
 import subprocess
 import sys
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 LAB = f"{REPO}/tools/lab"
 sys.path.insert(0, LAB)
 MAGIC_RE = re.compile(r"inline\s+(?:const\s+)?(?:constexpr\s+)?(?:volatile\s+)?int\s+\w+_TAB\s*\[[^\]]*\]\s*=\s*\{\s*(0x[0-9A-Fa-f]+)")

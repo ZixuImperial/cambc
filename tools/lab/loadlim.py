@@ -13,10 +13,12 @@ Keys and defaults (16-core HOST; the 4 Nov crash was at load 48 with no CPU weig
   pause_psi           60   loadguard: cpu pressure (/proc/pressure/cpu some avg10, %) that must hold too: load alone overstates use here
   resume_load         44   loadguard: resume once the load is under this and the pressure under half pause_psi for 60 s
 usage: python3 -I tools/lab/loadlim.py            (prints the limits in force)"""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import os
 import sys
 
-FILE = "/data/USER/st/bq/load_limits"
+FILE = (NOVA_DATA + "/st/bq/load_limits")
 DEFAULTS = {"load_max": 48, "load_max_remote": 64, "cxe_build_load": 40, "cxe_build_load_hi": 34,
             "pause_load": 64, "hold_load": 96, "pause_psi": 60, "resume_load": 44, "resume_psi": 50}
 

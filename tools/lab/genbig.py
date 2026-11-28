@@ -41,6 +41,8 @@ usage: python3 tools/lab/genbig.py [--family fresh|patho|gate|gate2..gate9] [--n
   never the NFS Condor project: the home dir has an inode quota). Every name starts with gen_, so abl.sh's default
   list (and with it every h2h result) does not change. Rerunning keeps existing maps; --only N... rebuilds single maps.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, maps_or_repo  # machine paths: .env at the repo root
 import argparse
 import json
 import multiprocessing
@@ -53,14 +55,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import genmaps as G  # noqa: E402
 import mapfeat  # noqa: E402
 
-INSTALL = "/data/USER/work301/maps"
+INSTALL = maps_or_repo(NOVA_DATA + "/work301/maps")
 # seed = base + 1000 i + attempt: fresh uses 701000..1099039 for 400 maps, patho starts at 3001000, so no two maps of
 # any family (genmaps: 1000..45039 held-out, 501000..545039 dev) share a random stream unless fresh grows past 2299 maps
-FAMILY = {"fresh": ("gen_s_", 700000, "/data/USER/genmaps_s"), "patho": ("gen_p_", 3000000, "/data/USER/genmaps_p"),
-          "gate": ("gen_g_", 4000000, "/data/USER/genmaps_g"), "gate2": ("gen_g2_", 4500000, "/data/USER/genmaps_g2"),
-          "gate3": ("gen_g3_", 8000000, "/data/USER/genmaps_g3")}
+FAMILY = {"fresh": ("gen_s_", 700000, (NOVA_DATA + "/genmaps_s")), "patho": ("gen_p_", 3000000, (NOVA_DATA + "/genmaps_p")),
+          "gate": ("gen_g_", 4000000, (NOVA_DATA + "/genmaps_g")), "gate2": ("gen_g2_", 4500000, (NOVA_DATA + "/genmaps_g2")),
+          "gate3": ("gen_g3_", 8000000, (NOVA_DATA + "/genmaps_g3"))}
 for _n in range(4, 10):  # further held-out gate batches, each with its own seed range (40 maps use < 41,000 seeds)
-    FAMILY[f"gate{_n}"] = (f"gen_g{_n}_", 8000000 + 500000 * (_n - 3), f"/data/USER/genmaps_g{_n}")
+    FAMILY[f"gate{_n}"] = (f"gen_g{_n}_", 8000000 + 500000 * (_n - 3), f"{NOVA_DATA}/genmaps_g{_n}")
 
 
 def install(src, dst):
@@ -70,7 +72,7 @@ def install(src, dst):
         return False
     shutil.copyfile(src, dst)
     return True
-CUSTOM = "/data/USER/genmaps_c"
+CUSTOM = (NOVA_DATA + "/genmaps_c")
 
 
 def recipes(n):

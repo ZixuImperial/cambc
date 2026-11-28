@@ -13,6 +13,8 @@ Numbers are means per game; "gap" = us minus them; [lo, hi] = 95% CI over maps (
 difference beyond noise (|z| >= 3). Loss patterns are tags with fixed thresholds, shown as the share of losses vs the
 share of wins that carry them: only a tag much more common in losses points at a cause.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, maps_or_repo  # machine paths: .env at the repo root
 import collections
 import math
 import os
@@ -27,13 +29,13 @@ import map26a  # noqa: E402
 import mapfeat  # noqa: E402
 
 CP = (150, 300, 500, 800, 1000)
-MAPS = "/data/USER/work301/maps"
+MAPS = maps_or_repo(NOVA_DATA + "/work301/maps")
 _mf = {}
 
 
-META_DIRS = ["/data/USER/genmaps_s", "/data/USER/genmaps_p", "/data/USER/genmaps_c", "/data/USER/genmaps",
-             "/data/USER/genmaps_dev"]
-FEAT_CACHE = "/data/USER/mapfeat_cache.json"  # {content hash-v<mapfeat.VERSION>: mapfeat.analyse(...)}
+META_DIRS = [(NOVA_DATA + "/genmaps_s"), (NOVA_DATA + "/genmaps_p"), (NOVA_DATA + "/genmaps_c"), (NOVA_DATA + "/genmaps"),
+             (NOVA_DATA + "/genmaps_dev")]
+FEAT_CACHE = (NOVA_DATA + "/mapfeat_cache.json")  # {content hash-v<mapfeat.VERSION>: mapfeat.analyse(...)}
 
 
 def mapfeats(path):

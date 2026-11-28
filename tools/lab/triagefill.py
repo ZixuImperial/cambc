@@ -10,6 +10,8 @@ version and side and t_fill so the rows are known to come from here. A game that
 losstable then shows it triaged with its cause tags; critgame's LIGHT step can pick it.
 usage: python3 -I tools/lab/triagefill.py [--per 40] [--loop [--every 300]] [--dry]
 Log: /data/USER/st/crit/triagefill.log."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import csv
 import json
 import os
@@ -17,11 +19,11 @@ import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 sys.path.insert(0, os.path.join(REPO, "tools/lab"))
-CRIT = "/data/USER/st/crit"
+CRIT = (NOVA_DATA + "/st/crit")
 LOG = f"{CRIT}/triagefill.log"
-SET = "/data/USER/plat/crit_auto"
+SET = (NOVA_DATA + "/plat/crit_auto")
 
 
 def say(m):

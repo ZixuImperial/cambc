@@ -41,6 +41,8 @@ CLI: python3 -I tools/lab/rarebank.py status          (per waiting line: familie
      python3 -I tools/lab/rarebank.py report          (write the report now)
      python3 -I tools/lab/rarebank.py gate BOT        (what shipwatch would decide for bots/BOT/SHIPCHECK)
 Env for tests: RAREBANK_Q (bq dir), RAREBANK_ROOT (bank root), RAREBANK_REPO (repo with bots/)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import fcntl
 import glob
 import hashlib
@@ -54,9 +56,9 @@ import time
 
 LAB = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, LAB)
-Q = os.environ.get("RAREBANK_Q", "/data/USER/st/bq")
-ROOT = os.environ.get("RAREBANK_ROOT", "/data/USER/st/rarebank")
-REPO = os.environ.get("RAREBANK_REPO", "/homes/USER/cambc")
+Q = os.environ.get("RAREBANK_Q", (NOVA_DATA + "/st/bq"))
+ROOT = os.environ.get("RAREBANK_ROOT", (NOVA_DATA + "/st/rarebank"))
+REPO = os.environ.get("RAREBANK_REPO", NOVA_REPO)
 LOG = os.path.join(Q, "rarebank.log")
 S0 = float(os.environ.get("RAREBANK_S0", 0.5))
 
@@ -126,7 +128,7 @@ def parent_slug(slug):
     return None
 
 
-CLASS_FILE = "/data/USER/st/bq/rarebank_class.tsv"  # 11 Nov (Builder: DMW/CXR want only DOM-trigger maps): SLUG_PREFIX<TAB>mapclass condition
+CLASS_FILE = (NOVA_DATA + "/st/bq/rarebank_class.tsv")  # 11 Nov (Builder: DMW/CXR want only DOM-trigger maps): SLUG_PREFIX<TAB>mapclass condition
 _cls = {}
 
 
@@ -288,7 +290,7 @@ def resume_of(idx, cand, base):
     return None
 
 
-S0_FILE = "/data/USER/st/bq/rarebank_s0.tsv"  # 12 Nov (Builder, jkc3): SLUG_PREFIX<TAB>share<TAB>source: a measured prior share per line
+S0_FILE = (NOVA_DATA + "/st/bq/rarebank_s0.tsv")  # 12 Nov (Builder, jkc3): SLUG_PREFIX<TAB>share<TAB>source: a measured prior share per line
 
 
 def s0_of(slug):

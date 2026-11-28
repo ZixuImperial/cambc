@@ -8,6 +8,8 @@ Guards (any one sends the whole batch back to Condor, as before):
   - a build or game failure
 Interim looks run at the same shares of the batch as on Condor (condab LOOKS), so early stops behave the same.
 Games take the machine-wide cxe slots (CXE_SLOTS, default 8), shared by every caller."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME  # machine paths: .env at the repo root
 import json
 import math
 import os
@@ -27,7 +29,7 @@ import cxebuild  # noqa: E402
 
 STATUS = os.path.join(cxebuild.ROOT, "STATUS")
 XMAPS = os.path.join(cxebuild.ROOT, "xmaps")
-WS_MAPS = "/data/USER/ablproj_4.0.0/maps"
+WS_MAPS = (NOVA_DATA + "/ablproj_4.0.0/maps")
 
 
 def unpack(xmaps):
@@ -239,8 +241,8 @@ def _spot_play(sd, games, paths, bots, jobs, sample):
 
 
 _SPOT_NOTE = {}  # spot dir -> where its CLI side played (spot_check adds it to engine.txt)
-SPOT_RUNS = "/homes/USER/condor-runs/cxespot"  # nodes read /homes, not /data
-NODE_CLI = "/homes/USER/condor-work/bin"  # the CLIs on /homes (cambc500 byte-identical to /data's cambc500)
+SPOT_RUNS = (NOVA_HOME + "/condor-runs/cxespot")  # nodes read /homes, not /data
+NODE_CLI = (NOVA_HOME + "/condor-work/bin")  # the CLIs on /homes (cambc500 byte-identical to /data's cambc500)
 
 
 def _spot_pilot(sd, games, paths, wasm, sample):
@@ -346,7 +348,7 @@ wait
 def _spot_cli_local(sd, games, paths, wasm, jobs, sample):
     """The old local CLI side: each game on this machine, in one of cxerun's machine-wide local game slots."""
     import concurrent.futures as cf
-    env = dict(os.environ, CAMBC_WASMTIME_CACHE=os.environ.get("CAMBC_WASMTIME_CACHE", "/data/USER/wtcache"))
+    env = dict(os.environ, CAMBC_WASMTIME_CACHE=os.environ.get("CAMBC_WASMTIME_CACHE", (NOVA_DATA + "/wtcache")))
 
     def one(j):
         a, b, m = games[j - 1]
@@ -467,7 +469,7 @@ def spot_check(out, games, got, paths, bots, record, jobs, head, pre=None):
     return not bad, note
 
 
-RT_HOME = "/homes/USER/condor-runs/cxe"  # nodes read /homes, not /data
+RT_HOME = (NOVA_HOME + "/condor-runs/cxe")  # nodes read /homes, not /data
 
 
 def so_in_use():
@@ -477,7 +479,7 @@ def so_in_use():
     import re
     sys.path.insert(0, os.path.join(os.path.dirname(HERE), "lab"))
     import quotaguard
-    runs = "/homes/USER/condor-runs"
+    runs = (NOVA_HOME + "/condor-runs")
     dirs = set(quotaguard.pending_runs())
     args = quotaguard.condab_args()
     now = time.time()

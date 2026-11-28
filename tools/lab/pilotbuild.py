@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """pilotbuild BOT OUT.wasm [--debug]: a release (--debug: the CLI's debug) build of bots/BOT on a pilot, off this machine, in ~30 s. Tool builder, 2 Nov (flip.sh and trunkmerge each compiled here: load 56).
 Exit 0 with OUT written, else 1: the caller builds locally, which also shows any compile error."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_REPO  # machine paths: .env at the repo root
 import os
 import sys
 import tarfile
@@ -20,7 +22,7 @@ def main():
     with tarfile.open(os.path.join(run, "in.tgz"), "w:gz") as tf:
         for x in ("cambc.toml", "sdk", "cmake"):
             tf.add(os.path.join(M.WS, x), arcname="proj/" + x)
-        tf.add(os.path.join("/homes/USER/cambc/bots", bot, "src"), arcname=f"proj/bots/{bot}/src")
+        tf.add(os.path.join((NOVA_REPO + "/bots"), bot, "src"), arcname=f"proj/bots/{bot}/src")
     # 11 Nov (Builder b1844: each diag copy built locally, 8 clangs, load 45-62): 240 s was short behind the ship legs, so the fallback built
     # here anyway. Wait up to PILOTBUILD_WAIT_HI (900 s) while the load is over PILOTBUILD_LOAD (30); else PILOTBUILD_WAIT (240).
     try:

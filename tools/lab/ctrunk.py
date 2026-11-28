@@ -11,6 +11,8 @@ The report names it: "CTRUNK: h2h informational (owner 6 Nov)".
 
 usage (re-decide a finished shipcheck's stored rows, no games): python3 -I tools/lab/ctrunk.py TAG [TAG ...]
   prints the ctrunk verdict of bq/shipcheck_TAG.txt; it decides and submits nothing (to ship, re-arm with --lane ctrunk: games are reused)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import math
 import os
 import re
@@ -100,7 +102,7 @@ def main():
         sys.exit(__doc__)
     rc = 1
     for t in tags:
-        p = f"/data/USER/st/bq/shipcheck_{t}.txt"
+        p = f"{NOVA_DATA}/st/bq/shipcheck_{t}.txt"
         if not os.path.exists(p):
             print(f"{t}: no stored verdict")
             continue

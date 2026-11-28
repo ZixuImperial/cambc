@@ -22,6 +22,8 @@ spawn) jumps from any tile reached by walking and dashing to a walkable tile wit
 and dashes on from there. Version 1 (legacy=True, VERSION 1) blocked dashes over altars and stopped crystal reach at the
 landing tile; the map generators' validators keep it so that every existing seed builds the same map.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import glob
 import json
 import os
@@ -165,7 +167,7 @@ def dist_line(name, rows, k):
     return f'{name:5s} min {fmt(min(v))}  q1 {fmt(q[0])}  med {fmt(q[1])}  q3 {fmt(q[2])}  max {fmt(max(v))}'
 
 
-def compare(maps_dir='/data/USER/work301/maps'):
+def compare(maps_dir=(NOVA_DATA + '/work301/maps')):
     paths = sorted(glob.glob(os.path.join(maps_dir, '*.map26a')))
     rows = [analyse_path(p) for p in paths]
     pool = [r for r in rows if r['map'][:2] in ('00', '01')]

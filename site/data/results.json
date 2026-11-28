@@ -1,0 +1,1484 @@
+{
+ "asOf": "2026-11-26",
+ "total": 831,
+ "us": {
+  "rank": 4,
+  "rating": 2771,
+  "matches": 4134,
+  "peak": {
+   "rating": 2828,
+   "rank": 3
+  }
+ },
+ "tournaments": [
+  {
+   "name": "Sprint 1",
+   "field": "601 teams",
+   "place": "Last 32",
+   "note": "Seeded 40th. Won four rounds, then lost 1-14 to the 8th seed.",
+   "date": "19 Oct",
+   "tone": ""
+  },
+  {
+   "name": "Sprint 2",
+   "field": "692 teams",
+   "place": "Last 64",
+   "note": "Seeded 77th. Won three rounds, then lost 0-15 to the 13th seed.",
+   "date": "25 Oct",
+   "tone": ""
+  },
+  {
+   "name": "Sprint 3",
+   "field": "713 teams",
+   "place": "Last 32",
+   "note": "Seeded 27th. Won four rounds, then lost 7-8 to the 6th seed.",
+   "date": "1 Nov",
+   "tone": ""
+  },
+  {
+   "name": "Intl Qualifiers",
+   "field": "504 teams",
+   "place": "Not eligible",
+   "note": "For international student teams only.",
+   "date": "4 Nov",
+   "tone": "na"
+  },
+  {
+   "name": "UK Qualifiers",
+   "field": "190 teams",
+   "place": "Won",
+   "note": "Seeded 1st. Won nine series and lost one, 175 games to 34.",
+   "date": "11 Nov",
+   "tone": "win"
+  },
+  {
+   "name": "Finals",
+   "field": "16 teams",
+   "place": "5th-6th",
+   "note": "Seeded 4th. Won two series, lost two, and went out level with test4.",
+   "date": "18 Nov",
+   "tone": "top"
+  }
+ ],
+ "finalists": [
+  {
+   "rank": 1,
+   "name": "Intercontinental Fish",
+   "rating": 3026,
+   "matches": 4398,
+   "route": "International",
+   "us": false
+  },
+  {
+   "rank": 2,
+   "name": "prism best fih",
+   "rating": 2970,
+   "matches": 4429,
+   "route": "International",
+   "us": false
+  },
+  {
+   "rank": 3,
+   "name": "Mite",
+   "rating": 2875,
+   "matches": 4589,
+   "route": "International",
+   "us": false
+  },
+  {
+   "rank": 4,
+   "name": "BattleCats",
+   "rating": 2771,
+   "matches": 4134,
+   "route": "UK",
+   "us": true
+  },
+  {
+   "rank": 5,
+   "name": "NEETCoders",
+   "rating": 2711,
+   "matches": 4607,
+   "route": "International",
+   "us": false
+  },
+  {
+   "rank": 7,
+   "name": "Trzy Kwaterki",
+   "rating": 2702,
+   "matches": 4616,
+   "route": "International",
+   "us": false
+  },
+  {
+   "rank": 8,
+   "name": "Claudus Maximus",
+   "rating": 2680,
+   "matches": 3262,
+   "route": "UK",
+   "us": false
+  },
+  {
+   "rank": 9,
+   "name": "test4",
+   "rating": 2639,
+   "matches": 3473,
+   "route": "International",
+   "us": false
+  },
+  {
+   "rank": 12,
+   "name": "Sponge(Albert and Bob)",
+   "rating": 2570,
+   "matches": 4336,
+   "route": "International",
+   "us": false
+  },
+  {
+   "rank": 13,
+   "name": "bentheboss",
+   "rating": 2534,
+   "matches": 4077,
+   "route": "UK",
+   "us": false
+  },
+  {
+   "rank": 14,
+   "name": "Team Kungarna",
+   "rating": 2529,
+   "matches": 4562,
+   "route": "UK",
+   "us": false
+  },
+  {
+   "rank": 15,
+   "name": "Nyx",
+   "rating": 2526,
+   "matches": 4507,
+   "route": "International",
+   "us": false
+  },
+  {
+   "rank": 17,
+   "name": "Rogue Lock Pickers",
+   "rating": 2462,
+   "matches": 4175,
+   "route": "UK",
+   "us": false
+  },
+  {
+   "rank": 18,
+   "name": "Astra La Vista (QS2isLaw)",
+   "rating": 2459,
+   "matches": 3918,
+   "route": "UK",
+   "us": false
+  },
+  {
+   "rank": 33,
+   "name": "VeryGood",
+   "rating": 2355,
+   "matches": 4571,
+   "route": "UK",
+   "us": false
+  },
+  {
+   "rank": 37,
+   "name": "smurphy",
+   "rating": 2315,
+   "matches": 4539,
+   "route": "UK",
+   "us": false
+  }
+ ],
+ "links": [],
+ "brackets": [
+  {
+   "note": "In-person finals at the Cambridge Union on 18 November 2026: 16 teams, double elimination, 21 games per pairing on unseen maps. Scores are games won. BattleCats went 2 and 2: wins over Rogue Lock Pickers (20-1) and Trzy Kwaterki (13-8), then losses to Intercontinental Fish (6-15) and, by a single game, to Claudus Maximus (10-11).",
+   "groups": [
+    {
+     "title": "Winners bracket and final",
+     "rounds": [
+      {
+       "round": "Round 1",
+       "matches": [
+        {
+         "a": "Intercontinental Fish",
+         "b": "smurphy",
+         "score": "21-0",
+         "winner": "Intercontinental Fish"
+        },
+        {
+         "a": "test4",
+         "b": "Sponge(Albert and Bob)",
+         "score": "13-8",
+         "winner": "test4"
+        },
+        {
+         "a": "BattleCats",
+         "b": "Rogue Lock Pickers",
+         "score": "20-1",
+         "winner": "BattleCats"
+        },
+        {
+         "a": "Trzy Kwaterki",
+         "b": "Team Kungarna",
+         "score": "14-7",
+         "winner": "Trzy Kwaterki"
+        },
+        {
+         "a": "prism best fih",
+         "b": "VeryGood",
+         "score": "20-1",
+         "winner": "prism best fih"
+        },
+        {
+         "a": "Claudus Maximus",
+         "b": "Nyx",
+         "score": "13-8",
+         "winner": "Claudus Maximus"
+        },
+        {
+         "a": "Mite",
+         "b": "Astra La Vista (QS2isLaw)",
+         "score": "21-0",
+         "winner": "Mite"
+        },
+        {
+         "a": "NEETCoders",
+         "b": "bentheboss",
+         "score": "16-5",
+         "winner": "NEETCoders"
+        }
+       ]
+      },
+      {
+       "round": "Quarter-finals",
+       "matches": [
+        {
+         "a": "Intercontinental Fish",
+         "b": "test4",
+         "score": "21-0",
+         "winner": "Intercontinental Fish"
+        },
+        {
+         "a": "BattleCats",
+         "b": "Trzy Kwaterki",
+         "score": "13-8",
+         "winner": "BattleCats"
+        },
+        {
+         "a": "prism best fih",
+         "b": "Claudus Maximus",
+         "score": "17-4",
+         "winner": "prism best fih"
+        },
+        {
+         "a": "Mite",
+         "b": "NEETCoders",
+         "score": "15-6",
+         "winner": "Mite"
+        }
+       ]
+      },
+      {
+       "round": "Semi-finals",
+       "matches": [
+        {
+         "a": "Intercontinental Fish",
+         "b": "BattleCats",
+         "score": "15-6",
+         "winner": "Intercontinental Fish"
+        },
+        {
+         "a": "Mite",
+         "b": "prism best fih",
+         "score": "11-10",
+         "winner": "Mite"
+        }
+       ]
+      },
+      {
+       "round": "Winners final",
+       "matches": [
+        {
+         "a": "Mite",
+         "b": "Intercontinental Fish",
+         "score": "12-9",
+         "winner": "Mite"
+        }
+       ]
+      },
+      {
+       "round": "Grand final",
+       "matches": [
+        {
+         "a": "prism best fih",
+         "b": "Mite",
+         "score": "12-9",
+         "winner": "prism best fih"
+        }
+       ]
+      },
+      {
+       "round": "Final reset",
+       "matches": [
+        {
+         "a": "prism best fih",
+         "b": "Mite",
+         "score": "14-7",
+         "winner": "prism best fih"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Losers bracket",
+     "rounds": [
+      {
+       "round": "Losers round 1",
+       "matches": [
+        {
+         "a": "Sponge(Albert and Bob)",
+         "b": "smurphy",
+         "score": "16-5",
+         "winner": "Sponge(Albert and Bob)"
+        },
+        {
+         "a": "Team Kungarna",
+         "b": "Rogue Lock Pickers",
+         "score": "15-6",
+         "winner": "Team Kungarna"
+        },
+        {
+         "a": "Nyx",
+         "b": "VeryGood",
+         "score": "14-7",
+         "winner": "Nyx"
+        },
+        {
+         "a": "bentheboss",
+         "b": "Astra La Vista (QS2isLaw)",
+         "score": "12-9",
+         "winner": "bentheboss"
+        }
+       ]
+      },
+      {
+       "round": "Losers round 2",
+       "matches": [
+        {
+         "a": "Claudus Maximus",
+         "b": "Sponge(Albert and Bob)",
+         "score": "13-8",
+         "winner": "Claudus Maximus"
+        },
+        {
+         "a": "NEETCoders",
+         "b": "Team Kungarna",
+         "score": "15-6",
+         "winner": "NEETCoders"
+        },
+        {
+         "a": "test4",
+         "b": "Nyx",
+         "score": "16-5",
+         "winner": "test4"
+        },
+        {
+         "a": "Trzy Kwaterki",
+         "b": "bentheboss",
+         "score": "18-3",
+         "winner": "Trzy Kwaterki"
+        }
+       ]
+      },
+      {
+       "round": "Losers round 3",
+       "matches": [
+        {
+         "a": "Claudus Maximus",
+         "b": "NEETCoders",
+         "score": "11-10",
+         "winner": "Claudus Maximus"
+        },
+        {
+         "a": "test4",
+         "b": "Trzy Kwaterki",
+         "score": "14-7",
+         "winner": "test4"
+        }
+       ]
+      },
+      {
+       "round": "Losers round 4",
+       "matches": [
+        {
+         "a": "Claudus Maximus",
+         "b": "BattleCats",
+         "score": "11-10",
+         "winner": "Claudus Maximus"
+        },
+        {
+         "a": "prism best fih",
+         "b": "test4",
+         "score": "18-3",
+         "winner": "prism best fih"
+        }
+       ]
+      },
+      {
+       "round": "Losers semi-final",
+       "matches": [
+        {
+         "a": "prism best fih",
+         "b": "Claudus Maximus",
+         "score": "18-3",
+         "winner": "prism best fih"
+        }
+       ]
+      },
+      {
+       "round": "Losers final",
+       "matches": [
+        {
+         "a": "prism best fih",
+         "b": "Intercontinental Fish",
+         "score": "11-10",
+         "winner": "prism best fih"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "placings": [
+    [
+     "1st",
+     "prism best fih"
+    ],
+    [
+     "2nd",
+     "Mite"
+    ],
+    [
+     "3rd",
+     "Intercontinental Fish"
+    ],
+    [
+     "4th",
+     "Claudus Maximus"
+    ],
+    [
+     "5th-6th",
+     "BattleCats, test4"
+    ],
+    [
+     "7th-8th",
+     "NEETCoders, Trzy Kwaterki"
+    ]
+   ],
+   "title": "Finals bracket",
+   "tree": {
+    "cols": [
+     "Round 1",
+     "Round 2",
+     "Round 3",
+     "Round 4",
+     "Round 5",
+     "Round 6",
+     "Round 7",
+     "Grand final",
+     "Final reset"
+    ],
+    "labels": [
+     {
+      "text": "Winners bracket",
+      "col": 0,
+      "y": -0.42
+     },
+     {
+      "text": "Losers bracket",
+      "col": 1,
+      "y": 8.68
+     }
+    ],
+    "matches": [
+     {
+      "n": 1,
+      "col": 0,
+      "y": 0,
+      "from": [],
+      "a": "Intercontinental Fish",
+      "b": "smurphy",
+      "sa": 1,
+      "sb": 16,
+      "score": "21-0",
+      "winner": "Intercontinental Fish"
+     },
+     {
+      "n": 2,
+      "col": 0,
+      "y": 1,
+      "from": [],
+      "a": "test4",
+      "b": "Sponge(Albert and Bob)",
+      "sa": 8,
+      "sb": 9,
+      "score": "13-8",
+      "winner": "test4"
+     },
+     {
+      "n": 3,
+      "col": 0,
+      "y": 2,
+      "from": [],
+      "a": "BattleCats",
+      "b": "Rogue Lock Pickers",
+      "sa": 4,
+      "sb": 13,
+      "score": "20-1",
+      "winner": "BattleCats"
+     },
+     {
+      "n": 4,
+      "col": 0,
+      "y": 3,
+      "from": [],
+      "a": "Trzy Kwaterki",
+      "b": "Team Kungarna",
+      "sa": 5,
+      "sb": 12,
+      "score": "14-7",
+      "winner": "Trzy Kwaterki"
+     },
+     {
+      "n": 5,
+      "col": 0,
+      "y": 4,
+      "from": [],
+      "a": "prism best fih",
+      "b": "VeryGood",
+      "sa": 2,
+      "sb": 15,
+      "score": "20-1",
+      "winner": "prism best fih"
+     },
+     {
+      "n": 6,
+      "col": 0,
+      "y": 5,
+      "from": [],
+      "a": "Claudus Maximus",
+      "b": "Nyx",
+      "sa": 7,
+      "sb": 10,
+      "score": "13-8",
+      "winner": "Claudus Maximus"
+     },
+     {
+      "n": 7,
+      "col": 0,
+      "y": 6,
+      "from": [],
+      "a": "Mite",
+      "b": "Astra La Vista (QS2isLaw)",
+      "sa": 3,
+      "sb": 14,
+      "score": "21-0",
+      "winner": "Mite"
+     },
+     {
+      "n": 8,
+      "col": 0,
+      "y": 7,
+      "from": [],
+      "a": "NEETCoders",
+      "b": "bentheboss",
+      "sa": 6,
+      "sb": 11,
+      "score": "16-5",
+      "winner": "NEETCoders"
+     },
+     {
+      "n": 9,
+      "col": 1,
+      "y": 0.5,
+      "from": [
+       1,
+       2
+      ],
+      "a": "Intercontinental Fish",
+      "b": "test4",
+      "sa": 1,
+      "sb": 8,
+      "score": "21-0",
+      "winner": "Intercontinental Fish"
+     },
+     {
+      "n": 10,
+      "col": 1,
+      "y": 2.5,
+      "from": [
+       3,
+       4
+      ],
+      "a": "BattleCats",
+      "b": "Trzy Kwaterki",
+      "sa": 4,
+      "sb": 5,
+      "score": "13-8",
+      "winner": "BattleCats"
+     },
+     {
+      "n": 11,
+      "col": 1,
+      "y": 4.5,
+      "from": [
+       5,
+       6
+      ],
+      "a": "prism best fih",
+      "b": "Claudus Maximus",
+      "sa": 2,
+      "sb": 7,
+      "score": "17-4",
+      "winner": "prism best fih"
+     },
+     {
+      "n": 12,
+      "col": 1,
+      "y": 6.5,
+      "from": [
+       7,
+       8
+      ],
+      "a": "Mite",
+      "b": "NEETCoders",
+      "sa": 3,
+      "sb": 6,
+      "score": "15-6",
+      "winner": "Mite"
+     },
+     {
+      "n": 13,
+      "col": 1,
+      "y": 9.1,
+      "from": [],
+      "a": "Sponge(Albert and Bob)",
+      "b": "smurphy",
+      "sa": 9,
+      "sb": 16,
+      "score": "16-5",
+      "winner": "Sponge(Albert and Bob)"
+     },
+     {
+      "n": 14,
+      "col": 1,
+      "y": 10.1,
+      "from": [],
+      "a": "Team Kungarna",
+      "b": "Rogue Lock Pickers",
+      "sa": 12,
+      "sb": 13,
+      "score": "15-6",
+      "winner": "Team Kungarna"
+     },
+     {
+      "n": 15,
+      "col": 1,
+      "y": 11.1,
+      "from": [],
+      "a": "Nyx",
+      "b": "VeryGood",
+      "sa": 10,
+      "sb": 15,
+      "score": "14-7",
+      "winner": "Nyx"
+     },
+     {
+      "n": 16,
+      "col": 1,
+      "y": 12.1,
+      "from": [],
+      "a": "bentheboss",
+      "b": "Astra La Vista (QS2isLaw)",
+      "sa": 11,
+      "sb": 14,
+      "score": "12-9",
+      "winner": "bentheboss"
+     },
+     {
+      "n": 17,
+      "col": 2,
+      "y": 9.1,
+      "from": [
+       13
+      ],
+      "a": "Claudus Maximus",
+      "b": "Sponge(Albert and Bob)",
+      "sa": 7,
+      "sb": 9,
+      "score": "13-8",
+      "winner": "Claudus Maximus"
+     },
+     {
+      "n": 18,
+      "col": 2,
+      "y": 10.1,
+      "from": [
+       14
+      ],
+      "a": "NEETCoders",
+      "b": "Team Kungarna",
+      "sa": 6,
+      "sb": 12,
+      "score": "15-6",
+      "winner": "NEETCoders"
+     },
+     {
+      "n": 19,
+      "col": 2,
+      "y": 11.1,
+      "from": [
+       15
+      ],
+      "a": "test4",
+      "b": "Nyx",
+      "sa": 8,
+      "sb": 10,
+      "score": "16-5",
+      "winner": "test4"
+     },
+     {
+      "n": 20,
+      "col": 2,
+      "y": 12.1,
+      "from": [
+       16
+      ],
+      "a": "Trzy Kwaterki",
+      "b": "bentheboss",
+      "sa": 5,
+      "sb": 11,
+      "score": "18-3",
+      "winner": "Trzy Kwaterki"
+     },
+     {
+      "n": 21,
+      "col": 3,
+      "y": 1.5,
+      "from": [
+       9,
+       10
+      ],
+      "a": "Intercontinental Fish",
+      "b": "BattleCats",
+      "sa": 1,
+      "sb": 4,
+      "score": "15-6",
+      "winner": "Intercontinental Fish"
+     },
+     {
+      "n": 22,
+      "col": 3,
+      "y": 5.5,
+      "from": [
+       11,
+       12
+      ],
+      "a": "Mite",
+      "b": "prism best fih",
+      "sa": 3,
+      "sb": 2,
+      "score": "11-10",
+      "winner": "Mite"
+     },
+     {
+      "n": 23,
+      "col": 3,
+      "y": 9.6,
+      "from": [
+       17,
+       18
+      ],
+      "a": "Claudus Maximus",
+      "b": "NEETCoders",
+      "sa": 7,
+      "sb": 6,
+      "score": "11-10",
+      "winner": "Claudus Maximus"
+     },
+     {
+      "n": 24,
+      "col": 3,
+      "y": 11.6,
+      "from": [
+       19,
+       20
+      ],
+      "a": "test4",
+      "b": "Trzy Kwaterki",
+      "sa": 8,
+      "sb": 5,
+      "score": "14-7",
+      "winner": "test4"
+     },
+     {
+      "n": 25,
+      "col": 4,
+      "y": 9.6,
+      "from": [
+       23
+      ],
+      "a": "Claudus Maximus",
+      "b": "BattleCats",
+      "sa": 7,
+      "sb": 4,
+      "score": "11-10",
+      "winner": "Claudus Maximus"
+     },
+     {
+      "n": 26,
+      "col": 4,
+      "y": 11.6,
+      "from": [
+       24
+      ],
+      "a": "prism best fih",
+      "b": "test4",
+      "sa": 2,
+      "sb": 8,
+      "score": "18-3",
+      "winner": "prism best fih"
+     },
+     {
+      "n": 27,
+      "col": 5,
+      "y": 3.5,
+      "from": [
+       21,
+       22
+      ],
+      "a": "Mite",
+      "b": "Intercontinental Fish",
+      "sa": 3,
+      "sb": 1,
+      "score": "12-9",
+      "winner": "Mite"
+     },
+     {
+      "n": 28,
+      "col": 5,
+      "y": 10.6,
+      "from": [
+       25,
+       26
+      ],
+      "a": "prism best fih",
+      "b": "Claudus Maximus",
+      "sa": 2,
+      "sb": 7,
+      "score": "18-3",
+      "winner": "prism best fih"
+     },
+     {
+      "n": 29,
+      "col": 6,
+      "y": 10.6,
+      "from": [
+       28
+      ],
+      "a": "prism best fih",
+      "b": "Intercontinental Fish",
+      "sa": 2,
+      "sb": 1,
+      "score": "11-10",
+      "winner": "prism best fih"
+     },
+     {
+      "n": 30,
+      "col": 7,
+      "y": 7.2,
+      "from": [
+       27,
+       29
+      ],
+      "a": "prism best fih",
+      "b": "Mite",
+      "sa": 2,
+      "sb": 3,
+      "score": "12-9",
+      "winner": "prism best fih"
+     },
+     {
+      "n": 31,
+      "col": 8,
+      "y": 7.2,
+      "from": [
+       30
+      ],
+      "a": "prism best fih",
+      "b": "Mite",
+      "sa": 2,
+      "sb": 3,
+      "score": "14-7",
+      "winner": "prism best fih"
+     }
+    ]
+   },
+   "tab": "Finals"
+  },
+  {
+   "title": "UK Qualifiers bracket",
+   "note": "190 teams, double elimination, 21 games per pairing. The eight teams still alive after round 11 qualified for the finals: BattleCats, Claudus Maximus, bentheboss, Team Kungarna, QS2isLaw, Rogue Lock Pickers, VeryGood and smurphy. BattleCats were seeded 1st, lost the winners final to Claudus Maximus, won the losers final, and then beat Claudus Maximus twice in the grand final. The first nine rounds are folded into the dotted cards.",
+   "groups": [
+    {
+     "title": "BattleCats' path",
+     "rounds": [
+      {
+       "round": "Round 2",
+       "matches": [
+        {
+         "a": "BattleCats",
+         "b": "bandit",
+         "score": "21-0",
+         "winner": "BattleCats"
+        }
+       ]
+      },
+      {
+       "round": "Round 4",
+       "matches": [
+        {
+         "a": "BattleCats",
+         "b": "qs2^3",
+         "score": "21-0",
+         "winner": "BattleCats"
+        }
+       ]
+      },
+      {
+       "round": "Round 6",
+       "matches": [
+        {
+         "a": "BattleCats",
+         "b": "Crimson Stunners",
+         "score": "21-0",
+         "winner": "BattleCats"
+        }
+       ]
+      },
+      {
+       "round": "Round 8",
+       "matches": [
+        {
+         "a": "BattleCats",
+         "b": "WYYL",
+         "score": "20-1",
+         "winner": "BattleCats"
+        }
+       ]
+      },
+      {
+       "round": "Round 10",
+       "matches": [
+        {
+         "a": "BattleCats",
+         "b": "smurphy",
+         "score": "19-2",
+         "winner": "BattleCats"
+        }
+       ]
+      },
+      {
+       "round": "Winners semi-final",
+       "matches": [
+        {
+         "a": "BattleCats",
+         "b": "Team Kungarna",
+         "score": "18-3",
+         "winner": "BattleCats"
+        }
+       ]
+      },
+      {
+       "round": "Winners final",
+       "matches": [
+        {
+         "a": "Claudus Maximus",
+         "b": "BattleCats",
+         "score": "12-9",
+         "winner": "Claudus Maximus"
+        }
+       ]
+      },
+      {
+       "round": "Losers final",
+       "matches": [
+        {
+         "a": "BattleCats",
+         "b": "Team Kungarna",
+         "score": "18-3",
+         "winner": "BattleCats"
+        }
+       ]
+      },
+      {
+       "round": "Grand final",
+       "matches": [
+        {
+         "a": "BattleCats",
+         "b": "Claudus Maximus",
+         "score": "16-5",
+         "winner": "BattleCats"
+        }
+       ]
+      },
+      {
+       "round": "Final reset",
+       "matches": [
+        {
+         "a": "BattleCats",
+         "b": "Claudus Maximus",
+         "score": "14-7",
+         "winner": "BattleCats"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "title": "Other closing series",
+     "rounds": [
+      {
+       "round": "Losers round 13",
+       "matches": [
+        {
+         "a": "Team Kungarna",
+         "b": "VeryGood",
+         "score": "17-4",
+         "winner": "Team Kungarna"
+        },
+        {
+         "a": "QS2isLaw",
+         "b": "Rogue Lock Pickers",
+         "score": "14-7",
+         "winner": "QS2isLaw"
+        }
+       ]
+      },
+      {
+       "round": "Losers round 14",
+       "matches": [
+        {
+         "a": "Team Kungarna",
+         "b": "QS2isLaw",
+         "score": "13-8",
+         "winner": "Team Kungarna"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "placings": [
+    [
+     "1st",
+     "BattleCats"
+    ],
+    [
+     "2nd",
+     "Claudus Maximus"
+    ],
+    [
+     "3rd",
+     "Team Kungarna"
+    ],
+    [
+     "4th",
+     "QS2isLaw"
+    ],
+    [
+     "5th-6th",
+     "VeryGood, Rogue Lock Pickers"
+    ],
+    [
+     "7th-8th",
+     "bentheboss, smurphy"
+    ]
+   ],
+   "tab": "UK Qualifiers",
+   "tree": {
+    "cols": [
+     "Rounds 1 to 9",
+     "Round 10",
+     "Round 11",
+     "Round 12",
+     "Round 13",
+     "Round 14",
+     "Round 15",
+     "Grand final",
+     "Final reset"
+    ],
+    "labels": [
+     {
+      "text": "Winners bracket",
+      "col": 0,
+      "y": -0.42
+     },
+     {
+      "text": "Losers bracket",
+      "col": 0,
+      "y": 4.68
+     }
+    ],
+    "matches": [
+     {
+      "n": "e1",
+      "col": 0,
+      "y": 1.5,
+      "more": "\u2026 rounds 1 to 9, winners side",
+      "sub": "BattleCats won 21-0, 21-0, 21-0, 20-1"
+     },
+     {
+      "n": "e2",
+      "col": 0,
+      "y": 6.6,
+      "more": "\u2026 rounds 1 to 9, losers side",
+      "sub": "174 other teams, 488 series not shown"
+     },
+     {
+      "n": 489,
+      "col": 1,
+      "y": 0,
+      "from": [
+       "e1"
+      ],
+      "a": "BattleCats",
+      "sa": 1,
+      "b": "smurphy",
+      "sb": 8,
+      "score": "19-2",
+      "winner": "BattleCats"
+     },
+     {
+      "n": 490,
+      "col": 1,
+      "y": 1,
+      "from": [
+       "e1"
+      ],
+      "a": "Team Kungarna",
+      "sa": 4,
+      "b": "Rogue Lock Pickers",
+      "sb": 5,
+      "score": "14-7",
+      "winner": "Team Kungarna"
+     },
+     {
+      "n": 491,
+      "col": 1,
+      "y": 2,
+      "from": [
+       "e1"
+      ],
+      "a": "Claudus Maximus",
+      "sa": 2,
+      "b": "VeryGood",
+      "sb": 7,
+      "score": "20-1",
+      "winner": "Claudus Maximus"
+     },
+     {
+      "n": 492,
+      "col": 1,
+      "y": 3,
+      "from": [
+       "e1"
+      ],
+      "a": "bentheboss",
+      "sa": 3,
+      "b": "QS2isLaw",
+      "sb": 6,
+      "score": "11-10",
+      "winner": "QS2isLaw"
+     },
+     {
+      "n": 493,
+      "col": 1,
+      "y": 5.1,
+      "from": [
+       "e2"
+      ],
+      "a": "Tatakai",
+      "sa": 15,
+      "b": "Tzunami",
+      "sb": 9,
+      "score": "11-10",
+      "winner": "Tzunami"
+     },
+     {
+      "n": 494,
+      "col": 1,
+      "y": 6.1,
+      "from": [
+       "e2"
+      ],
+      "a": "DOOMSDAY",
+      "sa": 13,
+      "b": "POFPOF",
+      "sb": 21,
+      "score": "13-8",
+      "winner": "DOOMSDAY"
+     },
+     {
+      "n": 495,
+      "col": 1,
+      "y": 7.1,
+      "from": [
+       "e2"
+      ],
+      "a": "Brakence Fan Club",
+      "sa": 17,
+      "b": "0xDEADBEEF",
+      "sb": 10,
+      "score": "15-6",
+      "winner": "0xDEADBEEF"
+     },
+     {
+      "n": 496,
+      "col": 1,
+      "y": 8.1,
+      "from": [
+       "e2"
+      ],
+      "a": "We NEED internships \ud83d\ude4f",
+      "sa": 14,
+      "b": "\u5251\u6865\u591c\u722c\u8005",
+      "sb": 11,
+      "score": "12-9",
+      "winner": "We NEED internships \ud83d\ude4f"
+     },
+     {
+      "n": 497,
+      "col": 2,
+      "y": 5.1,
+      "from": [
+       493
+      ],
+      "a": "Tzunami",
+      "sa": 9,
+      "b": "VeryGood",
+      "sb": 7,
+      "score": "13-8",
+      "winner": "VeryGood"
+     },
+     {
+      "n": 498,
+      "col": 2,
+      "y": 6.1,
+      "from": [
+       494
+      ],
+      "a": "DOOMSDAY",
+      "sa": 13,
+      "b": "bentheboss",
+      "sb": 3,
+      "score": "19-2",
+      "winner": "bentheboss"
+     },
+     {
+      "n": 499,
+      "col": 2,
+      "y": 7.1,
+      "from": [
+       495
+      ],
+      "a": "0xDEADBEEF",
+      "sa": 10,
+      "b": "smurphy",
+      "sb": 8,
+      "score": "12-9",
+      "winner": "smurphy"
+     },
+     {
+      "n": 500,
+      "col": 2,
+      "y": 8.1,
+      "from": [
+       496
+      ],
+      "a": "We NEED internships \ud83d\ude4f",
+      "sa": 14,
+      "b": "Rogue Lock Pickers",
+      "sb": 5,
+      "score": "17-4",
+      "winner": "Rogue Lock Pickers"
+     },
+     {
+      "n": 501,
+      "col": 3,
+      "y": 0.5,
+      "from": [
+       489,
+       490
+      ],
+      "a": "BattleCats",
+      "sa": 1,
+      "b": "Team Kungarna",
+      "sb": 4,
+      "score": "18-3",
+      "winner": "BattleCats"
+     },
+     {
+      "n": 502,
+      "col": 3,
+      "y": 2.5,
+      "from": [
+       491,
+       492
+      ],
+      "a": "Claudus Maximus",
+      "sa": 2,
+      "b": "QS2isLaw",
+      "sb": 6,
+      "score": "14-7",
+      "winner": "Claudus Maximus"
+     },
+     {
+      "n": 503,
+      "col": 3,
+      "y": 5.6,
+      "from": [
+       497,
+       498
+      ],
+      "a": "VeryGood",
+      "sa": 7,
+      "b": "bentheboss",
+      "sb": 3,
+      "score": "11-10",
+      "winner": "VeryGood"
+     },
+     {
+      "n": 504,
+      "col": 3,
+      "y": 7.6,
+      "from": [
+       499,
+       500
+      ],
+      "a": "smurphy",
+      "sa": 8,
+      "b": "Rogue Lock Pickers",
+      "sb": 5,
+      "score": "14-7",
+      "winner": "Rogue Lock Pickers"
+     },
+     {
+      "n": 505,
+      "col": 4,
+      "y": 5.6,
+      "from": [
+       503
+      ],
+      "a": "VeryGood",
+      "sa": 7,
+      "b": "Team Kungarna",
+      "sb": 4,
+      "score": "17-4",
+      "winner": "Team Kungarna"
+     },
+     {
+      "n": 506,
+      "col": 4,
+      "y": 7.6,
+      "from": [
+       504
+      ],
+      "a": "Rogue Lock Pickers",
+      "sa": 5,
+      "b": "QS2isLaw",
+      "sb": 6,
+      "score": "14-7",
+      "winner": "QS2isLaw"
+     },
+     {
+      "n": 507,
+      "col": 5,
+      "y": 1.5,
+      "from": [
+       501,
+       502
+      ],
+      "a": "BattleCats",
+      "sa": 1,
+      "b": "Claudus Maximus",
+      "sb": 2,
+      "score": "12-9",
+      "winner": "Claudus Maximus"
+     },
+     {
+      "n": 508,
+      "col": 5,
+      "y": 6.6,
+      "from": [
+       505,
+       506
+      ],
+      "a": "Team Kungarna",
+      "sa": 4,
+      "b": "QS2isLaw",
+      "sb": 6,
+      "score": "13-8",
+      "winner": "Team Kungarna"
+     },
+     {
+      "n": 509,
+      "col": 6,
+      "y": 6.6,
+      "from": [
+       508
+      ],
+      "a": "Team Kungarna",
+      "sa": 4,
+      "b": "BattleCats",
+      "sb": 1,
+      "score": "18-3",
+      "winner": "BattleCats"
+     },
+     {
+      "n": 510,
+      "col": 7,
+      "y": 3.6,
+      "from": [
+       507,
+       509
+      ],
+      "a": "Claudus Maximus",
+      "sa": 2,
+      "b": "BattleCats",
+      "sb": 1,
+      "score": "16-5",
+      "winner": "BattleCats"
+     },
+     {
+      "n": 511,
+      "col": 8,
+      "y": 3.6,
+      "from": [
+       510
+      ],
+      "a": "Claudus Maximus",
+      "sa": 2,
+      "b": "BattleCats",
+      "sb": 1,
+      "score": "14-7",
+      "winner": "BattleCats"
+     }
+    ]
+   }
+  }
+ ]
+}

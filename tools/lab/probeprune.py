@@ -10,6 +10,8 @@ Under /data/USER/st/panel/*/probe/:
      is older than --maps-hours (default 24). probe.json, otf.json and the changed maps at the read's top level are kept, so every
      read stays re-runnable (its maps rebuild from the seeds in otf.json).
 Skips any probe a running process names (its panel tag on a command line)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME  # machine paths: .env at the repo root
 import glob
 import json
 import os
@@ -17,7 +19,7 @@ import subprocess
 import sys
 import time
 
-PANEL = "/data/USER/st/panel"
+PANEL = (NOVA_DATA + "/st/panel")
 
 
 def newest(d):
@@ -37,10 +39,10 @@ def main():
         sys.exit(__doc__)
     apply = "--apply" in a
     mh = float(a[a.index("--maps-hours") + 1]) if "--maps-hours" in a else 24.0
-    live = open("/data/USER/st/bq/live.txt").readline().split()[1]
+    live = open((NOVA_DATA + "/st/bq/live.txt")).readline().split()[1]
     keep_base = {live}
     try:  # the trunks built on live (armq/trunk_registry) may still be a probe's BASE
-        for ln in open("/homes/USER/condor-work/reports/trunk_registry.md"):
+        for ln in open((NOVA_HOME + "/condor-work/reports/trunk_registry.md")):
             if live in ln:
                 keep_base.update(w for w in ln.replace("|", " ").split() if w.startswith("nova_trunk"))
     except OSError:

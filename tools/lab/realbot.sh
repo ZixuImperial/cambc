@@ -1,8 +1,9 @@
 #!/bin/sh
+NOVA_TOOLS="${NOVA_TOOLS:-$(cd "$(dirname "$0")/.." && pwd)}"; . "$NOVA_TOOLS/paths.sh"  # machine paths: .env at the repo root
 # realbot.sh NAME - turn a bots/NAME link into a real folder on /homes: an armed candidate, like live and trunks, stays real
 # (Builder 2 Nov, for the owner: test copies live on /data to save home files). mkmarker.py runs this before it writes a marker.
 # Copies everything but the build caches, checks the source hash before touching the link, and keeps the /data original.
-REPO=${NEWBOT_REPO:-/homes/USER/cambc}
+REPO=${NEWBOT_REPO:-"${NOVA_REPO}"}
 N=$1; L=$REPO/bots/$N
 [ -n "$N" ] || { echo "usage: realbot.sh NAME"; exit 1; }
 case $N in .*|*[!A-Za-z0-9._+-]*) echo "realbot.sh: not a plain bot name: $N"; exit 1 ;; esac

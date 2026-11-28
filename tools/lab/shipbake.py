@@ -20,6 +20,8 @@ usage: python3 -I tools/lab/shipbake.py [--live BOT] [--new NAME] [--dry] [--map
      A strip failure records "LIVE -": armq arms on live meanwhile (owner ~18:00Z: shipping never waits on the bake).
 armq starts this once per new live (diff model only; off: touch bq/shipbake_OFF). tools/lab/bake.py, when it exists, does steps 3-5
 (b1488's tool; SHIPBAKE_OWN=1 keeps this one). Exit 0 done or nothing to do, 1 failed, 2 bad use."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import glob
 import json
 import os
@@ -28,9 +30,9 @@ import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 LAB = f"{REPO}/tools/lab"
-Q = "/data/USER/st/bq"
+Q = (NOVA_DATA + "/st/bq")
 DIFFBASE = f"{Q}/diffbase.txt"
 LEDGER = f"{Q}/baked.json"
 LOG = f"{Q}/shipbake.log"
@@ -212,7 +214,7 @@ def fold_sites(new, table):
     (TABLE.txt and STEM_*.txt), folds only (an 'unused ...' entry is a deletion with no site left)"""
     stem = table[:-4]
     out = []
-    for p in sorted(glob.glob(f"/data/USER/st/bake/{new}/by_flag/{stem}_*.txt") + glob.glob(f"/data/USER/st/deadstrip/{new}/by_flag/{stem}_*.txt")):
+    for p in sorted(glob.glob(f"{NOVA_DATA}/st/bake/{new}/by_flag/{stem}_*.txt") + glob.glob(f"{NOVA_DATA}/st/deadstrip/{new}/by_flag/{stem}_*.txt")):
         blocks = re.split(r"^--- ", open(p, errors="replace").read(), flags=re.M)
         for b in blocks[1:]:
             head = b.split("\n", 1)[0]
@@ -275,7 +277,7 @@ def leftovers(new, bake):
 
 
 
-BAKE_KEEP = os.environ.get("BAKE_KEEP_FILE", "/data/USER/st/bq/bake_keep.txt")
+BAKE_KEEP = os.environ.get("BAKE_KEEP_FILE", (NOVA_DATA + "/st/bq/bake_keep.txt"))
 
 
 def bake_keep():
@@ -565,7 +567,7 @@ def main():
         return fail(live, f"{new} still has volatile {', '.join(still)}")
     save_ledger(led)
     baked = ", ".join(f"{t}={led[t]['value']}" for t in bake)
-    with open("/homes/USER/condor-work/reports/trunk_registry.md", "a") as f:
+    with open((NOVA_HOME + "/condor-work/reports/trunk_registry.md"), "a") as f:
         f.write(f"- {new} SHIPBAKE {stamp()} (shipbake): {live} ({ver}) with {baked} baked (cumulative; {len(keep)} tables kept volatile); "
                 + (f"identity v {live} running on the pilots (bq/shipbake.log).\n" if ident_after else f"identity {maps * 2}/{maps * 2} v {live} at unlimited fuel.\n"))
     open(DIFFBASE, "w").write(f"{live} {new} {stamp()} baked {','.join(bake)}" + (" identity pending" if ident_after else "") + "\n")
@@ -621,7 +623,7 @@ BADREQ = f"{Q}/badbase_requeued.json"
 def built_on(base):
     """private trunks trunkmerge built on BASE (trunk_registry: '- nova_ptk_X (trunkmerge ...): BASE + donor')"""
     try:
-        reg = open("/homes/USER/condor-work/reports/trunk_registry.md", errors="replace").read()
+        reg = open((NOVA_HOME + "/condor-work/reports/trunk_registry.md"), errors="replace").read()
     except OSError:
         return set()
     return set(re.findall(rf"^- (nova_ptk_\w+) \(trunkmerge [^)]*\): {re.escape(base)} \+ ", reg, re.M))

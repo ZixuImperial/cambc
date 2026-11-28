@@ -12,6 +12,8 @@ window (the platform reports one statusAt); such games print '?'-free but may be
 
 Cache: /data/USER/st/bq/activations.tsv (version, created, start, end), refreshed when older than ACT_MAX_AGE (600 s) and a lookup is newer than
 the cached head. CLI: activations.py refresh [--from V] | at MATCH_ID... | show"""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import calendar
 import json
 import os
@@ -21,9 +23,9 @@ import sys
 import time
 import uuid
 
-CACHE = "/data/USER/st/bq/activations.tsv"
-REPO = "/homes/USER/cambc"
-CLI = "/data/USER/cambc400/bin/cambc400"
+CACHE = (NOVA_DATA + "/st/bq/activations.tsv")
+REPO = NOVA_REPO
+CLI = (NOVA_DATA + "/cambc400/bin/cambc400")
 _T = None
 
 

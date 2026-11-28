@@ -46,6 +46,8 @@ debug timing drifts from the release parent, and the changed share fell with the
 Pilots: games run through tools/cxe/cxefarm.py at READ_PRIO (env EVENTFORK_PRIO, else READ_PRIO, else 9); branch replays are decoded
 on the node and only the decodes come back (deleted after reading unless --keep). Prior use of the fork engine:
 condor-work/reports/build_b1197_rollouts.md (null -0.5 +- .7 V; spread ~103 V per fork at +100)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, maps_or_repo  # machine paths: .env at the repo root
 import collections
 import hashlib
 import json
@@ -65,7 +67,7 @@ sys.path.insert(0, os.path.join(REPO, "tools", "lab"))
 import cxebuild  # noqa: E402
 import cxefork  # noqa: E402
 
-MAPDIR = "/data/USER/ablproj_4.0.0/maps"
+MAPDIR = maps_or_repo(NOVA_DATA + "/ablproj_4.0.0/maps")
 NULL_MAX, SPREAD_MAX = 3.0, 150.0
 NULLREAL = [False]  # a --null-flips control arm (else the identity null: replays the parent exactly, cannot fail)
 PRIO = int(os.environ.get("EVENTFORK_PRIO") or os.environ.get("READ_PRIO") or 9)

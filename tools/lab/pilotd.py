@@ -34,6 +34,8 @@ usage: pilotd.py            the manager loop: keeps PILOT_N pilots submitted whi
 Log /data/USER/st/bq/pilot.log, pid /data/USER/st/bq/pilotd.pid. Stop: kill $(cat /data/USER/st/bq/pilotd.pid)
 (running pilots exit on idle within PILOT_IDLE s). condab.py: CONDAB_PILOT=0 disables the pilot path.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import glob
 import json
 import math
@@ -46,10 +48,10 @@ import subprocess
 import sys
 import time
 
-QDIR = os.environ.get("PILOT_QDIR", "/homes/USER/condor-runs/pilotq")
-NODE = os.environ.get("PILOT_NODE", "/homes/USER/cambc/tools/lab/condab_node.sh")  # PILOT_NODE: tests only
-LOG = os.environ.get("PILOT_LOG", "/data/USER/st/bq/pilot.log")
-PIDF = os.environ.get("PILOT_PIDF", "/data/USER/st/bq/pilotd.pid")
+QDIR = os.environ.get("PILOT_QDIR", (NOVA_HOME + "/condor-runs/pilotq"))
+NODE = os.environ.get("PILOT_NODE", (NOVA_REPO + "/tools/lab/condab_node.sh"))  # PILOT_NODE: tests only
+LOG = os.environ.get("PILOT_LOG", (NOVA_DATA + "/st/bq/pilot.log"))
+PIDF = os.environ.get("PILOT_PIDF", (NOVA_DATA + "/st/bq/pilotd.pid"))
 PILOT_N = int(os.environ.get("PILOT_N", 4))
 # AUTOSCALE (30 Oct, iteration-speed): PILOT_N pilots while work is queued; with a deep queue (> PILOT_DEPTH x PILOT_N items) up to
 # PILOT_MAX (default PILOT_N: off) when the pool has free 12-cpu slots (night), never more than half of them; PILOT_MIN when
@@ -65,7 +67,7 @@ PER, PER_NIGHT = float(os.environ.get("PILOT_PER", 2)), float(os.environ.get("PI
 FREE_EASY, HOLD_S = int(os.environ.get("PILOT_FREE_EASY", 30)), int(os.environ.get("PILOT_HOLD", 180))
 FREE_FRAC = float(os.environ.get("PILOT_FREE_FRAC", "0.5"))  # share of the pool's free slots autoscale may take (owner 30 Oct 22:25: "give Condor as much as possible" at night)
 PILOT_IDLE = int(os.environ.get("PILOT_IDLE", 120))  # 2 Nov: 600 held slots from direct jobs after the queue emptied
-TMP_MIN_MB = int(os.environ.get("PILOT_TMP_MIN_MB", 2000))  # free /tmp a pilot needs before it claims an item (01 Nov, gpu32)
+TMP_MIN_MB = int(os.environ.get("PILOT_TMP_MIN_MB", 2000))  # free /tmp a pilot needs before it claims an item (01 Nov, one node)
 PILOT_MAX_LIFE = int(os.environ.get("PILOT_MAX_LIFE", 4 * 3600))
 RETIRE = 1200          # a pilot this close to its end of life is replaced early (no gap while its successor queues)
 DEMAND_WINDOW = 600    # keep pilots while work was queued this recently
@@ -75,7 +77,7 @@ DEMOTE_RE = os.environ.get("PILOT_DEMOTE", r"^cq-sw[slxcd][0-9]")  # batch ids m
 PAR_MAX, GAME_MB = 48, 100  # an item holds at most 48 games (condab.py); 100 MB a game leaves room over the measured 65
 SMALL_N = int(os.environ.get("PILOT_SMALL", 2))  # a batch with this many items or fewer left jumps the queue (0 = off)
 AGE_S = int(os.environ.get("PILOT_AGE_S", 900))  # 2 Nov (Builder): killgate items at priority 0 waited 43 min behind a stream of newer priority-10 legs
-FAVOUR = os.environ.get("PILOT_FAVOUR", "/data/USER/st/bq/pilot_favour.txt")  # one batch-name regex a line
+FAVOUR = os.environ.get("PILOT_FAVOUR", (NOVA_DATA + "/st/bq/pilot_favour.txt"))  # one batch-name regex a line
 AGE_KEY = 489  # 500 - priority: behind shipcheck's panel at 12 (488), ahead of agents' legs at 10 (490)
 AGE_OLD_KEY = 490  # 7 Nov: where an aged priority-0 item goes (level with priority 10, behind 11 and 12); AGE_KEY stays for FAVOUR batches
 BOOST_KEY = 0  # queue key 000: before every normal priority (enqueue keys are 500 - priority, clamped to 0..999)
@@ -389,7 +391,7 @@ def reap_orphans(min_age=120, say=None, dry=False):
     return out
 
 
-SHIPWATCH_LOG = "/data/USER/st/bq/shipwatch.log"
+SHIPWATCH_LOG = (NOVA_DATA + "/st/bq/shipwatch.log")
 
 
 def starved_ship_tags():
@@ -409,7 +411,7 @@ def starved_ship_tags():
         return out
     for bot, tag in run.items():
         try:
-            mk = open(os.path.join("/homes/USER/cambc/bots", bot, "SHIPCHECK"), errors="replace").read()
+            mk = open(os.path.join((NOVA_REPO + "/bots"), bot, "SHIPCHECK"), errors="replace").read()
         except OSError:
             continue
         m = re.search(r"^CONFIRM_N=(\d+)", mk, re.M)
@@ -601,7 +603,7 @@ def demote_rare(say=None):
 
 
 _UNOWNED_SAID = [0.0]
-TOP_FILE = "/data/USER/st/bq/pilot_top.txt"  # 7 Nov (owner: "focus all our compute into the refactor"): one regex a line
+TOP_FILE = (NOVA_DATA + "/st/bq/pilot_top.txt")  # 7 Nov (owner: "focus all our compute into the refactor"): one regex a line
 
 
 def boost_top(say=None):
@@ -955,7 +957,7 @@ class Pilot:
         self.item, self.claim, self.child = None, None, None
 
     def tmp_ok(self):
-        """01 Nov: gpu32's /tmp filled ("No space left on device") and its pilot failed 96 games of a BIG in one item.
+        """01 Nov: a node's /tmp filled ("No space left on device") and its pilot failed 96 games of a BIG in one item.
         Before each claim: with < PILOT_TMP_MIN_MB (2000) free in /tmp, drop our own node caches (the wasmtime compile cache
         and the condab build workspaces not used for 60 min) and look again; still short -> leave, so the slot goes to
         another node and no item is claimed here."""
@@ -1092,7 +1094,7 @@ def free_slots():
 
 def submit(k):
     sub = q("logs", "pilot.sub")
-    me = os.environ.get("PILOT_SELF", "/homes/USER/cambc/tools/lab/pilotd.py")
+    me = os.environ.get("PILOT_SELF", (NOVA_REPO + "/tools/lab/pilotd.py"))
     open(sub, "w").write(f"""universe     = vanilla
 executable   = /usr/bin/env
 arguments    = PILOT_JOB=$(Cluster).$(Process) PILOT_SLOT_CPUS=$$(Cpus) nice -n 10 python3 -I {me} --pilot

@@ -9,20 +9,22 @@ A line goes to condor-work/reports/trunksets.md. About 35 MB a set on shared scr
 regenerable in distribution, not game for game, since its maps are single-use; copy anything you must keep. Nothing here deletes old sets:
 retiring them is a separate, explicit step.
 These maps are measurement data once used: do not gate a candidate on them."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import json
 import os
 import subprocess
 import sys
 import time
 
-X = "/data/USER/trunkset"
-REPO = "/homes/USER/cambc"
-LOG = "/homes/USER/condor-work/reports/trunksets.md"
+X = (NOVA_DATA + "/trunkset")
+REPO = NOVA_REPO
+LOG = (NOVA_HOME + "/condor-work/reports/trunksets.md")
 
 
 def main():
     a = sys.argv[1:]
-    sys.path.insert(0, "/homes/USER/cambc/tools/lab")
+    sys.path.insert(0, (NOVA_REPO + "/tools/lab"))
     import idopp
     n, opp = 300, idopp.id_opp()
     if "--n" in a:

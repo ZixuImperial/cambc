@@ -30,6 +30,8 @@ The two halves get the same 100 target strata (each shuffled), the same kind mix
 
 usage: nice -n 10 python3 -I tools/lab/gendom.py 200 [--jobs 6]
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import collections
 import json
 import os
@@ -41,7 +43,7 @@ import genbig  # noqa: E402
 import genmaps as G  # noqa: E402
 import map26a  # noqa: E402
 
-PREFIX, SEED0, OUT = 'gen_dom_', 81000000, '/data/USER/genmaps_dom'
+PREFIX, SEED0, OUT = 'gen_dom_', 81000000, (NOVA_DATA + '/genmaps_dom')
 WOLF, ELK, GEM, GOLD, MONO, GOLEM = range(6)
 GEMS = G.GEMS
 TOL = 0.06

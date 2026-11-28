@@ -13,6 +13,8 @@ What it runs:
      lane bars; CLAUDE.md section 5). That bar, plus at most 3 values per constant per day (logged in bq/sweeparm.log), keeps the
      multiple-testing rate small; each value is read on its own fresh maps by shipcheck as usual.
 Exit 0 when at least one value was armed, 1 when none, 2 bad use."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import concurrent.futures as cf
 import datetime
 import json
@@ -21,9 +23,9 @@ import re
 import subprocess
 import sys
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 LAB = os.path.join(REPO, "tools/lab")
-LOG = "/data/USER/st/bq/sweeparm.log"
+LOG = (NOVA_DATA + "/st/bq/sweeparm.log")
 CAP = int(os.environ.get("SWEEP_CAP", "3"))
 
 

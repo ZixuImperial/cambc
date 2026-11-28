@@ -7,6 +7,8 @@ FRESH-FIRST look, else panel/TAG/fp_games.jsonl), pairs both seats by map and wr
 bq/partials.log:  UTC  partial NAME [family] 50%|80% of look N maps: point P [lo, hi] n MAPS (games G); deaths/g CAND v BASE; fuel cut-offs CAND v BASE
 Information only: never a verdict, never read by shipcheck. Families from bq/prio_family.txt (comment after '#', e.g. 'CAMP LOGIC').
 usage: partials.py loop | once"""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import glob
 import json
 import math
@@ -16,8 +18,8 @@ import subprocess
 import sys
 import time
 
-BQ = "/data/USER/st/bq"
-PANEL = "/data/USER/st/panel"
+BQ = (NOVA_DATA + "/st/bq")
+PANEL = (NOVA_DATA + "/st/panel")
 LOG = os.path.join(BQ, "partials.log")
 STATE = os.path.join(BQ, "partials_state.json")
 MARKS = (0.5, 0.8)
@@ -36,7 +38,7 @@ def running():
 
 def family(name):
     try:
-        sc = open(f"/homes/USER/cambc/bots/{name}/SHIPCHECK", errors="replace").read()
+        sc = open(f"{NOVA_REPO}/bots/{name}/SHIPCHECK", errors="replace").read()
     except OSError:
         sc = ""
     text = name + " " + sc

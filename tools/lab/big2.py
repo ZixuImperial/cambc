@@ -7,16 +7,18 @@
                                          condab_node.sh already reads), names.txt = the b2_ names in order
   python3 -I tools/lab/big2.py status    list size, packed maps
 condab: BIG=N BIGSET=big2 (or bq/bigset.txt = big2): the published pool + the first N BIG2 maps, as ladderw_nh."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME  # machine paths: .env at the repo root
 import os
 import shutil
 import sys
 import tarfile
 
-D = "/data/USER/mapbank/big2"
+D = (NOVA_DATA + "/mapbank/big2")
 SRC = os.path.join(D, "list.txt")
 NAMES = os.path.join(D, "names.txt")
 MAPS = os.path.join(D, "maps")
-MB = "/homes/USER/condor-work/mapbank"
+MB = (NOVA_HOME + "/condor-work/mapbank")
 INDEX = os.path.join(MB, "lw_index.txt")
 PER_PACK = 100
 
@@ -42,7 +44,7 @@ def pack():
         dst = os.path.join(MAPS, n + ".map26a")
         if not os.path.exists(dst):
             shutil.copyfile(p, dst)
-        for wd in ("/data/USER/work301/maps", "/data/USER/ablproj_4.0.0/maps"):  # ladderw.MAPS (CLI, readers) and cxecondab.WS_MAPS (cxe on Condor)
+        for wd in ((NOVA_DATA + "/work301/maps"), (NOVA_DATA + "/ablproj_4.0.0/maps")):  # ladderw.MAPS (CLI, readers) and cxecondab.WS_MAPS (cxe on Condor)
             w = os.path.join(wd, n + ".map26a")
             if not os.path.exists(w):
                 os.link(dst, w)

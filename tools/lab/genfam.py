@@ -44,6 +44,8 @@ Outputs: /data/USER/genmaps_nf/<NAME>.{map26a,json,meta.json,txt}, maplist_<fam>
 --install copies the .map26a into /data/USER/work301/maps (abl.sh, condab, cqbatch find maps there by name).
 tools/lab/freshmaps.py samples these families (and the older ones) for the fresh-map leg.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import json
 import os
 import random
@@ -55,7 +57,7 @@ import genmaps as G  # noqa: E402
 import genfuel as F  # noqa: E402
 import mapfeat  # noqa: E402
 
-PREFIX, SEED0, OUT, INSTALL = 'gen_nf_', 91000000, '/data/USER/genmaps_nf', '/data/USER/work301/maps'
+PREFIX, SEED0, OUT, INSTALL = 'gen_nf_', 91000000, (NOVA_DATA + '/genmaps_nf'), (NOVA_DATA + '/work301/maps')
 # 12 Nov ~14:2xZ (owner; creators: tournament maps always have gems, "no point testing 0 gem maps"): 'goldonly' (no gems at all) is
 # out of the default mix; its builder stays for an explicit request
 FAMS = ['vault', 'isle', 'road', 'corr', 'heavy', 'mgate', 'gemonly', 'huge', 'brawl', 'bush', 'crystal',

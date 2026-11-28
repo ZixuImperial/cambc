@@ -11,6 +11,8 @@ of a team, the draft one included, in that team's stdout (CXE_STDOUT=1). Each ga
      drafts). With a different --opp, each map is played in both seats and only the diag bot's team is kept.
 Out: OUT/records.tsv (map seat round tag a b c d), one row per DG record of the diag bot's team(s); OUT/games/ holds the raw stdout files.
 Never arm or submit a diag copy; delete it with tools/lab/rmdata.sh when done."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_REPO  # machine paths: .env at the repo root
 import concurrent.futures as cf
 import glob
 import os
@@ -18,7 +20,7 @@ import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 sys.path.insert(0, os.path.join(REPO, "tools/cxe"))
 import cxebuild  # noqa: E402
 

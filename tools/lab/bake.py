@@ -19,6 +19,8 @@ A repeatable, unattended transform of a SHIPPED bot, on the X_TAB idiom (`inline
      + wasm size of both (release build). Exit 0 = identity holds (mergecheck/flagorphan are printed, not gating: a strip removes on purpose).
 Records: /data/USER/st/bake/NEW/ (report.txt, keep.txt, removed.json, by_flag/, ideas.txt, conflicts.txt, check_*.txt); NEW/STRIPPED.
 The source bot is ingested into the ideastore first (restorable). Never edits LIVE; NEW is a fresh newbot.sh copy."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import collections
 import concurrent.futures as cf
 import json
@@ -34,10 +36,10 @@ LAB = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, LAB)
 import deadstrip as ds  # noqa: E402
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 B = f"{REPO}/bots"
-Q = "/data/USER/st/bq"
-OUT = "/data/USER/st/bake"
+Q = (NOVA_DATA + "/st/bq")
+OUT = (NOVA_DATA + "/st/bake")
 VOL = re.compile(r"^\s*inline\s+const\s+volatile\s+int\s+([A-Z][A-Z0-9_]*)\s*\[[^\]]*\]\s*=\s*\{([^}]*)\}", re.M)
 TABDECL = re.compile(r"^(\s*inline\s+(?:const\s+volatile|constexpr)\s+int\s+([A-Z][A-Z0-9_]*)\s*\[[^\]]*\]\s*=\s*\{([^}]*)\}\s*;)(.*)$", re.M)
 DEFINE = re.compile(r"^\s*#\s*define\s+([A-Z][A-Z0-9_]*)\s+(-?(?:0x[0-9A-Fa-f]+|\d+))\b", re.M)
@@ -440,7 +442,7 @@ def checks(live, new, rep, maps, baked):
 
 
 
-BAKE_KEEP = os.environ.get("BAKE_KEEP_FILE", "/data/USER/st/bq/bake_keep.txt")
+BAKE_KEEP = os.environ.get("BAKE_KEEP_FILE", (NOVA_DATA + "/st/bq/bake_keep.txt"))
 
 
 def bake_keep():

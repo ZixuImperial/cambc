@@ -1,0 +1,12 @@
+# Not served: build scripts, notes, caches, and data files no page reads.
+scripts
+.ref
+README.md
+__pycache__
+*.pyc
+.env*
+
+# Raw inputs kept in git for rebuilding the page data; the site reads only the built files.
+data/*_raw.json
+data/elo_uk_derived_daily.json
+data/finals_battlecats_games.json

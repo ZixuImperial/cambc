@@ -8,13 +8,15 @@ usage: python3 -I tools/lab/digest.py WHAT [WHAT ...] [--rows]
 Reads: shipcheck/gate tables (OVERALL + the rows that did not pass + the main scores), killgate verdicts (verdict + last
 look), inforead results (their summary line), condab summaries (ALL row, changed maps, games), other logs (the last '!!'
 line and the last line). Used by tools/lab/since.py."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import glob
 import os
 import re
 import sys
 
-BQ = "/data/USER/st/bq"
-ST = "/data/USER/st"
+BQ = (NOVA_DATA + "/st/bq")
+ST = (NOVA_DATA + "/st")
 W = 220  # max characters a line
 
 
@@ -124,7 +126,7 @@ def digest(path, rows_too=False, full=False):
         gm = next((ln for ln in lines if ln.startswith("games:")), "")
         sc_ = re.search(r"score (\S+ \[\S+ \S+\])", allr)
         return [cut(f"{re.sub(r' *[(].*?[)]|, SET .*', '', lines[0][2:])}: ALL {sc_.group(1) if sc_ else '?'}"
-                    + (f" over {re.search(r'ALL +(\d+) maps', allr).group(1)} maps" if allr else "")
+                    + (" over " + re.search(r'ALL +(\d+) maps', allr).group(1) + " maps" if allr else "")
                     + (f" | {ch.strip().split(' (')[0]}" if ch else "") + (f" | {gm.split(';')[0][7:]}" if gm else ""))]
     bang = [ln for ln in lines if "!!" in ln]
     out = [cut(f"{base}: {lines[-1]}")]

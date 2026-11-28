@@ -11,6 +11,8 @@ How: tools/lab/draftdiag.py plays each map for 1 round in self-play with nova_tb
 (map_features() records tags 100-104; draft code unchanged through v817). That copy is a diag bot: never arm or submit it. Seat A is used.
 weird = otf.json labels.pool == "weird" (stratmaps' genweird families) from the otf.json beside each map; NA when there is none. Key = sha1(map file)[:16]; no map names in cols.tsv.
 Cost: ~1 min per 1,000 maps at --par 6 (local cxe, nice 10). Re-check the columns on a new live with a draft change: rebuild the copy."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_REPO  # machine paths: .env at the repo root
 import csv
 import hashlib
 import os
@@ -18,7 +20,7 @@ import re
 import subprocess
 import sys
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 BOT = "nova_tbdg_dfeat"
 FIT = ["k", "gem_pc", "gold_pc", "clu_gem", "clu_gold", "heavy", "mono", "dash_only", "tp_only", "no_walk_altar", "dash_altar", "recall", "s2s",
        "central", "density", "n_altar", "safe_altar", "near_altar", "gem_total_pc", "fight", "gated"]

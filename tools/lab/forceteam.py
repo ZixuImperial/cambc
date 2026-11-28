@@ -16,12 +16,14 @@ usage: python3 -I tools/lab/forceteam.py BASE NEW "Prism,Ryth,Vesper,Vendetta,Ma
 Then play it like any bot: condab / cqbatch / gate legs against whatever opponent, e.g. on fresh maps from stratmaps.py.
 How: newbot.sh copies BASE, and draft.cpp gets FTEAM_TAB plus a hook just before play_draft's try_pick, the same spot as
 nova_spar_mite's SPAR_MITE core. Where Prism is not in the list, her carry plan is marked not viable (as in the Mite spar)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import os
 import re
 import subprocess
 import sys
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 LAB = REPO + "/tools/lab"
 NAMES = {"ry": 0, "ryth": 0, "vv": 1, "vesper": 1, "ve": 2, "vendetta": 2, "ci": 3, "c&i": 3, "cassi": 3, "issac": 3, "st": 4, "stellar": 4,
          "pr": 5, "prism": 5, "ma": 6, "marcella": 6, "wi": 7, "willow": 7, "re": 8, "ren": 8, "va": 9, "varg": 9, "ta": 10, "tavi": 10,
@@ -121,12 +123,12 @@ def main():
     print(f"forceteam: bots/{new} = {base} drafting {', '.join(SHORT[c] for c in picks)}"
           f"{' (pick order shuffled per map, seed %d)' % seed if shuffle else ' (in that order)'}")
     if build:
-        out = f"/data/USER/st/forceteam/{new}.wasm"
+        out = f"{NOVA_DATA}/st/forceteam/{new}.wasm"
         os.makedirs(os.path.dirname(out), exist_ok=True)
         r = subprocess.run([sys.executable, "-I", f"{LAB}/pilotbuild.py", new, out], capture_output=True, text=True)
         if r.returncode or not os.path.exists(out):
-            die(f"build check failed or no pilot answered: {(r.stdout + r.stderr).strip()[-400:]}\n"
-                f"  build it locally from /data/USER/ablproj_4.0.0 to see the compiler error")
+            die((f"build check failed or no pilot answered: {(r.stdout + r.stderr).strip()[-400:]}\n" +
+                f"  build it locally from {NOVA_DATA}/ablproj_4.0.0 to see the compiler error"))
         print(f"forceteam: build OK ({os.path.getsize(out)} bytes)")
 
 

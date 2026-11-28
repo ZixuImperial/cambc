@@ -15,6 +15,8 @@ gpl_type: 1 HEAVY-DOM (h >= .50), 2 SPLIT-SIDES, 3 CENTRE-DOM (c >= .70), 4 CENT
 gem rate's heavy share >= .50); gpl_code = type + 7 x mon + 1 (2..15) for map_type.h / draft memory id 9.
 gpl_con20 = share of the gem rate in groups whose two walks differ by <= 20 (contention class; tercile cuts .606 / .936).
 Draft-time, map data only."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, "../.."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import collections
 import os
 import sys
@@ -175,11 +177,11 @@ CLASSES = {"gpl_type": _f("type"), "gpl_c": _f("c"), "gpl_h": _f("h"), "gpl_side
 
 if __name__ == "__main__" and "--check" in sys.argv:
     import csv
-    ref = {r["map"]: r for r in csv.DictReader(open("/data/USER/st/deepan/gpl/stageA_maps.tsv"), delimiter="\t")}
+    ref = {r["map"]: r for r in csv.DictReader(open((NOVA_DATA + "/st/deepan/gpl/stageA_maps.tsv")), delimiter="\t")}
     n = same = miss = 0
     dc, dh, bad = [], [], collections.Counter()
     for mp, r in sorted(ref.items()):
-        p = "/data/USER/ablproj_4.0.0/maps/%s.map26a" % mp
+        p = (NOVA_DATA + "/ablproj_4.0.0/maps/%s.map26a") % mp
         if not os.path.exists(p):
             miss += 1
             continue

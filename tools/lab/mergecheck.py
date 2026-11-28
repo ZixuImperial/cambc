@@ -34,6 +34,8 @@ options: --donor D[:DBASE] (repeat) --allow-missing REGEX (repeat) --maps N (10)
          --null-bot DIR --nullsw NAME (repeat) --cores N (2) --cpus LIST (taskset list, e.g. 1) --build-on condor|local --quiet (no funcdiff
          listing)
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import fcntl
 import argparse
 import collections
@@ -51,13 +53,13 @@ import zipfile
 
 LAB = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(LAB))
-CLI = "/data/USER/cambc500/bin/cambc500"
-ROOT = "/data/USER/mergecheck"
+CLI = (NOVA_DATA + "/cambc500/bin/cambc500")
+ROOT = (NOVA_DATA + "/mergecheck")
 WS = ROOT + "/ws"
 GAMES = ROOT + "/games"
-SEED_WS = "/data/USER/rswproj"
-MAPDIR = "/data/USER/ablproj_4.0.0/maps"
-sys.path.insert(0, "/homes/USER/cambc/tools/lab"); import idopp  # noqa: E402,E702
+SEED_WS = (NOVA_DATA + "/rswproj")
+MAPDIR = (NOVA_DATA + "/ablproj_4.0.0/maps")
+sys.path.insert(0, (NOVA_REPO + "/tools/lab")); import idopp  # noqa: E402,E702
 OPP = idopp.id_opp()
 FUELQ = "10000000"
 DEFAULT_MAPS = ["gen_g5_037", "gen_dom_067", "gen_bk2_00012", "gen_hbd_299", "gen_s_003",  # the SPSA identity maps
@@ -148,10 +150,10 @@ def changed_sigs(fd_out):
 def live_versions():
     names = []
     try:  # 5 Nov: live.txt ("vNNN BOT UTC ...", newest first) is the reliable list; CLAUDE.md keeps only the newest versions
-        names += [ln.split()[1] for ln in open("/data/USER/st/bq/live.txt") if len(ln.split()) > 1][:12]
+        names += [ln.split()[1] for ln in open((NOVA_DATA + "/st/bq/live.txt")) if len(ln.split()) > 1][:12]
     except OSError:
         pass
-    for p in (os.path.join(REPO, "CLAUDE.md"), "/homes/USER/condor-work/reports/subagent_primer.md"):
+    for p in (os.path.join(REPO, "CLAUDE.md"), (NOVA_HOME + "/condor-work/reports/subagent_primer.md")):
         try:
             names += re.findall(r"v\d+ = (?:bots/)?`?(nova_\w+)", open(p, encoding="utf-8", errors="replace").read())
         except OSError:
@@ -720,7 +722,7 @@ def pilot_build(run, names, wait=420, debug=False):
             return False
     except Exception:  # noqa: BLE001
         return False
-    pd = f"/homes/USER/condor-runs/stage/mcb_{os.path.basename(run)}"
+    pd = f"{NOVA_HOME}/condor-runs/stage/mcb_{os.path.basename(run)}"
     os.makedirs(pd, exist_ok=True)
     shutil.copy(os.path.join(run, "in.tgz"), pd)
     open(f"{pd}/job.sh", "w").write(f"cp {pd}/in.tgz . && {'MCB_DEBUG=1 ' if debug else ''}sh {os.path.join(LAB, 'mergecheck_node.sh')} in.tgz out.tgz ${{1:-4}} {names} && cp out.tgz {pd}/.out.tmp && mv {pd}/.out.tmp {pd}/out.tgz\n")

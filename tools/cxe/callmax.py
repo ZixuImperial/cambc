@@ -7,6 +7,8 @@ Report: /data/USER/st/cxe/callmax/<bot>_<stamp>/report.txt (max, p99, p99.9, mea
 Caveats: a call that crossed a fuel cut or slice refill (draft and first turns) is counted as 'crossed', not measured; a frame left by an
 exception (an AF bail) records nothing, so a step that bails is measured only on its completed calls. Fuel is the playing build's
 (the added counters spend no fuel); the build differs from the playing one only in its counters."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import glob
 import os
 import re
@@ -20,7 +22,7 @@ import cxebuild  # noqa: E402
 import wasmparse  # noqa: E402
 from fuelprof import demangle  # noqa: E402
 
-ROOT = "/data/USER/st/cxe/callmax"
+ROOT = (NOVA_DATA + "/st/cxe/callmax")
 NB = 40
 
 

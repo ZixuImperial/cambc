@@ -4,12 +4,14 @@ Each read is that spar's line in /data/USER/st/bq/sp<TAG>.txt ("  nova_spar_X  n
 different new maps, so they pool map-weighted: D = sum(n D) / sum(n), se = sqrt(sum((n se)^2)) / sum(n), se = (hi - lo) / 3.92.
 usage: python3 -I tools/lab/sparpool.py SPAR TAG [TAG ...]     e.g. sparpool.py heavy 1378 1378s irdltg3_04184947
 Exit 0 = pooled point >= 0 and CI upper >= 0, 1 = not, 2 = a read has no line for that spar."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import math
 import os
 import re
 import sys
 
-BQ = "/data/USER/st/bq"
+BQ = (NOVA_DATA + "/st/bq")
 
 
 def spar_read(spar, tag):

@@ -41,6 +41,8 @@ STAGE B (sequential BIG): CAND vs BASE on the 2,621 BIG maps (condab 'all' 636 +
   candidate that changes 5% of maps has a small se and decides on fewer maps.
 A PROMOTE is not a ship: arm a SHIPCHECK (BIG=2000 BIGSET=ladderw reuses every stage B game when BASE is live).
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import fcntl
 import hashlib
 import json
@@ -54,10 +56,10 @@ import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 LAB = os.path.join(REPO, "tools/lab")
-KG = "/data/USER/st/kg"
-ABL = "/data/USER/abl"
+KG = (NOVA_DATA + "/st/kg")
+ABL = (NOVA_DATA + "/abl")
 N_FULL = 2621  # BIGSET=ladderw; main() resets it to the BIG list's real size (ladderw_nh: about 2,105)
 sys.path.insert(0, LAB)
 import abindex  # noqa: E402

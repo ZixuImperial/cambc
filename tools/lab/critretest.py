@@ -8,6 +8,8 @@ The match quota is a rolling window shared with the climbs: groups are only crea
 usage: python3 -I tools/lab/critretest.py plan            what would be played
        python3 -I tools/lab/critretest.py run             play it, apply results, write the report (one at a time; resumes from its state)
 State and report: /data/USER/st/crit_retest/{state.json,report.txt,log}."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import collections
 import concurrent.futures as cf
 import fcntl
@@ -19,8 +21,8 @@ import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
-DIR = "/data/USER/st/crit_retest"
+REPO = NOVA_REPO
+DIR = (NOVA_DATA + "/st/crit_retest")
 sys.path.insert(0, REPO + "/tools/lab")
 import ladderclimb as L  # noqa: E402
 
@@ -57,7 +59,7 @@ def plan():
     want, skipped = {}, []
     for g in ids:
         try:
-            d = json.load(open(f"/data/USER/st/crit/{g}/meta.json"))
+            d = json.load(open(f"{NOVA_DATA}/st/crit/{g}/meta.json"))
         except (OSError, ValueError):
             skipped.append((g, "no meta"))
             continue
@@ -112,7 +114,7 @@ def puppet_same(x, side, bot):
 
 def precheck(st):
     """check every case not yet played; those the current bot plays identically are set aside, the rest are re-pooled (cases that can't be checked are played)"""
-    bot = next(ln.split()[1] for ln in open("/data/USER/st/bq/live.txt") if ln.startswith(st["live"] + " "))
+    bot = next(ln.split()[1] for ln in open((NOVA_DATA + "/st/bq/live.txt")) if ln.startswith(st["live"] + " "))
     todo = [x for g in st["groups"] if not g.get("gid") for x in g["games"] if "check" not in x]
     log(f"precheck: {len(todo)} cases by exact replay on {bot}")
 

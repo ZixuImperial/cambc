@@ -12,12 +12,14 @@ and the changed lines pair up one for one (no line added or removed, except blan
   - a changed #define whose name is used inside [...], <...> (an array or template size) or in a 'for (' header anywhere
     in src/ (the same out-of-bounds risk, one step removed).
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_REPO  # machine paths: .env at the repo root
 import difflib
 import os
 import re
 import sys
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 NUM = re.compile(r"(?<![\w.])(?:\d+\.\d*|\.\d+|\d+)(?:[eE][+-]?\d+)?[fFlLuU]*(?![\w.])")
 DEF = re.compile(r"^\s*#\s*define\s+([A-Za-z_]\w*)\b")
 

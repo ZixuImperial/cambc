@@ -39,6 +39,8 @@ RIDE-ALONG (10 Nov, owner ~20:52Z): OFF unless bq/ridealong_ON exists (and never
 PRE-TEST BUNDLING (FIXPRE, 10 Nov, owner ~21:30Z): OFF unless bq/fixbundle_ON exists. On: >= 3 plain fix lines waiting in armq.txt (not
   --rare) leave armq as ONE line 'bundle(fixpre): ...' fxp<n>z --bugbar, read once (full read, bars unchanged); FAIL/arm failure: halves; a
   member alone goes back to armq as its own line. See the PRE-TEST BUNDLING block above tick(); log lines 'FIXPRE ...'."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import fcntl
 import glob
 import json
@@ -49,8 +51,8 @@ import subprocess
 import sys
 import time
 
-Q = os.environ.get("FIXBATCH_Q", "/data/USER/st/bq")
-REPO = "/homes/USER/cambc"
+Q = os.environ.get("FIXBATCH_Q", (NOVA_DATA + "/st/bq"))
+REPO = NOVA_REPO
 BOTS = os.environ.get("FIXBATCH_BOTS", os.path.join(REPO, "bots"))  # (tests: a fake bots dir)
 ARMQ_PY = os.environ.get("FIXBATCH_ARMQ", os.path.join(REPO, "tools/lab/armq.py"))  # (tests: a fake armq)
 TSV = os.path.join(Q, "fixbatch.tsv")
@@ -1313,7 +1315,7 @@ def fp_resolve(st):
     held = "ended: PASS" in detail
     try:
         held = held or any(ln.split("#", 1)[0].strip() and ln.split("#", 1)[0].strip() in run["slug"]
-                           for ln in open("/data/USER/st/bq/hold_submit.txt"))
+                           for ln in open((NOVA_DATA + "/st/bq/hold_submit.txt")))
     except OSError:
         pass
     if held:

@@ -25,6 +25,8 @@ To restore a closed idea: `find` shows what went; its code is in the source bot 
 --check builds the plain baked copy NEW_bk and NEW and compares the wasm. Byte identity passes at once, but is rare: a helper whose other
 callers went dead gets inlined into the last one. Otherwise cxeident at unlimited fuel on --maps maps (default 40, both seats): every game
 must match and the same work's fuel must be within .5%. Exit 0 = pass, 1 = fail, 2 = bad use."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import collections
 import difflib
 import json
@@ -38,8 +40,8 @@ import sys
 import tempfile
 import time
 
-REPO = "/homes/USER/cambc"
-OUT = "/data/USER/st/deadstrip"
+REPO = NOVA_REPO
+OUT = (NOVA_DATA + "/st/deadstrip")
 TOK = re.compile(r"""
  (?P<ws>[ \t\r\n\f\v]+|\\\r?\n)
 |(?P<lc>//[^\n]*)
@@ -1868,7 +1870,7 @@ def find(a):
 
 
 
-BAKE_KEEP = os.environ.get("BAKE_KEEP_FILE", "/data/USER/st/bq/bake_keep.txt")
+BAKE_KEEP = os.environ.get("BAKE_KEEP_FILE", (NOVA_DATA + "/st/bq/bake_keep.txt"))
 
 
 def bake_keep():

@@ -11,6 +11,8 @@ usage: python3 -I tools/cxe/cxeident.py OLD NEW [--opp BOT] [--maps 20] [--seed 
 Games play on the Condor pilots (pilotcxe.py) when pilots are alive, else locally; PILOTCXE=0 / CXE_LOCAL=1 forces local;
 CXEIDENT_PILOTS_ONLY=1: never local (exit 3 when the pilots did not play every game).
 OPP defaults to OLD. Exit 0 = identical on every game, 1 = some game differs."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, maps_or_repo  # machine paths: .env at the repo root
 import collections
 import os
 import random
@@ -22,7 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import cxebuild  # noqa: E402
 
-MAPDIR = "/data/USER/ablproj_4.0.0/maps"
+MAPDIR = maps_or_repo(NOVA_DATA + "/ablproj_4.0.0/maps")
 
 
 def run_all(exe, games, jobs, out, env=None):

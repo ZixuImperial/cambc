@@ -13,6 +13,8 @@ usage: python3 -I tools/lab/faultcheck.py BOT "FLAG=V ..." [--maps 100] [--vs BO
   Also FAIL: a game whose engine stdout came back without statistics (the game died inside cxe).
   The temp bot and maps go at the end through rmdata.sh (--keep keeps them).
 Prints 'FAULTCHECK PASS|FAIL ...' last. Exit 0 PASS, 1 FAIL, 2 could not run. Logs: /data/USER/st/faultcheck/TAG/."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import glob
 import json
 import math
@@ -22,9 +24,9 @@ import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 LAB = f"{REPO}/tools/lab"
-ROOT = "/data/USER/st/faultcheck"
+ROOT = (NOVA_DATA + "/st/faultcheck")
 sys.path.insert(0, LAB)
 sys.path.insert(0, f"{REPO}/tools/cxe")
 
@@ -53,7 +55,7 @@ def main():
         return 2
     bot, fl = a[0], a[1]
     nmaps = int(a[a.index("--maps") + 1]) if "--maps" in a else 100
-    vs = a[a.index("--vs") + 1] if "--vs" in a else open("/data/USER/st/bq/live.txt").readline().split()[1]
+    vs = a[a.index("--vs") + 1] if "--vs" in a else open((NOVA_DATA + "/st/bq/live.txt")).readline().split()[1]
     keep = "--keep" in a
     tag = "fl" + time.strftime("%m%d%H%M%S", time.gmtime()) + f"_{os.getpid()}"
     run = os.path.join(ROOT, tag)

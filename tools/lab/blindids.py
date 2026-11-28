@@ -1,10 +1,12 @@
 """blindids: game ids a blind grill is walking right now (critgame brief --grill step 1: ID/blind_N/ exists, walk.txt not yet
 written), plus CRIT_BLIND=ID[,ID]. card.py and ask.py drop doc and board lines that name one (Econ/Combat 6 Nov: a board post about
 02gift_wrapping W2 reached its blind grill through card.py's HISTORY). Prefixes of 8+ characters match, as the board writes short ids."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import glob
 import os
 
-ROOT = os.environ.get("CRIT_ROOT", "/data/USER/st/crit")
+ROOT = os.environ.get("CRIT_ROOT", (NOVA_DATA + "/st/crit"))
 
 
 def ids():

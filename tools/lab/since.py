@@ -10,6 +10,8 @@ Sections, each skipped when empty: SHIPS (live.txt), SHIPCHECKS (ended: one dige
 results finished), GATES (gate verdicts written), QUEUE (armq lines waiting, pending reads), DAEMONS (only dead ones),
 ALARM (cxe slot waiters stuck: tools/cxe/cxerun.py --health).
 Digest lines come from tools/lab/digest.py; `digest.py TAG --rows` gives a check's failing rows in full."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import calendar
 import glob
 import os
@@ -20,8 +22,8 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import digest  # noqa: E402
 
-BQ = "/data/USER/st/bq"
-ST = "/data/USER/st"
+BQ = (NOVA_DATA + "/st/bq")
+ST = (NOVA_DATA + "/st")
 MARKS = f"{BQ}/since_marks"
 DAEMONS = {"shipwatch": "[s]hipwatch.py", "armq": "[a]rmq.py --loop", "pilotd": "[p]ilotd.py", "livepipe": "[l]ivepipe",
            "quotaguard": "[q]uotaguard.py", "freshpool": "[f]reshpool.py", "critgame": "[c]ritgame.py auto",
@@ -178,7 +180,7 @@ def main():
         out += [f"ALARM check failed: {e}"]
     try:  # 12 Nov (Planner, failed-positive bank rule (b)): tools/lab/fpsites.py's site hits of the last 24 h (one re-test on live each)
         cut = time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime(time.time() - 86400))
-        out += [ln.strip() for ln in open("/data/USER/st/bq/fpsites.alarm") if ln.startswith("ALARM FPBANK SITE HIT ") and ln.split()[4][:17] >= cut]
+        out += [ln.strip() for ln in open((NOVA_DATA + "/st/bq/fpsites.alarm")) if ln.startswith("ALARM FPBANK SITE HIT ") and ln.split()[4][:17] >= cut]
     except (OSError, IndexError):
         pass
     try:  # 10 Nov: tools/lab/varguard.py's steps (paused climbs, fewer slots, held shipwatch) while /var is low
@@ -193,13 +195,13 @@ def main():
     except OSError:
         pass
     try:  # each new live's fuel proof and cleanup-copy check (tools/lab/livefollow.py)
-        for ln in open("/data/USER/st/lean/follow_status.txt"):
+        for ln in open((NOVA_DATA + "/st/lean/follow_status.txt")):
             if ln[:4].isdigit() and iso_epoch(ln.split()[0]) > t0:
                 out.append("FOLLOW " + digest.cut(ln.strip(), 220))
     except (OSError, ValueError):
         pass
     try:  # healthwatch's stall checks (every 5 min); a stale file means the watchdog itself stopped
-        pa = "/data/USER/st/bq/pipealarm.txt"
+        pa = (NOVA_DATA + "/st/bq/pipealarm.txt")
         if time.time() - os.path.getmtime(pa) > 900:
             out += ["ALARM healthwatch silent for 15+ min: nothing is watching the pipeline (see CLAUDE.md §6)"]
         else:

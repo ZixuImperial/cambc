@@ -1,11 +1,13 @@
 """grc1 (Econ, 11 Nov; spec_grc_1111.md): the narrow gold-race class.
 grc1 = 1 when gold_share = G / (G + 10 x M) >= .40 AND heavy share (gems on elk/golem/monolith tiles / all gems) <= .10 AND exactly 1 altar; else 0.
 Draft-time map features only (camps, altars), no map identity. Ladder bank: 03colosseum, 04sanctum, 02the_pack (3/128)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, "../.."), _nvd]
+from novapaths import NOVA_REPO  # machine paths: .env at the repo root
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, '/homes/USER/cambc/tools/lab')
+sys.path.insert(0, (NOVA_REPO + '/tools/lab'))
 import map26a  # noqa: E402
 import mapfeat  # noqa: E402
 

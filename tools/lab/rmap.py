@@ -13,6 +13,8 @@ of team A / B, digits team A, K L N P R S team B. In FOG (tiles the viewer did n
 static), a camp shows ? (its state unknown), enemy champions and wards are hidden; the viewer's own team is always drawn.
 --truth: hidden enemy champions are drawn in fog as * (so you can see what was there). Under the map: each enemy champion,
 seen or hidden, with its tile and Chebyshev distance to the nearest viewing champion."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import gzip
 import hashlib
 import json
@@ -24,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import replay as RP  # noqa: E402
 
-CACHE = os.path.exists("/data/USER/st/bq/live.txt") and '/data/USER/rvision_cache' or os.path.join(os.environ.get("_CONDOR_SCRATCH_DIR") or "/tmp", 'USER-rvision_cache')  # 10 Nov: /data only on the main machine (live.txt there); on Condor nodes the job's scratch dir, else /tmp (a lab user found our caches on their desktop's /data)
+CACHE = os.path.exists((NOVA_DATA + "/st/bq/live.txt")) and (NOVA_DATA + '/rvision_cache') or os.path.join(os.environ.get("_CONDOR_SCRATCH_DIR") or "/tmp", 'USER-rvision_cache')  # 10 Nov: /data only on the main machine (live.txt there); on Condor nodes the job's scratch dir, else /tmp (a lab user found our caches on their desktop's /data)
 
 
 def tiles(spec, r0, r1):

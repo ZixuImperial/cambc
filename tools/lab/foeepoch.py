@@ -15,6 +15,8 @@ Windows: each lineup change gives an interval (last game with the old lineup, fi
 change, and its window is [latest old game, earliest new game] across them (when that is empty, the union). A window needs >= MIN_CELLS
 (2) changed cells, so one odd cell (a fuel-randomised draft) is not a new bot. Epoch labels per foe: e0 before the first window, e1 after it,
 ...; a game inside a window is '?'. foe_epochs.tsv: foe, lo, hi (UTC), cells changed, cells compared, example."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import collections
 import datetime
 import filecmp
@@ -23,7 +25,7 @@ import re
 import sys
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))  # 12 Nov (Combat): under -I, 'import teamalias' needs the script dir
 
-ST = "/data/USER/st"
+ST = (NOVA_DATA + "/st")
 OUT = f"{ST}/bq/foe_epochs.tsv"
 LANES = ["climb_top3", "climb_side", "climb_side1", "climb_side2", "climb_side3", "climb_side4"]
 BASES = f"{ST}/new/bots"

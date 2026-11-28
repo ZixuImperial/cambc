@@ -10,6 +10,8 @@ meant to persist (learned map facts, foe models, draft memory). The ranking puts
 pos, target/tgt, commit, trip, hold, clock, latch, since, last, pending, plan, step, prev.
 usage: python3 -I tools/lab/deathreset.py BOT [--entry dead_turn] [--depth 4] [--all] [--tsv OUT]
   default output: the ranked unreset candidates (top 60); --all also lists the reset ones; --tsv writes every variable."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_REPO  # machine paths: .env at the repo root
 import os
 import re
 import sys
@@ -17,7 +19,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import codeindex as CI  # noqa: E402
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 DECL = re.compile(r"^\s*(?:static\s+|inline\s+|thread_local\s+)*(?!const\b|constexpr\b|using\b|typedef\b|template\b|struct\b|class\b|enum\b|"
                   r"namespace\b|return\b|extern\b|friend\b|static_assert\b|public\b|private\b)"
                   r"([A-Za-z_][\w:<>,\s\*&]*?)\s+\**([A-Za-z_]\w*)\s*(\[[^\]]*\])*\s*(=[^;]*|\{[^;]*\})?\s*;")

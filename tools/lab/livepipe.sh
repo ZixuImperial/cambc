@@ -1,4 +1,5 @@
 #!/bin/sh
+NOVA_TOOLS="${NOVA_TOOLS:-$(cd "$(dirname "$0")/.." && pwd)}"; . "$NOVA_TOOLS/paths.sh"  # machine paths: .env at the repo root
 # livepipe.sh --once | --loop [--every 600]  [--version vNNN] [--redo] [--no-fetch] [--jobs 4]
 # Post-ship live pipeline (details: tools/lab/livepipe.py): when a new live version's unranked groups (unrsets.sh) have
 # finished, fetch its unranked + ranked games into /data/USER/plat (unr_vNNN, rk_vNNN), run the standard detectors and
@@ -8,7 +9,7 @@
 #   Start: setsid nohup sh tools/lab/livepipe.sh --loop --every 600 >> /data/USER/livepipe/loop.log 2>&1 < /dev/null &
 #   Stop:  kill $(cat /data/USER/livepipe/loop.pid)   (SIGTERM: the running pass is abandoned cleanly, exit within ~1 min)
 # Everything runs at nice 10 (livepipe.py nices itself; children inherit). Status: python3 -I tools/lab/livepipe.py status
-cd /homes/USER/cambc || exit 2
+cd "${NOVA_REPO}" || exit 2
 mode=""; every=600; rest=""
 while [ $# -gt 0 ]; do
   case $1 in
@@ -21,7 +22,7 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$mode" ] || { sed -n 2,10p "$0"; exit 2; }
 case $every in ""|*[!0-9]*) echo "--every needs seconds"; exit 2 ;; esac
-D=/data/USER/livepipe
+D="${NOVA_DATA}"/livepipe
 mkdir -p $D
 renice -n 10 -p $$ > /dev/null 2>&1
 if [ $mode = once ]; then

@@ -12,6 +12,8 @@ usage: python3 -I tools/lab/mapcheck.py audit [DIR ...]
          Pure Python + node MapBuilder, about 1-4 s per map; no game is played and nothing is installed.
 Prints one line per problem and a summary; exit status 1 when any check fails.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, maps_or_repo  # machine paths: .env at the repo root
 import glob
 import json
 import os
@@ -22,7 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import genmaps as G  # noqa: E402
 import map26a  # noqa: E402
 
-FAMILY_DIRS = sorted(glob.glob("/data/USER/genmaps*"))
+FAMILY_DIRS = sorted(glob.glob((NOVA_DATA + "/genmaps*")))
 
 
 class _Mirror:
@@ -117,9 +119,9 @@ def rebuild(fdirs, k, tmp):
 def main():
     a = sys.argv[1:]
     if a and a[0] == "audit":
-        ok = audit(a[1:] or ["/data/USER/work301/maps"])
+        ok = audit(a[1:] or [maps_or_repo(NOVA_DATA + "/work301/maps")])
     elif a and a[0] == "rebuild":
-        k, tmp, rest = 3, "/data/USER/tmp_mapcheck", a[1:]
+        k, tmp, rest = 3, (NOVA_DATA + "/tmp_mapcheck"), a[1:]
         while rest and rest[0].startswith("--"):
             if rest[0] == "--k":
                 k, rest = int(rest[1]), rest[2:]

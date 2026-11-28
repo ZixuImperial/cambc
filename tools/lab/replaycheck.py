@@ -27,6 +27,8 @@ A flaw is a row: game, round, note, fix. `track` does nothing for it until its f
 A new live links itself (owner 7 Nov: 'when a replay fix is live, the analysts run their live game again'): the flags that ship changed are read once, and a nofix or reviewed flaw whose
 note names one (GDM for GDM_BITS, a whole word) takes it as its fix. Anything else stays listed at the top of `critgame.py status` until it has a fix or is closed: a flaw with no link is never retested.
 states: nofix, fixwait, queued, won, reanalysis, reviewed, closed. One win is one game v one foe: it says this game was cured, not that the flaw is gone. Every group is logged in builder_queue.md."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import calendar
 import contextlib
 import fcntl
@@ -38,14 +40,14 @@ import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 LAB = f"{REPO}/tools/lab"
 sys.path.insert(0, LAB)
-LIST = os.environ.get("REPLAYCHECK_LIST", "/data/USER/st/bq/replaycheck.json")
-OUT = "/data/USER/st/replaycheck"
-CLI = "/data/USER/cambc400/bin/cambc400"
-LIVE = "/data/USER/st/bq/live.txt"
-QUEUE = "/homes/USER/condor-work/reports/builder_queue.md"
+LIST = os.environ.get("REPLAYCHECK_LIST", (NOVA_DATA + "/st/bq/replaycheck.json"))
+OUT = (NOVA_DATA + "/st/replaycheck")
+CLI = (NOVA_DATA + "/cambc400/bin/cambc400")
+LIVE = (NOVA_DATA + "/st/bq/live.txt")
+QUEUE = (NOVA_HOME + "/condor-work/reports/builder_queue.md")
 PER_PASS = 2     # retests queued in one pass: five unranked games each, on the shared quota
 SHIP = LIST + ".ship"  # the last live the tracker read: {live, bot, flags that ship changed}
 STALE_H = 12     # a group not finished after this long is reported, not waited on silently
@@ -135,7 +137,7 @@ def fix_live(fix):
 
 
 def live():
-    a = open("/data/USER/st/bq/live.txt").readline().split()
+    a = open((NOVA_DATA + "/st/bq/live.txt")).readline().split()
     return a[0], a[1]
 
 
@@ -216,7 +218,7 @@ def cmd_run(a):
             continue
         first = min((int(x[1]) for x in diffs), default=None)
         print("  first difference: " + (", ".join(f"{n} r{k}" for n, k in diffs) or "none"))
-        real = next((p2 for p2 in [f"/data/USER/puppet/{r['id'][:8]}/game.repl26a", f"{d}/game.repl26a"] + glob.glob(f"/data/USER/plat/*/x_{r['id']}*/replay.repl26a") if os.path.exists(p2)), None)
+        real = next((p2 for p2 in [f"{NOVA_DATA}/puppet/{r['id'][:8]}/game.repl26a", f"{d}/game.repl26a"] + glob.glob(f"{NOVA_DATA}/plat/*/x_{r['id']}*/replay.repl26a") if os.path.exists(p2)), None)
         for te in (x.strip() for x in r["test"].split(";") if x.strip()):
             a0, b0 = (score(real, r["seat"], te) if real else None), score(f"{d}/out.repl26a", r["seat"], te)
             print(f"  test '{te}': real {a0}, re-play {b0}: {'UNKNOWN (no original replay)' if a0 is None else 'SAME' if a0 == b0 else 'CHANGED'}")

@@ -14,11 +14,13 @@ a game that differs means the opponent resubmitted (or the platform changed) sin
       /data/USER/plat/TAG.json {pfx, tag, identical, games, share, pass, at}. Creates 2 unranked groups: only the build
       session (autoship.py) runs it, never while another set plays. --dry-run prints the groups and plays nothing.
 Exit 0 pass, 1 fail (share < 70%), 2 usage or error."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import hashlib, json, os, subprocess, sys, time
 
-REPO = '/homes/USER/cambc'
-PLAT = os.environ.get('RELQUEUE_PLAT') or '/data/USER/plat'
-LAYOUT = '/data/USER/mf'
+REPO = NOVA_REPO
+PLAT = os.environ.get('RELQUEUE_PLAT') or (NOVA_DATA + '/plat')
+LAYOUT = (NOVA_DATA + '/mf')
 SHARE_MIN = 0.70
 
 

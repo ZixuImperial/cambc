@@ -16,6 +16,8 @@ A game found in both with different winners is counted in Index.conflicts (a det
     ix = abindex.Index({h1, h2})        # load only games between these source hashes (fast)
     pairs = ix.pairs(h1, h2)            # {maphash: (game with h1 as team A, game with h2 as team A)}
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO, maps_or_repo  # machine paths: .env at the repo root
 import fcntl
 import glob
 import hashlib
@@ -23,12 +25,12 @@ import json
 import os
 import subprocess
 
-REPO = "/homes/USER/cambc"
-ABL = "/data/USER/abl"
-MAP_DIRS = ["/data/USER/work301/maps", "/homes/USER/condor-work/proj301/maps"]
-SCREEN_CACHE = "/homes/USER/condor-work/scrcache/results.jsonl"
+REPO = NOVA_REPO
+ABL = (NOVA_DATA + "/abl")
+MAP_DIRS = [maps_or_repo(NOVA_DATA + "/work301/maps"), (NOVA_HOME + "/condor-work/proj301/maps")]
+SCREEN_CACHE = (NOVA_HOME + "/condor-work/scrcache/results.jsonl")
 # the CLI of abl.sh and screen.sh; ABL_CLI selects another engine's client, and then only runs made with it count
-CLI = os.environ.get("ABL_CLI", "/data/USER/cambc500/bin/cambc500")  # engine 2.0.0 (27 Oct)
+CLI = os.environ.get("ABL_CLI", (NOVA_DATA + "/cambc500/bin/cambc500"))  # engine 2.0.0 (27 Oct)
 _cli_version = {}
 
 
@@ -44,7 +46,7 @@ def cli_version():
 # and cli.txt, taken BEFORE reading (a dir that grows mid-read is re-read next time); new dirs are read, removed or renamed
 # ones dropped. Written atomically (tmp + rename) under a lock; a missing or corrupt cache means a full scan and a rewrite.
 # ABINDEX_NOCACHE=1 turns it off.
-PAIR_CACHE = os.environ.get("ABINDEX_CACHE", "/data/USER/st/abindex_cache/pairs.json")
+PAIR_CACHE = os.environ.get("ABINDEX_CACHE", (NOVA_DATA + "/st/abindex_cache/pairs.json"))
 
 
 def _dir_key(d):
@@ -127,7 +129,7 @@ def check_cli():
         m = re.search(r"CLI=\$\{ABL_CLI:-(\S+?)\}", open(os.path.join(REPO, "tools/lab/abl.sh")).read())
     except OSError:
         return
-    if m and m.group(1) != os.environ.get("ABL_CLI", "/data/USER/cambc500/bin/cambc500") and "ABL_CLI" not in os.environ:
+    if m and m.group(1) != os.environ.get("ABL_CLI", (NOVA_DATA + "/cambc500/bin/cambc500")) and "ABL_CLI" not in os.environ:
         import sys
         print(f"!! abl.sh now runs {m.group(1)}, but abindex assumes {CLI}: local results of the two CLIs would be "
               f"mixed. Update CLI and cli_id() in tools/lab/abindex.py first.", file=sys.stderr)
@@ -174,7 +176,7 @@ def map_set(name):
 _maps = None
 
 
-MAPS_CACHE = "/data/USER/st/bq/abindex_maps_cache.json"  # {path: [mtime_ns, size, hash]}: 4 Nov, every condab leg re-hashed every map (3-4 s)
+MAPS_CACHE = (NOVA_DATA + "/st/bq/abindex_maps_cache.json")  # {path: [mtime_ns, size, hash]}: 4 Nov, every condab leg re-hashed every map (3-4 s)
 
 
 def maps():

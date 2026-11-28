@@ -1,4 +1,5 @@
 #!/bin/sh
+NOVA_TOOLS="${NOVA_TOOLS:-$(cd "$(dirname "$0")/.." && pwd)}"; . "$NOVA_TOOLS/paths.sh"  # machine paths: .env at the repo root
 # One-command undefined-behaviour audit: CAND vs BASE under the v271 UBSan harness (/data/USER/st/audit).
 # usage: sh tools/lab/ubaudit.sh CAND BASE [N]      (N mirror games per side, default 40 = 40 maps)
 #   Builds instrumented copies (recoverable UBSan + float-divide-by-zero, libc++ hardening DEBUG, patch_pos.py map-bounds
@@ -12,4 +13,4 @@
 #   Details: tools/lab/ubaudit.py's docstring.
 [ -n "$2" ] || { echo "usage: sh tools/lab/ubaudit.sh CAND BASE [N]"; exit 2; }
 STAMP=$(date -u +%Y%m%dT%H%M%SZ); export STAMP
-exec nice -n 10 python3 -I /homes/USER/cambc/tools/lab/ubaudit.py "$@"
+exec nice -n 10 python3 -I "${NOVA_REPO}"/tools/lab/ubaudit.py "$@"

@@ -1,4 +1,5 @@
 #!/bin/sh
+NOVA_TOOLS="${NOVA_TOOLS:-$(cd "$(dirname "$0")/.." && pwd)}"; . "$NOVA_TOOLS/paths.sh"  # machine paths: .env at the repo root
 # flip.sh TRUNK NEW "FLAG=VAL [FLAG=VAL ...]" - a trunk candidate that differs from TRUNK in runtime data flags only (1 Nov 2026).
 # TRUNK holds every feature's code behind NULLSW/RSW data tables (`inline const volatile int X_TAB[] = { MAGIC, ... }`, see
 # condor-work/reports/trunk_registry.md and trunk_protocol.md). This:
@@ -10,12 +11,12 @@
 #   4. writes bots/NEW/FLIP (TRUNK=, TRUNK_HASH=, FLIPS=, DATA_BYTES=) for shipcheck's TRUNK mode.
 # FLIP_BUILD=1 also compiles NEW (~1 min) and requires the build to equal the predicted wasm byte for byte.
 # Lab runs (abl.sh, condab.sh, shipcheck) compile NEW from its source as for any bot; the source is the truth.
-REPO=/homes/USER/cambc; TP=/data/USER/trunkproj; CLI=/data/USER/cambc400/bin/cambc400; WSEC=/data/USER/rswproj/wsec.py
+REPO="${NOVA_REPO}"; TP="${NOVA_DATA}"/trunkproj; CLI="${NOVA_DATA}"/cambc400/bin/cambc400; WSEC="${NOVA_DATA}"/rswproj/wsec.py
 T=$1; N=$2; F=$3
 [ -n "$T" ] && [ -n "$N" ] && [ -n "$F" ] || { echo 'usage: flip.sh TRUNK NEW "FLAG=VAL ..."'; exit 2; }
 [ -d "$REPO/bots/$T/src" ] || { echo "flip.sh: no bot $T"; exit 1; }
 python3 -I "$REPO/tools/lab/flip.py" check "$REPO/bots/$T/src" "$F" || { echo "flip.sh: refused"; exit 1; }
-h() { python3 -I /homes/USER/cambc/tools/lab/srchash.py "$1"; }  # 3 Nov: one process, not six (exec audit fills /var/log/syslog); same hash
+h() { python3 -I "${NOVA_REPO}"/tools/lab/srchash.py "$1"; }  # 3 Nov: one process, not six (exec audit fills /var/log/syslog); same hash
 mkdir -p "$TP/wasm" "$TP/bots"
 # trunk wasm, built once per trunk source (lock: two flips of one trunk build it once)
 TH=$(h "$REPO/bots/$T"); TW=$TP/wasm/$T-$TH.wasm

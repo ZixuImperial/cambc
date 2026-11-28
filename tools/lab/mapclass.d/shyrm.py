@@ -3,12 +3,14 @@ features only (camps, walls, holes, altars, spawns), no map identity.
   shyrm_n : camp groups (4-connected camp components, GR:206) with gems >= 60 AND gold > 0 (gems / gold per mapfeat.GEMS / GOLD) that a
             body can walk next to from either team's spawn (8-way walk; walls, holes, altars and camps block).
   shyrm   : 1 when shyrm_n >= 2, else 0.   -> stratmaps --class 'shyrm:>=1'"""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, "../.."), _nvd]
+from novapaths import NOVA_REPO  # machine paths: .env at the repo root
 import os
 import sys
 from collections import deque
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, '/homes/USER/cambc/tools/lab')
+sys.path.insert(0, (NOVA_REPO + '/tools/lab'))
 import map26a  # noqa: E402
 import mapfeat  # noqa: E402
 

@@ -6,6 +6,8 @@ process's cmdline + cwd and its stage manifest's bot names; a batch matches a cl
 e.g. nova_dg_b1813hcf -> HCF). Never matched: batches of a running shipcheck, pilot_top lines, or anything named in a PENDING line of
 pending_reads.txt. Prints: code | batch | items | owner pid | why. --cancel: pilotd.cancel(batch) for each match (queued items deleted, running ones
 killed by pilotd) and logs to bq/closedq.log. Hourly unit nova-closedq runs it WITHOUT --cancel and writes bq/closedq.alarm when matches exist."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import glob
 import json
 import os
@@ -15,8 +17,8 @@ import sys
 import time
 
 LAB = os.path.dirname(os.path.abspath(__file__))
-Q = "/homes/USER/condor-runs/pilotq"
-BQ = "/data/USER/st/bq"
+Q = (NOVA_HOME + "/condor-runs/pilotq")
+BQ = (NOVA_DATA + "/st/bq")
 
 
 def closed_codes():
@@ -35,12 +37,12 @@ def reopened(codes):
     slug carries the code. Such a code is treated as open."""
     txt = []
     cut = time.time() - 6 * 3600
-    for p in ("/data/USER/st/bq/armq.txt",):
+    for p in ((NOVA_DATA + "/st/bq/armq.txt"),):
         try:
             txt.append(open(p, errors="replace").read())
         except OSError:
             pass
-    for p, pat in (("/data/USER/st/bq/armq.log", "arming:"), ("/homes/USER/cambc/condor-work/reports/builder_queue.md", "PREREG")):
+    for p, pat in (((NOVA_DATA + "/st/bq/armq.log"), "arming:"), ((NOVA_REPO + "/condor-work/reports/builder_queue.md"), "PREREG")):
         try:
             with open(p, "rb") as fh:
                 fh.seek(0, 2)
@@ -153,7 +155,7 @@ def main():
                 continue
             if b in ptxt or (e["pid"] and e["pid"] in ptxt):
                 continue
-            own = re.search(r"/data/USER/st/([A-Za-z0-9_]+)/", e["txt"]) or re.search(r"nova_(?:dg_|dgfc_)?(b1\d{3})_", e["txt"])
+            own = re.search((NOVA_DATA + r"/st/([A-Za-z0-9_]+)/"), e["txt"]) or re.search(r"nova_(?:dg_|dgfc_)?(b1\d{3})_", e["txt"])
             if own and own.group(1).startswith(("climb", "crit", "plat", "tb", "gamesum", "livepipe")):
                 break  # infrastructure runs (ladder climb puppets, triage, tool tests) are never an idea's batch
             hits.append((code, b, e["n"], e["pid"], (own.group(1) if own else "?"), last_claim(b), codes[code].get("last", "")[:70]))

@@ -14,10 +14,12 @@ An explicit "closed by: X" (or "CLOSED by X") in the text wins over the guess; t
 usage: python3 -I tools/lab/closedby.py "TEXT"            -> the kind
        python3 -I tools/lab/closedby.py --ledger [--argument]   every closure in bq/failure_chains.md with its kind (--argument: only those)
        python3 -I tools/lab/closedby.py --triage   writes condor-work/reports/closedby_triage_1112.md (post-triage status; daystate runs it)"""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME  # machine paths: .env at the repo root
 import re
 import sys
 
-LEDGER = "/data/USER/st/bq/failure_chains.md"
+LEDGER = (NOVA_DATA + "/st/bq/failure_chains.md")
 CLOSE = re.compile(r"\bCLOSED\b|\bclosed\b|\bclose[sd]? (?:it|the line|for good)|\bKILL(?:ED)?\b|\bdropped\b|\bwritten off\b", re.I)
 EXPL = re.compile(r"closed by[:\s]+([^;|]{3,60}?)(?=\s*(?:[;|]|$|\. |, ))", re.I)
 PLAYED = re.compile(r"shipcheck|\bgate\b|inforead|\bscreen\b|\bh2h\b|\bfresh\b|\bLOS\b|\bFAIL\b|\bPASS\b|\bn ?\d{3,}|(?<![\d.])0?\.[3-6]\d{2,3}\b|\bz ?[+-]?\d|\bread\b.*\d|\bmaps\b"
@@ -50,9 +52,9 @@ def is_argument(k):
     return bool(k) and k.lower().startswith("argument")
 
 
-TRIAGE_SRC = "/homes/USER/condor-work/reports/untested_closes_1112.md"  # Planner's triage (A rows keyed by ledger line)
+TRIAGE_SRC = (NOVA_HOME + "/condor-work/reports/untested_closes_1112.md")  # Planner's triage (A rows keyed by ledger line)
 TRIAGE_AT = "2026-11-12T03:53"  # the Planner's triage of the 103 argument-closes (72 false hits, 14 superseded, 2 obsolete, 15 real = A1-A14)
-TRIAGE_OUT = "/homes/USER/condor-work/reports/closedby_triage_1112.md"
+TRIAGE_OUT = (NOVA_HOME + "/condor-work/reports/closedby_triage_1112.md")
 
 
 def triage_report(out=TRIAGE_OUT):

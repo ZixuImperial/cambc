@@ -10,6 +10,8 @@ from each branch's replay at its last round (the engine's statistics are empty f
 over all games (us minus them in V, wins at the end when games finish) and writes OUT/branches.tsv (one row per game x branch).
 Games run through cxerun's machine-wide slots (owner 4 Nov: keep HOST's CPU low). Raw cxe: cxe A.so B.so MAP OUT
 --fork-at R [--fork-k K] [--alt-team A|B] --alt ALT.so ... (README 'Fork')."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, maps_or_repo  # machine paths: .env at the repo root
 import math
 import os
 import random
@@ -23,7 +25,7 @@ import cxebuild  # noqa: E402
 import cxedec  # noqa: E402
 import wasmparse  # noqa: E402
 
-MAPDIR = "/data/USER/ablproj_4.0.0/maps"
+MAPDIR = maps_or_repo(NOVA_DATA + "/ablproj_4.0.0/maps")
 
 
 def code_of(wasm):

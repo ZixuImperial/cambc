@@ -13,19 +13,21 @@ usage: python3 -I tools/lab/ladderw.py pack       (re)build the packs and the in
        python3 -I tools/lab/ladderw.py status     list size, packed maps, missing packs
 condab: BIG=N BIGSET=ladderw sh tools/lab/condab.sh CAND BASE NAME all   (the 636 pool + the first N ladderw maps)
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME  # machine paths: .env at the repo root
 import os
 import sys
 import tarfile
 
-LIST = "/data/USER/mapbank/ladderw/list.txt"
-MB = "/homes/USER/condor-work/mapbank"
+LIST = (NOVA_DATA + "/mapbank/ladderw/list.txt")
+MB = (NOVA_HOME + "/condor-work/mapbank")
 INDEX = os.path.join(MB, "lw_index.txt")
-MAPS = "/data/USER/work301/maps"
+MAPS = (NOVA_DATA + "/work301/maps")
 BANKPFX = ("gen_bk_", "gen_bh_", "gen_bk2_", "gen_bh2_")
 PER_PACK = 100
 
 
-SWITCH = "/data/USER/st/bq/bigset.txt"  # the default BIGSET for new runs (3 Nov): "ladderw" or "ladderw_nh"; marker and env values win
+SWITCH = (NOVA_DATA + "/st/bq/bigset.txt")  # the default BIGSET for new runs (3 Nov): "ladderw" or "ladderw_nh"; marker and env values win
 NH = "ladderw_nh"  # owner 3 Nov: the ladder-weighted maps plus the published pool, no held-out family (gen_NN, gen_u, gen_ux, gen_s, gen_p)
 SETS = ("ladderw", NH, "big2")  # 11 Nov: big2 = tools/lab/big2.py (bq/bigset.txt may name it)
 

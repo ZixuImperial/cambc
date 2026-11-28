@@ -41,6 +41,8 @@ SELF-HEAL (owner 29 Oct: "detect if jobs start bottlenecking without our input a
 Each trigger, skip and parse failure is logged to /data/USER/st/bq/shipwatch.log; the shipcheck's own output goes to
 /data/USER/st/bq/shipwatch_NAME_TAG.out. To re-run a candidate, change its marker (e.g. a new TAG).
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import difflib
 import fcntl
 import glob
@@ -56,9 +58,9 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shipstack  # noqa: E402
 
-REPO = os.environ.get("SHIPWATCH_REPO", "/homes/USER/cambc")  # (tests: a fake repo)
-NEWB = "/data/USER/st/new/bots"
-Q = os.environ.get("SHIPWATCH_Q", "/data/USER/st/bq")  # (tests: a fake dir)
+REPO = os.environ.get("SHIPWATCH_REPO", NOVA_REPO)  # (tests: a fake repo)
+NEWB = (NOVA_DATA + "/st/new/bots")
+Q = os.environ.get("SHIPWATCH_Q", (NOVA_DATA + "/st/bq"))  # (tests: a fake dir)
 STATE = os.path.join(Q, "shipwatch_state.json")
 LOG = os.path.join(Q, "shipwatch.log")
 DRY = os.environ.get("WATCH_DRY") == "1"
@@ -69,7 +71,7 @@ _BASE_OK = {}  # 13 Nov: cached passing base checks (see the scan loop)
 def _live_ver():
     """live.txt's first token as an int (v911 -> 911), else None"""
     try:
-        t = open("/data/USER/st/bq/live.txt").readline().split()[0]
+        t = open((NOVA_DATA + "/st/bq/live.txt")).readline().split()[0]
         return int(t.lstrip("v"))
     except (OSError, IndexError, ValueError):
         return None
@@ -86,7 +88,7 @@ def _stale_base(kv):
     m_ = re.match(r"nova_base_v(\d+)$", b_)
     lv_ = _live_ver()
     return bool(m_ and lv_ and int(m_.group(1)) < lv_)
-MAX_RUNNING_FILE = "/data/USER/st/bq/max_running"  # 6 Nov (Builder): read every scan, so the limit changes without a restart and survives one
+MAX_RUNNING_FILE = (NOVA_DATA + "/st/bq/max_running")  # 6 Nov (Builder): read every scan, so the limit changes without a restart and survives one
 
 
 _PILOTS = [0.0, None]
@@ -242,7 +244,7 @@ def live_chain():
     if not m:  # 4 Nov: CLAUDE.md's live line changed form; live.txt ("vNNN BOT UTC parent=PREV", newest first) holds the chain
         try:
             ch = []
-            for line in open(os.path.join(Q if not os.environ.get("SHIPWATCH_Q") else "/data/USER/st/bq", "live.txt")):
+            for line in open(os.path.join(Q if not os.environ.get("SHIPWATCH_Q") else (NOVA_DATA + "/st/bq"), "live.txt")):
                 x = line.split()
                 if len(x) >= 2 and re.fullmatch(r"v\d+", x[0]) and (not ch or ch[-1][1] != x[1]):
                     ch.append((x[0][1:], x[1]))
@@ -253,7 +255,7 @@ def live_chain():
             return []
     ch = [(m.group(2), m.group(1))] + re.findall(r"v(\d+) = bots/([A-Za-z0-9_.+-]+)", t[m.end():m.end() + 1500])
     try:  # shipcheck's machine-kept live.txt is ahead of CLAUDE.md right after a submit ("vNNN BOT UTC parent=PREV")
-        x = open(os.path.join(Q if not os.environ.get("SHIPWATCH_Q") else "/data/USER/st/bq", "live.txt")).readline().split()
+        x = open(os.path.join(Q if not os.environ.get("SHIPWATCH_Q") else (NOVA_DATA + "/st/bq"), "live.txt")).readline().split()
         par = next((y[7:] for y in x if y.startswith("parent=")), None)
         if int(x[0].lstrip("v")) > int(ch[0][0]) and par == ch[0][1]:
             ch = [(x[0].lstrip("v"), x[1])] + ch
@@ -262,7 +264,7 @@ def live_chain():
     return ch
 
 
-QUEUE_MD = "/homes/USER/condor-work/reports/builder_queue.md"
+QUEUE_MD = (NOVA_HOME + "/condor-work/reports/builder_queue.md")
 
 
 def submitted():
@@ -628,7 +630,7 @@ def ended(state):
                  and not re.search(r"INCONCLUSIVE CAUSE: (too rare|not rare)", txt))  # 9 Nov: nor a too-rare / not-rare change (drcdxi 10309)
         try:  # 8 Nov: legs starved by the HOME guard (condab touches preflight_hold while it waits) are not a capacity problem: the
             # 09:38 home spike cut MAX_RUNNING 6 -> 2 for an hour after it had already cleared
-            if nores and time.time() - os.path.getmtime("/data/USER/st/bq/preflight_hold") < 1800:
+            if nores and time.time() - os.path.getmtime((NOVA_DATA + "/st/bq/preflight_hold")) < 1800:
                 nores = False
                 log(f"self-heal: {name}'s no-result leg came while condab waited on the home guard: not counted")
         except OSError:
@@ -903,7 +905,7 @@ def scan(state):
     nfix, fmax, nonfix = running_fix(state), fix_max(), nonfix_waiting(ready)
     nrare, rmax = running_rare(state), rare_max()
     try:  # 13 Nov 22:2xZ (owner: "do not resume ideas if we cannot test them in time"): bq/no_starts -> no new shipcheck starts at all
-        nostart = open("/data/USER/st/bq/no_starts").readline().strip() or "bq/no_starts"
+        nostart = open((NOVA_DATA + "/st/bq/no_starts")).readline().strip() or "bq/no_starts"
     except OSError:
         nostart = ""
     for pos, r in enumerate(ready, 1):

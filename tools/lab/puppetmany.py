@@ -42,6 +42,8 @@ Validation 11 Nov (5 v717 games, /data/USER/st/pmv): all 5 played; v puppet.py G
   diverged, 0 mismatches, records byte-identical); the other 4 reference runs were still going (ref.log; compare DIR/g/ID/diag_records.txt).
 Cost (5 games): one pilot build item for 5 puppets (30 s), translation 31 s (a pilotcc item per puppet: code parts differ per puppet),
   REC 34 s + PLAY 18 s (1 item each), gather ~5 s; the version bot + diag copy build once (~12 min when pilotcc finds no pilot)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import argparse
 import collections
 import concurrent.futures
@@ -58,18 +60,18 @@ import threading
 import time
 import zipfile
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 LAB = REPO + "/tools/lab"
 sys.path.insert(0, LAB)
 sys.path.insert(0, REPO + "/tools/cxe")
 import puppet as P  # noqa: E402
 import replay as R  # noqa: E402
 
-GAMES = "/data/USER/st/climb_top3/games.tsv"
-LANES = {"top3": [GAMES], "side": sorted(glob.glob("/data/USER/st/climb_side*/games.tsv"))}  # 11 Nov (Path Finding: side-lane losses)
+GAMES = (NOVA_DATA + "/st/climb_top3/games.tsv")
+LANES = {"top3": [GAMES], "side": sorted(glob.glob((NOVA_DATA + "/st/climb_side*/games.tsv")))}  # 11 Nov (Path Finding: side-lane losses)
 LANES["all"] = LANES["top3"] + LANES["side"]
-PLAT = "/data/USER/plat"
-HSTAGE = "/homes/USER/condor-runs/stage"
+PLAT = (NOVA_DATA + "/plat")
+HSTAGE = (NOVA_HOME + "/condor-runs/stage")
 FOES = {"mite": "Mite", "sbg": "stellar best girl", "fish": "Intercontinental Fish"}
 SHORT = {"Mite": "Mite", "stellar best girl": "SBG", "Intercontinental Fish": "Fish"}
 _lock = threading.Lock()

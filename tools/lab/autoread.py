@@ -50,17 +50,19 @@ Writes reports/state/verdicts/NAME.md (and NAME.checkN.txt with each check's ful
 appends a stamped entry to reports/live_results.md. The verdict also shows the release queue's next candidate
 (relqueue.py next). Exit status: 0 KEEP, 3 REVERT, 4 NEEDS REVIEW, 2 timeout, 5 NO VERDICT (a background
 registration, or one with no check: nothing was run, written or posted)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import hashlib, json, os, re, subprocess, sys, time
 from datetime import datetime, timezone
 
-REPO = '/homes/USER/cambc'
-PLAT = '/data/USER/plat'
-MF = '/data/USER/mf'
-REPORTS = os.environ.get('AUTOREAD_REPORTS') or '/homes/USER/condor-work/reports'      # override for tests
+REPO = NOVA_REPO
+PLAT = (NOVA_DATA + '/plat')
+MF = (NOVA_DATA + '/mf')
+REPORTS = os.environ.get('AUTOREAD_REPORTS') or (NOVA_HOME + '/condor-work/reports')      # override for tests
 SPECS, VERD = REPORTS + '/state/autoread', REPORTS + '/state/verdicts'
 DRY = SPECS + '_dry'
 BOARD = os.environ.get('BOARD_STATE') or REPORTS + '/state'
-LIVECHECK = '/data/USER/mf/py/livecheck.py'
+LIVECHECK = (NOVA_DATA + '/mf/py/livecheck.py')
 CELL_TERMS = {'score': 'S', 's': 'S', 'late': 'LD', 'ld': 'LD', 'tc250': 'TC250', 'tc1000': 'TC1000', 'd1000': 'D1000',
               'lk': 'LK', 'len': 'LEN', 'eg': 'EG', 'kl': 'KL'}      # ledger term -> livecheck.py cell term
 LR = REPORTS + '/live_results.md'
@@ -495,7 +497,7 @@ def prereg(name, a):
               '', '## Set (lean:L1, NEW only)', '',
               '- %s_T (top 5) and %s_P (5 near-Elo peers), 1 group each on lean:L1: 10 groups, about 50 games, NEW only (no BASE half).' % (pfx, pfx),
               '- autoship.py starts it once the version is active, at least 120 s after the submit and when the quota allows:',
-              '  `sh /data/USER/mf/py/release_sets.sh vNNN SUBMIT_TIME_UTC %s lean:L1`. The next entry may submit while it plays.' % pfx] + (
+              ('  `sh ' + NOVA_DATA + '/mf/py/release_sets.sh vNNN SUBMIT_TIME_UTC %s lean:L1`. The next entry may submit while it plays.') % pfx] + (
               ['- rvNNN stands for rv<N>, N the platform version this release becomes (autoship.py names the set once the version is active).']
               if pfx == 'rvNNN' else []) + [
               '', '## Broken build: the only revert', '',

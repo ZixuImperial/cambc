@@ -8,14 +8,16 @@ Out (/data/USER/st/tvt): manifest.tsv (match, created, map, version, team_a, id_
 faults, gems tributed, kills, deaths), matches.txt (readmany's live-set format: id map seat result, seat 'a', result from team a's view),
 set/x_ID/ (replay.repl26a and team logs), set/ID.json (statistics). Top = the ladder's top N minus us. Engine: both teams' engineVersion.
 Platform calls only through tools/lab/platlock.sh (plat_fetch.py does the downloads, one at a time machine-wide)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import json
 import os
 import subprocess
 import sys
 
-REPO = "/homes/USER/cambc"
-CLI = "/data/USER/cambc400/bin/cambc400"
-OUT = "/data/USER/st/tvt"
+REPO = NOVA_REPO
+CLI = (NOVA_DATA + "/cambc400/bin/cambc400")
+OUT = (NOVA_DATA + "/st/tvt")
 sys.path.insert(0, os.path.join(REPO, "tools/lab"))
 from teams import US_ID  # noqa: E402
 
@@ -29,7 +31,7 @@ def plat(args):
 
 
 def top_ids(n):
-    lad = json.load(open("/data/USER/st/teams/ladder.json"))
+    lad = json.load(open((NOVA_DATA + "/st/teams/ladder.json")))
     t = lad.get("teams", lad)
     return {x["teamId"]: x["name"] for x in sorted(t, key=lambda x: x.get("rank", 999)) if x["teamId"] != US_ID}.__class__(
         list({x["teamId"]: x["name"] for x in sorted(t, key=lambda x: x.get("rank", 999)) if x["teamId"] != US_ID}.items())[:n])

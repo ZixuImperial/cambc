@@ -7,6 +7,8 @@ Counts the ready sets and the sets being built, and queues one Condor job per mi
 holds at least 95% of its maps; a failed job leaves nothing ready. freshpool.take reads XPOOL/ready as well as its own pool (same
 single-use claim) and starts this script after every take, so sets are only ever made as they are used. Maps here are regenerable
 and unseen until taken. Anything building for over 2 h counts as dead (Condor removes such a job)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import fcntl
 import glob
 import os
@@ -17,9 +19,9 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-XPOOL = "/homes/USER/condor-runs/freshpool"  # 2 Nov (owner: no bitbucket): one .tgz per set on the home, unpacked by the take
-LOGD = "/data/USER/st/freshpool/xlogs"
-REPO = "/homes/USER/cambc"
+XPOOL = (NOVA_HOME + "/condor-runs/freshpool")  # 2 Nov (owner: no bitbucket): one .tgz per set on the home, unpacked by the take
+LOGD = (NOVA_DATA + "/st/freshpool/xlogs")
+REPO = NOVA_REPO
 SET_N = 300
 DEAD = 2 * 3600
 JOB = """#!/bin/sh

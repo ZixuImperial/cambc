@@ -1,10 +1,11 @@
+NOVA_TOOLS="${NOVA_TOOLS:-$(cd "$(dirname "$0")/.." && pwd)}"; . "$NOVA_TOOLS/paths.sh"  # machine paths: .env at the repo root
 # cacheseed.sh - sourced by the *_node.sh scripts after `export CAMBC_CACHE=...` (8 Nov, Tool builder: GitHub returned 504 for
 # ninja-linux.zip from ~09:09Z, and every CLI build on a node whose /tmp cache lacked ninja failed: puppet, diag, condab builds).
 # Seeds each missing tool (ninja, cmake, wasi-sdk, assets) from one tar on /homes (nodes can't read /data), so a node build never
 # fetches from the network. Each piece is unpacked into a temp dir and renamed into place under a lock: a concurrent build never
 # sees a half-written tool. Re-make the seed after a CLI update (tool versions change):
 #   cd /var/tmp/USER-cambc400-cache && tar -czf /homes/USER/condor-runs/toolcache/cambc400-cache.tgz ninja-* cmake-*-linux-x86_64 wasi-sdk-* assets
-CACHESEED=/homes/USER/condor-runs/toolcache/cambc400-cache.tgz
+CACHESEED="${NOVA_HOME}"/condor-runs/toolcache/cambc400-cache.tgz
 if [ -n "$CAMBC_CACHE" ] && [ -s "$CACHESEED" ]; then
   mkdir -p "$CAMBC_CACHE" 2>/dev/null
   _need=""

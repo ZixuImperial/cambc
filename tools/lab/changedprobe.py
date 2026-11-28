@@ -33,6 +33,8 @@ RARE BANK (11 Nov, owner: "store maps you find in common reads that fit one of t
   Without a bank, a shipcheck rare line (env RARE) never generates family maps unless bq/rare_generate_ON or its slug is in bq/rare_generate_ok.txt:
   harvested common-set maps only.
 Used by: smokefarm.py screen CAND --changed N, inforead.py CAND BASE --changed N, stylepanel.py ... --changed N."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import json
 import math
 import os
@@ -42,7 +44,7 @@ import sys
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 LAB = REPO + "/tools/lab"
 sys.path[:0] = [LAB, REPO + "/tools/cxe"]
 NOT_RARE = 0.5
@@ -53,7 +55,7 @@ def pool_share(bank_dir):
     slug = os.path.basename(bank_dir.rstrip("/"))
     best = None
     try:
-        for ln in open("/data/USER/st/bq/rarebank_poolshare.tsv"):
+        for ln in open((NOVA_DATA + "/st/bq/rarebank_poolshare.tsv")):
             p = ln.split("#")[0].rstrip("\n").split("\t")
             if len(p) >= 2 and p[0] and slug.startswith(p[0]) and (best is None or len(p[0]) > len(best[0])):
                 best = (p[0], float(p[1]))
@@ -69,7 +71,7 @@ def pool_share_cls(cond):
     if not cond:
         return None
     try:
-        for ln in open("/data/USER/st/bq/rarebank_poolshare.tsv"):
+        for ln in open((NOVA_DATA + "/st/bq/rarebank_poolshare.tsv")):
             p = ln.split("#")[0].rstrip("\n").split("\t")
             if len(p) >= 3 and p[2].split() and p[2].split()[0] == cond:
                 return float(p[1])
@@ -126,7 +128,7 @@ def queue_ahead():
     """'N pilot items queued ahead of ours (key K)': our games run at PILOTCXE_PRIO (key 500 - prio); lower keys are claimed first."""
     try:
         key = 500 - int(os.environ.get("PILOTCXE_PRIO", "9"))
-        qd = "/homes/USER/condor-runs/pilotq/queue"
+        qd = (NOVA_HOME + "/condor-runs/pilotq/queue")
         ks = [int(x.split("_", 1)[0]) for x in os.listdir(qd) if x.split("_", 1)[0].isdigit()]
         return (f"{sum(1 for k in ks if k < key)} pilot items queued ahead of ours (key {key}), {sum(1 for k in ks if k == key)} at our key; "
                 f"set PILOTCXE_PRIO higher to jump the queue")

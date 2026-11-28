@@ -6,6 +6,8 @@ costs nothing. Prints the .so path. Also builds the cxe host itself (engine + ho
 usage: python3 -I tools/cxe/cxebuild.py BOT [BOT...] [--pgo]   (BOT = a name under bots/ or a path to a bot dir;
        --pgo: profile-guided bot build, ~2 min more, ~6-8% faster games; worth it for long runs)
        python3 -I tools/cxe/cxebuild.py --host           (host only)"""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO, maps_or_repo  # machine paths: .env at the repo root
 import concurrent.futures
 import fcntl
 import hashlib
@@ -18,19 +20,43 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
 REPO = os.path.dirname(os.path.dirname(HERE))
-ROOT = os.environ.get("CXE_ROOT", "/data/USER/st/cxe")
+ROOT = os.environ.get("CXE_ROOT", (NOVA_DATA + "/st/cxe"))
 PROJ = os.path.join(ROOT, "proj")             # CLI project (cambc.toml, sdk, cmake); bots are built under PROJ/bots
 SO = os.path.join(ROOT, "so")                 # <wasm sha>.so
 OBJ = os.path.join(ROOT, "obj")               # compiled bot parts by content (cxebuild compile_all)
-CLANG_ID = subprocess.run(["clang", "--version"], capture_output=True, text=True).stdout.split("\n")[0]
+# the C compiler: CXE_CC, else clang (what the pipeline used), else the system one. Any of them plays the same games: the
+# flags below pin the float behaviour. Libraries are cached per compiler.
+CC = os.environ.get("CXE_CC") or next((c for c in ("clang", "cc", "gcc") if shutil.which(c)), None)
+if not CC:
+    sys.exit("cxebuild: no C compiler found (clang, cc or gcc); install one or set CXE_CC")
+CLANG_ID = subprocess.run([CC, "--version"], capture_output=True, text=True).stdout.split("\n")[0]
 RT_H = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "w2c_rt.h"), "rb").read()
 HOSTD = os.path.join(ROOT, "host")            # cxe binary + objects
 # engine versions (4 Nov: cambc 5.0.0 / engine v3_0_0 published; the bot wasm both CLIs build is byte-identical): the engine the
 # translated host plays and the CLI that spot-checks and builds with it. ENGINE_SWITCH's first word picks the default for every
 # tool (one edit moves the pipeline when the ladder moves); CXE_ENGINE_VER picks one per process; CXE_ENGINE / CXE_CLI override.
-ENGINES = {"v2_0_0": ("/homes/USER/condor-work/engine/v2_0_0.wasm", "/data/USER/cambc400/bin/cambc400"),
-           "v3_0_0": ("/homes/USER/condor-work/engine/v3_0_0.wasm", "/data/USER/cambc500/bin/cambc500")}
-ENGINE_SWITCH = "/data/USER/st/bq/cxe_engine.txt"
+ENGINES = {"v2_0_0": ((NOVA_HOME + "/condor-work/engine/v2_0_0.wasm"), (NOVA_DATA + "/cambc400/bin/cambc400")),
+           "v3_0_0": ((NOVA_HOME + "/condor-work/engine/v3_0_0.wasm"), (NOVA_DATA + "/cambc500/bin/cambc500"))}
+ENGINE_SWITCH = (NOVA_DATA + "/st/bq/cxe_engine.txt")
+
+
+def _local_engine(ver):
+    """The engine module from the cambc CLI's own asset cache (it ships with the visualiser), for a machine without the pipeline's copy."""
+    import glob
+    cache = os.environ.get("CAMBC_CACHE") or os.path.join(os.path.expanduser("~"), ".cache", "cambc")
+    got = sorted(glob.glob(os.path.join(cache, "assets", "*", "visualiser", "assets", ver + "-*.wasm")), key=os.path.getmtime)
+    return got[-1] if got else None
+
+
+def _local_cli():
+    for c in (os.environ.get("CAMBC_BIN"), os.path.join(REPO, ".venv", "bin", "cambc"), shutil.which("cambc")):
+        if c and os.path.exists(c):
+            return os.path.abspath(c)
+    return None
+
+
+for _v, (_e, _c) in list(ENGINES.items()):
+    ENGINES[_v] = (_e if os.path.exists(_e) else (_local_engine(_v) or _e), _c if os.path.exists(_c) else (_local_cli() or _c))
 
 
 def default_engine():
@@ -38,7 +64,7 @@ def default_engine():
         v = open(ENGINE_SWITCH).read().split()[0]
         return v if v in ENGINES else "v2_0_0"
     except (OSError, IndexError):
-        return "v2_0_0"
+        return "v3_0_0"  # no pipeline switch file: the engine the final ladder played
 
 
 ENGINE_VER = os.environ.get("CXE_ENGINE_VER") or default_engine()
@@ -62,8 +88,8 @@ class build_slot:
     def __enter__(self):
         def _lim(k, dflt):  # 10 Nov (owner: let the load go up, safely): env CXE_BUILD_LOAD[_HI] still wins, then loadlim's file
             try:
-                if "/homes/USER/cambc/tools/lab" not in sys.path:
-                    sys.path.append("/homes/USER/cambc/tools/lab")
+                if (NOVA_REPO + "/tools/lab") not in sys.path:
+                    sys.path.append((NOVA_REPO + "/tools/lab"))
                 import loadlim
                 return loadlim.get(k)
             except Exception:  # noqa: BLE001
@@ -75,7 +101,7 @@ class build_slot:
                 busy = os.getloadavg()[0] > _lim("cxe_build_load", 32)  # 10 Nov: tools/lab/loadlim.py (bq/load_limits), now 40
                 with open("/proc/meminfo") as mf:  # and none while MemAvailable < CXE_BUILD_MEM_GB (10; owner 4 Nov RAM rule)
                     ma = next(int(l.split()[1]) for l in mf if l.startswith("MemAvailable"))
-                busy = busy or ma < float(os.environ.get("CXE_BUILD_MEM_GB", "10")) * 1024 * 1024
+                busy = busy or ma < float(os.environ.get("CXE_BUILD_MEM_GB") or (10 if os.path.exists(ENGINE_SWITCH) else 1)) * 1024 * 1024
             except (OSError, StopIteration, ValueError):
                 busy = False
             if busy:
@@ -186,7 +212,7 @@ def build_host():
                 o = os.path.join(objd, out)
                 pgo = ["-fprofile-instr-use=" + ENGINE_PROFILE, "-Wno-profile-instr-unprofiled", "-Wno-profile-instr-out-of-date"] \
                     if out == "engine.o" and os.path.exists(ENGINE_PROFILE) else []
-                sh(["nice", "-n", "10", "clang"] + CFLAGS + pgo + ["-c", src, "-o", o])
+                sh(["nice", "-n", "10", CC] + CFLAGS + pgo + ["-c", src, "-o", o])
                 objs.append(o)
             o = os.path.join(objd, "cxe.o")
             sh(["nice", "-n", "10", "g++", "-O2", "-std=c++17", "-fno-strict-aliasing", "-I" + HERE, "-c", os.path.join(HERE, "cxe.cpp"), "-o", o])
@@ -278,6 +304,8 @@ def pilot_wasm(bot):
     out = os.path.join(PROJ, "pilotwasm", f"{name}-{th}.wasm")
     if os.path.exists(out):
         return out
+    if not os.path.exists(os.path.join(REPO, "tools/lab/pilotbuild.py")):
+        return None  # no cluster tools here: the caller builds locally
     sw = shared_wasm(os.path.join(src, "src"))  # the same source built under another name (e.g. mergecheck's mc_* build)
     if sw:
         return sw
@@ -306,6 +334,9 @@ def cli_build(bot):
     bd = os.path.join(PROJ, "bots", f"{name}-{th}")
     wasm = os.path.join(bd, ".cambc", "build-release", "bot-injected.wasm")
     os.makedirs(os.path.join(PROJ, "bots"), exist_ok=True)
+    for f in ("cambc.toml", "sdk", "cmake"):  # a build workspace of its own, sharing this checkout's SDK
+        if not os.path.lexists(os.path.join(PROJ, f)) and os.path.exists(os.path.join(REPO, f)):
+            os.symlink(os.path.join(REPO, f), os.path.join(PROJ, f))
     with open(os.path.join(PROJ, f".build_{name}-{th}.lock"), "w") as lk:
         fcntl.flock(lk, fcntl.LOCK_EX)
         if not os.path.exists(wasm):
@@ -313,7 +344,7 @@ def cli_build(bot):
                 tmp = bd + f".tmp{os.getpid()}"
                 shutil.copytree(os.path.join(src, "src"), os.path.join(tmp, "src"))
                 os.replace(tmp, bd)
-            env = dict(os.environ, CAMBC_WASMTIME_CACHE=os.environ.get("CAMBC_WASMTIME_CACHE", "/data/USER/wtcache"))
+            env = dict(os.environ, CAMBC_WASMTIME_CACHE=os.environ.get("CAMBC_WASMTIME_CACHE", (NOVA_DATA + "/wtcache")))
             with build_slot():
                 sh(["nice", "-n", "10", CLI, "build", os.path.relpath(bd, PROJ), "--release"], cwd=PROJ, env=env)
             if not os.path.exists(wasm):
@@ -402,7 +433,7 @@ def build_bot(bot, variant="", wasm=None):
                         todo.append(c)
                 def one(c):  # at most CXE_CC_SLOTS (12) clang parts machine-wide: HOST has ~11 free cores, so more only adds load, not speed
                     with flock_slot("ccslots", "CXE_CC_SLOTS", 6):
-                        p = subprocess.Popen(["nice", "-n", "10", "clang", "-fPIC"] + CFLAGS + extra + ["-c", c, "-o", c[:-2] + ".o"],
+                        p = subprocess.Popen(["nice", "-n", "10", CC, "-fPIC"] + CFLAGS + extra + ["-c", c, "-o", c[:-2] + ".o"],
                                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
                         return p, p.communicate()[0]
                 # sc1 6 Nov: a whole wave goes to a pilot, compiled there with this machine's clang (tools/cxe/pilotcc.py; byte-identical objects, each batch
@@ -410,8 +441,11 @@ def build_bot(bot, variant="", wasm=None):
                 left = list(todo)
                 if cache and not extra:
                     sys.path.insert(0, HERE)
-                    import pilotcc
-                    if pilotcc.use_pilots(len(todo)):
+                    try:
+                        import pilotcc
+                    except ImportError:  # no cluster tools here: compile every part locally
+                        pilotcc = None
+                    if pilotcc and pilotcc.use_pilots(len(todo)):
                         got = pilotcc.compile_parts(todo, cs[-1], CFLAGS, slot=lambda: flock_slot("ccslots", "CXE_CC_SLOTS", 6))
                         left = [c for c in todo if c not in got]
                 res = []
@@ -440,7 +474,7 @@ def build_bot(bot, variant="", wasm=None):
                 compile_all(["-fprofile-instr-use=" + prof, "-Wno-profile-instr-unprofiled", "-Wno-profile-instr-out-of-date"], cache=False)
             else:
                 compile_all([])
-            sh(["clang", "-shared", "-o", so + ".tmp"] + [c[:-2] + ".o" for c in cs])
+            sh([CC, "-shared", "-o", so + ".tmp"] + [c[:-2] + ".o" for c in cs])
             if not has_module(so + ".tmp"):
                 sys.exit(f"cxebuild: {so}.tmp defines no bot_module (a translated part was not compiled)")
             miss = missing_imports(so + ".tmp")
@@ -453,24 +487,24 @@ def build_bot(bot, variant="", wasm=None):
                 os.remove(c)
                 os.remove(c[:-2] + ".o")
     with open(os.path.join(SO, "names.tsv"), "a") as f:
-        f.write(f"{name}\t{th}\t{ws[:16]}{'\t' + variant if variant else ''}\n")
+        f.write(f"{name}\t{th}\t{ws[:16]}" + ("\t" + variant if variant else "") + "\n")
     return so
 
 
 def train_bot_profile(cs, base, n_games=24):
     """Instrumented build of the bot, n_games self-play games on random workspace maps with an instrumented host,
     merged profile -> path. Profiles change only code layout and inlining, never results (checked: replays identical)."""
-    procs = [subprocess.Popen(["nice", "-n", "10", "clang", "-fPIC"] + CFLAGS + ["-fprofile-instr-generate", "-c", c, "-o", c[:-2] + ".g.o"],
+    procs = [subprocess.Popen(["nice", "-n", "10", CC, "-fPIC"] + CFLAGS + ["-fprofile-instr-generate", "-c", c, "-o", c[:-2] + ".g.o"],
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for c in cs]
     for p in procs:
         p.communicate()
     gso = base + ".gen.so"
-    sh(["clang", "-shared", "-fprofile-instr-generate", "-o", gso] + [c[:-2] + ".g.o" for c in cs])
+    sh([CC, "-shared", "-fprofile-instr-generate", "-o", gso] + [c[:-2] + ".g.o" for c in cs])
     hexe = os.path.join(HOSTD, "cxe-profgen")
     if True:  # relinked every time (about a second) so it always matches the current host objects
         sh(["g++", "-rdynamic", "-Wl,-u,__llvm_profile_runtime", "-o", hexe] + [os.path.join(HOSTD, x) for x in ("cxe.o", "engine.o", "rt.o", "wasi.o")]
            + [PROFRT, "-ldl", "-lm"])
-    mapdir = "/data/USER/ablproj_4.0.0/maps"
+    mapdir = maps_or_repo(NOVA_DATA + "/ablproj_4.0.0/maps")
     import random
     maps = random.Random(5).sample(sorted(f for f in os.listdir(mapdir) if f.endswith(".map26a")), n_games)
     raws = []

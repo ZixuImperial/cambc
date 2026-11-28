@@ -51,6 +51,8 @@ KEEP / MECH (3 Nov, Econ: mechanism games on the same maps as the score read). -
 Runs detach by default (setsid): the command prints TAG and returns. Files /data/USER/st/info/TAG/: cmd.txt, run.log, result.txt,
 and .done when finished (its one line: the h2h, third-party and fuel summary), so the Builder can pick a read up without the agent.
 TAG = ir<who>_<UTC stamp>: unique, short, safe in condab's run names (fp<TAG>, pc<TAG>_K, pl<TAG>_K in /data/USER/st/bq)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import collections
 import glob
 import json
@@ -62,10 +64,10 @@ import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
-BQ = "/data/USER/st/bq"
-INFO = "/data/USER/st/info"
-PANEL_DIR = "/data/USER/st/panel"
+REPO = NOVA_REPO
+BQ = (NOVA_DATA + "/st/bq")
+INFO = (NOVA_DATA + "/st/info")
+PANEL_DIR = (NOVA_DATA + "/st/panel")
 CAP = 5
 KEEP_MIN_FREE_GB = float(os.environ.get('KEEP_MIN_FREE_GB', 25))  # /data free GB: below it --keep-replays and --fight are dropped; quotaguard expires kept replays 18 h after a read finishes. 5 Nov (TB2): /data holds root's cachefilesd cache (/data/.fscache, ~215 GB, keeps free space at 3-10%), so % used reads 90-97% whatever we store; guard on absolute free space
 
@@ -333,7 +335,7 @@ def mech(tag, reader, per_job):
     print(txt)
 
 
-FIGHT_READERS = ["/data/USER/st/combat_py/fq/fq.py", "/data/USER/st/combat_py/ele/ele.py"]
+FIGHT_READERS = [(NOVA_DATA + "/st/combat_py/fq/fq.py"), (NOVA_DATA + "/st/combat_py/ele/ele.py")]
 
 
 def fight_reads(tag, cfg):

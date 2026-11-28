@@ -43,6 +43,8 @@ terrain under and round them carved to floor), the base thinned until they hold 
 groups kept; genmaps validation re-run), plus 2-4 small visible 'lake' vaults a side. 80-99 square, 4-5 a side. The shape of
 gen_nt_025 (96 gem clusters, 92% of the gems), where v363 exhausts ~11 times a side a game. Not in any default list.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import json
 import os
 import random
@@ -53,11 +55,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import genmaps as G  # noqa: E402
 import mapfeat  # noqa: E402
 
-PREFIX, SEED0, OUT = 'gen_fuel_', 86000000, '/data/USER/maps_fuel'
+PREFIX, SEED0, OUT = 'gen_fuel_', 86000000, (NOVA_DATA + '/maps_fuel')
 HOARD = False  # --hoard: reachable near-total gem groups (gen_fuelh_*, seeds 88M+, maplist_hoard.txt)
 LIST = 'maplist.txt'
 BIG = False  # --big: the hoard variant (main() sets PREFIX, SEED0, LIST and the vault kinds)
-INSTALL = '/data/USER/work301/maps'
+INSTALL = (NOVA_DATA + '/work301/maps')
 FLOOR, WALL, HOLE, BUSH, ALTAR = G.FLOOR, G.WALL, G.HOLE, G.BUSH, G.ALTAR
 KINDS_UN = ['sealed', 'sealed', 'lake', 'lake', 'block']
 KINDS_NEAR = ['dash', 'crystal', 'detour']

@@ -1,13 +1,14 @@
 #!/bin/sh
+NOVA_TOOLS="${NOVA_TOOLS:-$(cd "$(dirname "$0")/.." && pwd)}"; . "$NOVA_TOOLS/paths.sh"  # machine paths: .env at the repo root
 # Condor job body of tools/lab/cqbatch.py (30 Oct night, Tool builder): one slice of a run-batch manifest on this node.
 # Condor's file transfer brings IN.tgz and the slice manifest into the job's scratch dir and takes OUT.tgz back.
 # usage: cqbatch_node.sh IN.tgz OUT.tgz JOBS MANIFEST [run-batch options...]
 #   IN.tgz: proj/{cambc.toml,sdk,cmake,bots/NAME/...}, maps/*. MANIFEST: run-batch lines with paths written as @W@/...
 #   OUT.tgz: run.log, rc, out/GID.repl26a, out/GID.json.
 IN=$1; OUT=$2; JOBS=$3; MAN=$4; shift 4
-CLI=/homes/USER/condor-work/bin/cambc500   # byte-identical to /data/USER/cambc400/bin/cambc400
+CLI="${NOVA_HOME}"/condor-work/bin/cambc500   # byte-identical to /data/USER/cambc400/bin/cambc400
 export CAMBC_CACHE=/var/tmp/USER-cambc400-cache
-. /homes/USER/cambc/tools/lab/cacheseed.sh  # 8 Nov: seed ninja/cmake/wasi-sdk from /homes (GitHub 504 broke node builds)
+. "${NOVA_REPO}"/tools/lab/cacheseed.sh  # 8 Nov: seed ninja/cmake/wasi-sdk from /homes (GitHub 504 broke node builds)
 export CAMBC_WASMTIME_CACHE=/var/tmp/USER-wtcache
 export CMAKE_BUILD_PARALLEL_LEVEL=$JOBS
 D=$(pwd)

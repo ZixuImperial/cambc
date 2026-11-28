@@ -27,6 +27,8 @@ State machine (state /data/USER/st/climb/state.json, log /data/USER/st/climb/log
           below us, by teamId; the climb walks that list in order, so a team is never repeated or skipped when ranks move. DONE at its end.
 Off switch: touch /data/USER/st/climb/OFF. Platform calls through platlock.sh (unranked quota shared; one group in flight at a time).
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import json
 import os
 import random
@@ -35,8 +37,8 @@ import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
-DIR = os.environ.get("CLIMB_DIR", "/data/USER/st/climb")
+REPO = NOVA_REPO
+DIR = os.environ.get("CLIMB_DIR", (NOVA_DATA + "/st/climb"))
 SLICE = os.environ.get("CLIMB_SLICE", "")
 NO_WAIT = os.environ.get("CLIMB_NO_WAIT") == "1"  # owner 8 Nov: "use the quota we have to its full effect": a second climb (CLIMB_DIR=climb_side) plays the teams ahead while the
 # main one waits on fixes: losses are flagged critical for the analysts, it never waits, and it starts the order again at the end
@@ -57,7 +59,7 @@ if WIN_SAMPLE:
 # id map seat result team, the rk_/unr_ layout readmany reads), fetched by one detached `fetchq` run, losses first
 STATE = DIR + "/state.json"
 LOG = DIR + "/log"
-CLI = "/data/USER/cambc400/bin/cambc400"
+CLI = (NOVA_DATA + "/cambc400/bin/cambc400")
 sys.path.insert(0, REPO + "/tools/lab")
 from teams import US, US_ID  # noqa: E402
 
@@ -120,7 +122,7 @@ def version_at(mid):
         import uuid
         t = (uuid.UUID(mid).int >> 80) / 1000.0
         best = None
-        for ln in open("/data/USER/st/bq/live.txt"):
+        for ln in open((NOVA_DATA + "/st/bq/live.txt")):
             p_ = ln.split()
             if len(p_) >= 3 and re.match(r"v\d+$", p_[0]):
                 import calendar
@@ -143,7 +145,7 @@ def active_version():
 # ---- foe lineups (owner 9 Nov ~20:30Z): a same-map comparison between our versions, or of ours v a top-3 team, is valid only when the FOE'S
 # LINEUP (the champions the opponent drafted) is the same too. Lineup = sorted champion ids (draft index order). Sources, cheapest first: this
 # cache (filled from every match-groups show the lanes already make, no extra call), a replay on disk (decoded draft), one `matches show`.
-LINEUPS = "/data/USER/st/lineups/foe_lineups.tsv"  # match id \t foe lineup (comma ids) \t source
+LINEUPS = (NOVA_DATA + "/st/lineups/foe_lineups.tsv")  # match id \t foe lineup (comma ids) \t source
 _LU = {}
 _LU_STAT = [None]
 _RIDX = {}
@@ -198,7 +200,7 @@ def _replay_path(mid):
     import glob
     if mid not in _RIDX and time.time() - _RIDX.get("", 0) > 300:  # a miss re-lists at most every 5 minutes
         _RIDX[""] = time.time()
-        for d in glob.glob("/data/USER/plat/*/"):
+        for d in glob.glob((NOVA_DATA + "/plat/*/")):
             try:
                 for x in os.listdir(d):
                     if x.startswith("x_"):
@@ -278,10 +280,10 @@ def create(team, maps=None, sides=None):
 def flag(mid, side, team, rank, version, why):
     """critical flag for the analysers (critgame links a game identical to an earlier one instead of opening it again); a game
     already flagged (by hand or by critgame auto) is left as it is, so nobody's windows are overwritten"""
-    if os.path.exists(f"/data/USER/st/crit/{mid}/meta.json"):
+    if os.path.exists(f"{NOVA_DATA}/st/crit/{mid}/meta.json"):
         return f"{mid}: already flagged, left as it is"
     try:  # 13 Nov (Coordinator, owner's top-3-only rule): flag critical only for foe team ids in bq/critical_foes.txt (by id, never name)
-        ids = {ln.split("#")[0].strip() for ln in open("/data/USER/st/bq/critical_foes.txt") if ln.split("#")[0].strip()}
+        ids = {ln.split("#")[0].strip() for ln in open((NOVA_DATA + "/st/bq/critical_foes.txt")) if ln.split("#")[0].strip()}
         if ids and (team or {}).get("teamId") not in ids:
             return f"{mid}: not flagged (foe {(team or {}).get('name', '?')} is outside bq/critical_foes.txt)"
     except OSError:
@@ -316,7 +318,7 @@ def detached(args, kind):
 
 
 def set_dir(ver):
-    return f"/data/USER/plat/{SETNAME}_{ver}"
+    return f"{NOVA_DATA}/plat/{SETNAME}_{ver}"
 
 
 def set_add(ver, rows):
@@ -333,7 +335,7 @@ def fetchq():
     a copy already on disk elsewhere (a critgame flag, livepipe) is linked, not downloaded again. Exits when nothing is left."""
     import fcntl
     import glob
-    lk = open(f"/data/USER/plat/.fetchq_{SETNAME}.lock" if WIN_SAMPLE else f"{DIR}/fetchq.lock", "w")
+    lk = open(f"{NOVA_DATA}/plat/.fetchq_{SETNAME}.lock" if WIN_SAMPLE else f"{DIR}/fetchq.lock", "w")
     try:
         fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
@@ -344,7 +346,7 @@ def fetchq():
         # 9 Nov (Combat): a fixed random sample first, the same rule for every version: per (version, team, win/loss) the SAMPLE games with the
         # smallest hash of their match id; then the rest (wins first when the loss flagger runs, else losses first)
         import hashlib
-        for mt in sorted(glob.glob(f"/data/USER/plat/{SETNAME}_v*/matches.txt"), key=lambda p: -int(re.search(r"_v(\d+)/", p).group(1))):
+        for mt in sorted(glob.glob(f"{NOVA_DATA}/plat/{SETNAME}_v*/matches.txt"), key=lambda p: -int(re.search(r"_v(\d+)/", p).group(1))):
             d = os.path.dirname(mt)
             strata = {}
             for ln in open(mt):
@@ -357,7 +359,7 @@ def fetchq():
                     if m in tried or os.path.exists(f"{d}/x_{m}/replay.repl26a"):
                         continue
                     if not w:  # a loss the flagger already downloaded: link it, no second download
-                        cp = f"/data/USER/plat/crit_auto/x_{m}"
+                        cp = f"{NOVA_DATA}/plat/crit_auto/x_{m}"
                         if os.path.exists(f"{cp}/replay.repl26a"):
                             if not os.path.lexists(f"{d}/x_{m}"):
                                 link_copy(cp, f"{d}/x_{m}")
@@ -398,7 +400,7 @@ def fetchq():
 def links():
     """{match id: fix} from replaycheck's flaw list (analysts link fixes there: replaycheck.py fix MATCH FIX)"""
     try:
-        return {r["id"]: r.get("fix") for r in json.load(open("/data/USER/st/bq/replaycheck.json")) if r.get("fix")}
+        return {r["id"]: r.get("fix") for r in json.load(open((NOVA_DATA + "/st/bq/replaycheck.json"))) if r.get("fix")}
     except (OSError, ValueError):
         return {}
 
@@ -485,7 +487,7 @@ def quota_used():
 
 
 def bot_of(ver):
-    return next(ln.split()[1] for ln in open("/data/USER/st/bq/live.txt") if ln.startswith(ver + " "))
+    return next(ln.split()[1] for ln in open((NOVA_DATA + "/st/bq/live.txt")) if ln.startswith(ver + " "))
 
 
 def plays_same(x, bot):
@@ -808,7 +810,7 @@ def main():
         if a[0] != "losses":
             sys.exit(f"ladderclimb: {DIR} is retired (OFF): nothing queues from it; set CLIMB_DIR to a live lane's dir to mark a verdict there")
         import glob
-        lanes = sorted(glob.glob("/data/USER/st/climb_side*") + glob.glob("/data/USER/st/climb_top3"))
+        lanes = sorted(glob.glob((NOVA_DATA + "/st/climb_side*")) + glob.glob((NOVA_DATA + "/st/climb_top3")))
         n_old = len(json.load(open(DIR + "/state.json")).get("lost", [])) if os.path.exists(DIR + "/state.json") else 0
         print(f"(main climb {DIR} retired: its {n_old} old rows are not listed; CLIMB_DIR={DIR} shows them)")
         for ld in lanes:

@@ -14,6 +14,8 @@ usage: python3 -I tools/lab/waitreap.py [--hours 1] [--max-hours 6] [--kill]
           touches a process that is not a bash loop whose only child is sleep. Every stop is logged with the session (claude pid =
           its socket name) that made the waiter: /data/USER/st/bq/waitreap.log.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import argparse
 import os
 import re
@@ -31,11 +33,11 @@ def procs():
     return rows
 
 
-LOG = "/data/USER/st/bq/waitreap.log"
+LOG = (NOVA_DATA + "/st/bq/waitreap.log")
 
 
 def session_of(pid, rows):
-    """the claude process (= a session; its pid names its socket /run/user/16910/cc-socks/PID.sock) a waiter descends from, or None"""
+    """the claude process (= a session; its pid names its socket /run/user/UID/cc-socks/PID.sock) a waiter descends from, or None"""
     par = {p: (pp, args) for p, pp, _, args in rows}
     for _ in range(30):
         if pid not in par:

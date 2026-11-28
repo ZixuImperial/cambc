@@ -3,10 +3,12 @@ open_gem_share (econ_comms_fields.cc:108, v801): gems in camp groups with no mon
 siege_map() is open_gem_share < .15 (econ_value.cc:119), so 'not a siege map' is open_gem_share:>=0.15. Groups = 4-connected camp
 components, as mapfeat (and the bot's M.groups) build them; siege_group = n_mono + n_golem > 0 (econ_value.cc:86). Camp kinds as
 mapfeat: 4 = monolith (200 gems), 5 = golem (36). Draft-time map features only, no map identity."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, "../.."), _nvd]
+from novapaths import NOVA_REPO  # machine paths: .env at the repo root
 import os
 import sys
 
-sys.path.insert(0, "/homes/USER/cambc/tools/lab")
+sys.path.insert(0, (NOVA_REPO + "/tools/lab"))
 import map26a  # noqa: E402
 import mapfeat  # noqa: E402
 

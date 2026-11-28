@@ -21,11 +21,13 @@ has queue items or processes (batch). NONE rows first, oldest first. --alarm wri
 (deletes it when none); healthwatch reads it. Timer: nova-handoff (*:10,40).
 STALLS: Step 0 / shipcheck running > 3 h with no output newer than 3 h, armed lines waiting > 2 h, PENDING reads > 24 h.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import json, os, re, sys, time
 from datetime import datetime, timezone
 
-ROOT = "/homes/USER/cambc"
-Q = "/data/USER/st/bq"
+ROOT = NOVA_REPO
+Q = (NOVA_DATA + "/st/bq")
 BQ = os.path.join(ROOT, "condor-work/reports/builder_queue.md")
 IQ = os.path.join(ROOT, "condor-work/reports/idea_queue.md")
 STAGES = ["spec posted", "Step 0 running", "armed", "shipcheck running", "PASS", "FAIL", "closed", "shipped"]
@@ -491,8 +493,8 @@ class Pipe:
                 if m and m.group(1).upper() in self.known and m.group(1).upper() not in STOP:
                     cs.add(m.group(1).upper())
             om = self.dir_mtime(d) or t0
-            txt = "Step 0 %s pid %s in %s, output %.1fh ago" % (bot or "cqbatch --debug", pid, d.replace("/data/USER/st/", "st/"), (self.now - om) / 3600)
-            label = cs or {"?" + d.replace("/data/USER/st/", "")[:18]}
+            txt = "Step 0 %s pid %s in %s, output %.1fh ago" % (bot or "cqbatch --debug", pid, d.replace((NOVA_DATA + "/st/"), "st/"), (self.now - om) / 3600)
+            label = cs or {"?" + d.replace((NOVA_DATA + "/st/"), "")[:18]}
             for c in label:
                 self.add(c, self.now, "Step 0 running", own, txt, "proc", start_t=t0, prio=1)
             if self.now - t0 > 3 * 3600 and self.now - om > 3 * 3600:
@@ -553,9 +555,9 @@ class Pipe:
 # ---------------------------------------------------------------------------------------------------------------------
 # handoff audit (Coordinator, 10 Nov: PMX sat "Step 0 queued" ~1 h with no batch anywhere)
 SPECDIR = os.path.join(ROOT, "condor-work/reports/analysts")
-PILOTQ = "/homes/USER/condor-runs/pilotq"
-ABL = "/data/USER/abl"
-ST = "/data/USER/st"
+PILOTQ = (NOVA_HOME + "/condor-runs/pilotq")
+ABL = (NOVA_DATA + "/abl")
+ST = (NOVA_DATA + "/st")
 HO_ALARM = os.path.join(Q, "handoff.alarm")
 HO_UP = re.compile(r"[A-Z][A-Z0-9]+(?:-[A-Z0-9]+)*")
 HO_NOVA = re.compile(r"\bnova_(?:b\d+|dg|ft)_([A-Za-z0-9_]+)")
@@ -569,7 +571,7 @@ HO_KW = [("prereg", K_STEP0), ("armed", K_ARMED), ("ship", K_SHIP), ("fail", K_F
          ("routed", K_ROUTED)]
 # 11 Nov (Planner): a spec code whose work runs under other prefixes (MOD = REM, REM2, TAM, TAM-S, STM). One line a code in
 # /data/USER/st/bq/pipe_aliases.txt: "CODE: ALIAS ALIAS ..." (# comments); read each run, so the Planner edits it without a restart
-ALIAS_FILE = "/data/USER/st/bq/pipe_aliases.txt"
+ALIAS_FILE = (NOVA_DATA + "/st/bq/pipe_aliases.txt")
 
 
 def ho_aliases():

@@ -13,6 +13,8 @@ fight turns per champion to r150 (cand = the candidate's champions, live = live'
   plus the absolute means and the by-kit table as information. TEMPO_HIGH=X (env) also flags the old absolute form (mean > X, gain).
 Information only, never part of the verdict. Deletes the kept replays when done (--keep keeps them).
 usage: python3 -I tools/lab/tempocheck.py TAG [--keep]   -> stdout (shipcheck writes it to bq/sc_TAG_tempo.txt)"""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import collections
 import glob
 import json
@@ -23,8 +25,8 @@ import shutil
 import subprocess
 import sys
 
-Q = "/data/USER/st/bq"
-REPO = "/homes/USER/cambc"
+Q = (NOVA_DATA + "/st/bq")
+REPO = NOVA_REPO
 SHIFT, BOOT = 0.15, 2000
 
 

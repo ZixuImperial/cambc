@@ -9,12 +9,14 @@ armq.py add ... --score Z writes it too. shipwatch's queue sort (after its fixed
 behaviour) orders by -z; a line with no evidence counts as z 0 on the fix lane and goes LAST on the other lanes.
 Lookup: a bot nova_bNNNN_SLUG matches SLUG, then SLUG without a re-read suffix (r, r2, i, f, s, t, x ...), then the longest recorded slug
 that starts SLUG's stem. File: /data/USER/st/bq/evidence.tsv (slug, z, UTC, why)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import os
 import re
 import sys
 import time
 
-F = "/data/USER/st/bq/evidence.tsv"
+F = (NOVA_DATA + "/st/bq/evidence.tsv")
 
 
 def load():

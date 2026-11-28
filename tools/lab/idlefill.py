@@ -7,6 +7,8 @@ bq/idle_fill.txt (one `armq.py add` argument line per entry, shell-quoted, e.g.
 ), at most one per tick. Entries are prepared by the Builder / Rule Checker (bug fixes: --bugbar; fuel cuts: --q1bar, play-identical ones
 take shipcheck's IDENT route). Armed / failed entries move to bq/idle_fill.done with the armq output tail. '#' lines are comments.
 usage: idlefill.py loop | once | status"""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import os
 import re
 import shlex
@@ -14,8 +16,8 @@ import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
-Q = "/data/USER/st/bq"
+REPO = NOVA_REPO
+Q = (NOVA_DATA + "/st/bq")
 LIST, DONE, LOG = f"{Q}/idle_fill.txt", f"{Q}/idle_fill.done", f"{Q}/idlefill.log"
 
 

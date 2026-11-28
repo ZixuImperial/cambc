@@ -6,6 +6,8 @@ one our history uses. canonical(name) -> the canonical name (case kept for known
   - the CURRENT ladder name of any id in CANON_BY_ID (teams.py's ladder cache /data/USER/st/teams/ladder.json), so a future rename
     folds into the same name without a code change;
   - a label (sbg, pantheon, mite, fish), a full teamId or its first 8 characters, so filters can say --foe sbg or --foe 547efb5b."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import json
 
 ALIASES = {"prism best fih": "stellar best girl", "prism best girl": "stellar best girl"}  # 13 Nov (VV): an earlier SBG name (v275-v608 rows)
@@ -17,7 +19,7 @@ CANON_BY_ID = {  # teamId -> the name our history uses for that team
 }
 LABELS = {"sbg": "547efb5b-57e5-4355-8501-3b331f506d62", "pantheon": "547efb5b-57e5-4355-8501-3b331f506d62",
           "mite": "ee83f5e5-bcad-4923-86b4-b79ea6083d2e", "fish": "1890540d-1ffc-4847-adbf-d0d08772f268"}
-LADDER = "/data/USER/st/teams/ladder.json"
+LADDER = (NOVA_DATA + "/st/teams/ladder.json")
 _lad = None
 
 

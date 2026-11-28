@@ -23,6 +23,8 @@ usage: python3 -I tools/lab/teamdata.py update [--fetch N] [--quiet] [--rebuild]
 Ledger row: id utc ver kind map side result us them (scores) rounds end ours theirs (kit short names in pick order) and per side
 (_us/_them): deaths kills gold_earned gold_spent gems_collected gems_tributed fuel_cuts faults; set, stats, replay paths.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME  # machine paths: .env at the repo root
 import collections
 import datetime
 import glob
@@ -39,12 +41,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I leaves the 
 import teams  # noqa: E402  (team id table, shared ladder cache)
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-ROOT = "/data/USER/st/teams"
-PLAT = "/data/USER/plat"
-LIVEPIPE = "/data/USER/livepipe"
-LIVE = "/data/USER/st/bq/live.txt"
-OUT = "/homes/USER/condor-work/reports/teams"
-CLI = "/data/USER/cambc400/bin/cambc400"
+ROOT = (NOVA_DATA + "/st/teams")
+PLAT = (NOVA_DATA + "/plat")
+LIVEPIPE = (NOVA_DATA + "/livepipe")
+LIVE = (NOVA_DATA + "/st/bq/live.txt")
+OUT = (NOVA_HOME + "/condor-work/reports/teams")
+CLI = (NOVA_DATA + "/cambc400/bin/cambc400")
 US = "BattleCats"
 VIS = "https://2026a.battlecode.co.uk/game/visualiser/"
 SHORT = ["Ry", "VV", "Ve", "CI", "St", "Pr", "Ma", "Wi", "Re", "Va", "Ta", "HoR"]  # draft index order (vsteam.py, draft.cpp Champ)
@@ -485,9 +487,9 @@ def report_team(sl, intl, lad=None):
     name = (f"{cur} (team {tid})" if cur == name else f"{cur} (was '{name}'; team {tid})") if cur else name  # 4 Nov: current name by id
     rk = [r for r in rs if r.get("kind") == "ranked"]
     un = [r for r in rs if r.get("kind") != "ranked"]
-    L = [f"# {US} v {name}", "", f"_{len(rs)} games in /data/USER/st/teams/{sl}/games.jsonl ({len(rk)} ranked, {len(un)} unranked/"
-         f"designed); written {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d %H:%MZ} by tools/lab/teamdata.py. Quality rows are RANKED only; "
-         "unranked sets are designed games (our worst maps, chosen opponents), shown apart._"]
+    L = [f"# {US} v {name}", "", (f"_{len(rs)} games in {NOVA_DATA}/st/teams/{sl}/games.jsonl ({len(rk)} ranked, {len(un)} unranked/" +
+         f"designed); written {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d %H:%MZ} by tools/lab/teamdata.py. Quality rows are RANKED only; " +
+         "unranked sets are designed games (our worst maps, chosen opponents), shown apart._")]
     if sl in intl:
         L.append("\nInternational (top_intl.txt).")
     w, l = wl(rk)
@@ -591,10 +593,10 @@ def report(a):
         rk_, nm = rank.get(tid) or rank.get(sl) or (9999, name)
         rows.append((rk_ or 9999, sl, nm, w, l, uw, ul, max((r.get("utc") or "" for r in rs), default=""), mean(rk, "fuel_cuts_them"), mean(rk, "fuel_cuts_us")))
     rows.sort()
-    I = [f"# {US} v each team", "", f"_Ledger /data/USER/st/teams/<team>/games.jsonl, {sum(r[3] + r[4] + r[5] + r[6] for r in rows)} decided games v "
-         f"{len(rows)} teams; ladder {lad.get('utc', '?')}; written {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d %H:%MZ}. Refresh: "
-         "`python3 -I tools/lab/teamdata.py update && python3 -I tools/lab/teamdata.py report --intl`. Ranked = quality; "
-         "unranked = designed sets. I = top_intl.txt._", "",
+    I = [f"# {US} v each team", "", (f"_Ledger {NOVA_DATA}/st/teams/<team>/games.jsonl, {sum(r[3] + r[4] + r[5] + r[6] for r in rows)} decided games v " +
+         f"{len(rows)} teams; ladder {lad.get('utc', '?')}; written {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d %H:%MZ}. Refresh: " +
+         "`python3 -I tools/lab/teamdata.py update && python3 -I tools/lab/teamdata.py report --intl`. Ranked = quality; " +
+         "unranked = designed sets. I = top_intl.txt._"), "",
          "| rank | team | I | ranked W-L | ranked win% [95% CI] | unranked W-L | their fuel cuts/game | ours | last game | page |",
          "|---|---|---|---|---|---|---|---|---|---|"]  # 8 Nov (owner): fuel cut-offs per game in our ranked games v them (statistics fuelExhausted)
     have = {os.path.basename(p)[:-3] for p in glob.glob(f"{OUT}/*.md")}

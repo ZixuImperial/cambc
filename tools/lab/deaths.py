@@ -51,6 +51,8 @@ Per game (summary): every 40-episode of our bodies; it reverses when it ends wit
   within 5 rounds; death-after-reversal = that body dies within 10 rounds of the T move. Shield-absorbed attacks: basic
   attacks on an enemy champion that changed no HP while the target had a shield (decoded effects list HP changes only).
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import collections
 import csv
 import json
@@ -65,7 +67,7 @@ CH_NAME = {0: "-", 1: "recall", 2: "tribute", 3: "capture", 4: "teleport", 5: "l
 TAGS = ["ONE_SHOT", "BLEED", "NO_RETREAT", "CHANNEL_DEATH", "DASH_IN", "ABANDONED", "OUTNUMBERED_LOCAL", "FARM_CAUGHT",
         "OUTSCALED", "MONSTER", "REENGAGE", "CAUGHT_RANGED", "ESCAPE_DASH_UNUSED"]
 RANGED = {"cassi", "vesper_vale", "prism", "stellar", "tavi", "willow"}  # GameRules.md attack types; the rest are melee
-KITS = "/data/USER/micro_kits.json"  # micro.py's range table: champion type -> spells by slot (atype 6 = dash)
+KITS = (NOVA_DATA + "/micro_kits.json")  # micro.py's range table: champion type -> spells by slot (atype 6 = dash)
 FLEE, FINISH = 40, 35  # nova's set_priority stance markers: 40 = FLEE or low HP with a foe near (see p40_lowhp), 35 = finishing a low focus, other = calm/fight
 COLS = ["game", "map", "opponent", "result", "round", "victim", "killer", "kill_kind", "zone", "bag",
         "hp_r10", "hp_r5", "hp_r3", "hp_r1", "first_dmg_ago", "dmg_1", "dmg_3", "dmg_5", "attackers_3",

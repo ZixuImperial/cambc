@@ -11,6 +11,8 @@ usage: python3 -I tools/lab/shipaudit.py tick            (armq's loop: start the
 Verdict (bq/shipaudit.log, one line per audit, and bq/shipaudit_vNEW.txt): HELD (point >= .50), FLAT (point < .50, CI upper >= .50), or
 NEGATIVE (CI upper < .50): the last ships lost ground together; bisect them (shipaudit run vNEW-k vOLD) and roll back what doesn't hold
 (CLAUDE.md 'Rollback'). Off: touch bq/shipaudit_OFF."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import json
 import os
 import re
@@ -18,8 +20,8 @@ import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
-Q = "/data/USER/st/bq"
+REPO = NOVA_REPO
+Q = (NOVA_DATA + "/st/bq")
 LOG = os.path.join(Q, "shipaudit.log")
 EVERY = int(os.environ.get("SA_EVERY", 5))
 N = int(os.environ.get("SA_N", 3300))

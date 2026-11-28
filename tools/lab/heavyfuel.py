@@ -7,6 +7,8 @@ reduced to a 100-bin histogram on the node, so a game returns ~1 KB, not ~1 MB.
 usage: python3 -I tools/lab/heavyfuel.py CAND BASE [--n 300] [--out DIR]
 Python: heavyfuel.read(cand, base, out, n=300, say=print) -> dict(c, b, se, maps, games, p99c, p99b), or None when under 90% of the games came back.
   c, b: capped heavy turns; se: paired SE over maps; p99c, p99b: each side's 99th-percentile turn as % of budget. Env: HEAVY_NEAR (90), HEAVY_CAP (50)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import collections
 import math
 import os
@@ -14,7 +16,7 @@ import shutil
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 sys.path[:0] = [f"{REPO}/tools/lab", f"{REPO}/tools/cxe"]
 NEAR = int(os.environ.get("HEAVY_NEAR", 90))
 CAP = int(os.environ.get("HEAVY_CAP", 50))
@@ -96,7 +98,7 @@ def main():
     a = sys.argv[1:]
     if len(a) < 2 or a[0].startswith("-"):
         sys.exit(__doc__)
-    out = a[a.index("--out") + 1] if "--out" in a else f"/data/USER/st/heavy/{a[0]}_{int(time.time())}"
+    out = a[a.index("--out") + 1] if "--out" in a else f"{NOVA_DATA}/st/heavy/{a[0]}_{int(time.time())}"
     r = read(a[0], a[1], out, int(a[a.index("--n") + 1]) if "--n" in a else 300)
     if r is None:
         return 1

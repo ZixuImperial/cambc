@@ -26,6 +26,8 @@ After the table (or at the --halving confirmation), the best variant's ubaudit i
 (`ubaudit.sh --build-only`; VF_UBPRE=0 skips it), so a SHIPCHECK of it finds the ~7.5 min debug build done.
 Never writes SHIPCHECK markers and never edits BASE. Log lines go to stdout and the table file.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import json
 import os
 import random
@@ -38,11 +40,11 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-REPO = "/homes/USER/cambc"
-NEWB = "/data/USER/st/new/bots"
-Q = "/data/USER/st/bq"
+REPO = NOVA_REPO
+NEWB = (NOVA_DATA + "/st/new/bots")
+Q = (NOVA_DATA + "/st/bq")
 ORDER = os.path.join(Q, "subsets", "vf_order.txt")
-CC_TEMPLATE = "/data/USER/st/vf/compile_template.json"  # one real 4.0.0 compile command (flags only are used)
+CC_TEMPLATE = (NOVA_DATA + "/st/vf/compile_template.json")  # one real 4.0.0 compile command (flags only are used)
 STAGES = [100, 200, 400, 636]
 sys.path.insert(0, os.path.join(REPO, "tools/lab"))
 import abindex  # noqa: E402
@@ -142,7 +144,7 @@ def compile_check(bot):
 def _cc_template():
     """10 Nov (Builder: /data/USER/st/vf/compile_template.json was gone, armfarm's compile step crashed): the old file if present, else the
     live bot's own compile_commands.json (one real wasi-sdk compile command; only its flags are used). None: no template anywhere."""
-    for p in (CC_TEMPLATE, os.path.join(REPO, "bots", open("/data/USER/st/bq/live.txt").readline().split()[1], "compile_commands.json")):
+    for p in (CC_TEMPLATE, os.path.join(REPO, "bots", open((NOVA_DATA + "/st/bq/live.txt")).readline().split()[1], "compile_commands.json")):
         try:
             d = json.load(open(p))
             return d[0] if isinstance(d, list) else d

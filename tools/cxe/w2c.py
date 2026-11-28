@@ -767,7 +767,8 @@ class Gen:
         args = "".join(f", {CT[p]} l{i}" for i, p in enumerate(ps))
         if fi >= self.m.nimp and static:
             # one file: static; split into several files: hidden (visible across the parts, not outside the library)
-            return f"{'__attribute__((visibility(\"hidden\"))) ' if self.split > 1 else 'static '}{r} {self.fname(fi)}(w2c_inst *I{args})"
+            vis = '__attribute__((visibility("hidden"))) ' if self.split > 1 else 'static '
+            return f"{vis}{r} {self.fname(fi)}(w2c_inst *I{args})"
         return f"{r} {self.fname(fi)}(w2c_inst *I{args})"
 
     def run(self, outs):

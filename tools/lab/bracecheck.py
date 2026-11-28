@@ -6,13 +6,15 @@ whose check this is). Lines that can't take over the body are not flagged: a bra
 usage: python3 -I tools/lab/bracecheck.py CAND BASE        bots or src dirs; prints each hit, exit 1 on a hit not waived
 Waivers (known false positives): /data/USER/st/bq/bracecheck_waive.txt, one per line: FILE:TEXT (TEXT: a substring of the inserted
 line, or of the control line) with a '#' comment saying why. Used by prearm.py and shipcheck's base check."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import difflib
 import os
 import re
 import sys
 
-REPO = "/homes/USER/cambc"
-WAIVE = os.environ.get("BRACECHECK_WAIVE", "/data/USER/st/bq/bracecheck_waive.txt")
+REPO = NOVA_REPO
+WAIVE = os.environ.get("BRACECHECK_WAIVE", (NOVA_DATA + "/st/bq/bracecheck_waive.txt"))
 CTL = re.compile(r"^\s*(?:\}\s*)?(if|for|while|else\s+if)\b.*\)\s*(//.*)?$|^\s*(?:\}\s*)?else\s*(//.*)?$")
 INERT = re.compile(r"^\s*($|\{|//|/\*|\*|#)")
 

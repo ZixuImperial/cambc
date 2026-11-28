@@ -12,6 +12,8 @@ generic GPT node form (gplfit) + per leaf GPV_L<j>_P and GPV_L<j>_<KNOB>_LO / _H
 midpoint GPV_L<j>_<KNOB>).
 Usage: python3 -I tools/lab/gplvp.py [--chunks 131-154,155-200] [--knobs wa,wb,cdamp,tval] [--depth 2] [--min-n 15] [--out DIR]
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import argparse
 import collections
 import glob
@@ -96,14 +98,14 @@ def type_m0(games):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--in", dest="inp", default="/data/USER/st/b2392/p3/chunk_*.tsv")
+    ap.add_argument("--in", dest="inp", default=(NOVA_DATA + "/st/b2392/p3/chunk_*.tsv"))
     ap.add_argument("--chunks", default="301-324")
     ap.add_argument("--knobs", default="wa,wb,cdamp,tval,pen,glide")
     ap.add_argument("--depth", type=int, default=2)
     ap.add_argument("--min-n", type=int, default=15)
     ap.add_argument("--folds", type=int, default=5)
-    ap.add_argument("--cache", default="/data/USER/st/b2396/feat_cache.tsv")
-    ap.add_argument("--out", default="/data/USER/st/b2396/gpl_vp")
+    ap.add_argument("--cache", default=(NOVA_DATA + "/st/b2396/feat_cache.tsv"))
+    ap.add_argument("--out", default=(NOVA_DATA + "/st/b2396/gpl_vp"))
     a = ap.parse_args()
     knobs = [k for k in a.knobs.split(",") if k]
     _, rows, _ = load(a.inp)

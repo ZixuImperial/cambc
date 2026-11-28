@@ -13,6 +13,8 @@ LT_FETCH per pass, through plat_fetch: shared, rate-limited) and writes the back
 usage: python3 -I tools/lab/losstable.py [--loop [--every 600]] [--no-fetch]
 Out: condor-work/reports/live/all_losses.md (summary: by lane x version, by cause, by map, the backlog, the top unwalked losses),
      /data/USER/st/crit/all_losses.tsv (one row per loss), /data/USER/st/crit/losstable.json (backlog stats for healthwatch)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import collections
 import glob
 import json
@@ -22,9 +24,9 @@ import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
-CRIT = "/data/USER/st/crit"
-OUT_MD = "/homes/USER/condor-work/reports/live/all_losses.md"
+REPO = NOVA_REPO
+CRIT = (NOVA_DATA + "/st/crit")
+OUT_MD = (NOVA_HOME + "/condor-work/reports/live/all_losses.md")
 OUT_TSV = f"{CRIT}/all_losses.tsv"
 STATS = f"{CRIT}/losstable.json"
 FETCH_N = int(os.environ.get("LT_FETCH", "20"))
@@ -32,13 +34,13 @@ sys.path.insert(0, os.path.join(REPO, "tools/lab"))
 
 
 def have_replay(mid):
-    return bool(glob.glob(f"/data/USER/plat/*/x_{mid}*/replay.repl26a"))
+    return bool(glob.glob(f"{NOVA_DATA}/plat/*/x_{mid}*/replay.repl26a"))
 
 
 def lanes():
     """match id -> (lane, version, foe, map, side, result) from the climb lanes' game lists"""
     out = {}
-    for f in glob.glob("/data/USER/st/climb*/games.tsv"):
+    for f in glob.glob((NOVA_DATA + "/st/climb*/games.tsv")):
         lane = os.path.basename(os.path.dirname(f)).replace("climb_", "").replace("climb", "main")
         for ln in open(f, errors="replace"):
             p = ln.rstrip("\n").split("\t")
@@ -147,7 +149,7 @@ def one_pass(fetch=True):
         if subprocess.run(["flock", "-n", lk, "true"], capture_output=True).returncode == 0:  # no fetch running
             open(lst, "w").write("\n".join(ids) + "\n")
             subprocess.Popen(["flock", "-n", lk, "timeout", "7200", "sh", os.path.join(REPO, "tools/lab/plat_fetch.sh"), lst, "--dest",
-                              "/data/USER/plat/crit_auto"], cwd=REPO, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                              (NOVA_DATA + "/plat/crit_auto")], cwd=REPO, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                              env=dict(os.environ, CAMBC_WHO="losstable"), start_new_session=True)
     for r in rows:
         r["replay"] = int(have_replay(r["id"])) if r["triaged"] else 0
@@ -169,8 +171,8 @@ def one_pass(fetch=True):
     lanes_ = sorted({r["lane"] for r in rows})
     L = [f"# All losses ({st['t']}): {len(rows)} losses, {len(tri)} triaged, {len(untri)} untriaged, {st['no_replay']} without a replay "
          f"({fetched} fetched this pass); flagged with no owner: {unc} (oldest {oldest} h); claimed but untouched > 4 h: {stale}",
-         "Refreshed every 10 min by tools/lab/losstable.py (unit nova-losstable). Rows: /data/USER/st/crit/all_losses.tsv. Causes from "
-         "critgame's triage measurements; 'untriaged' = in a climb lane's list, not read yet.", "",
+         ("Refreshed every 10 min by tools/lab/losstable.py (unit nova-losstable). Rows: " + NOVA_DATA + "/st/crit/all_losses.tsv. Causes from " +
+         "critgame's triage measurements; 'untriaged' = in a climb lane's list, not read yet."), "",
          "## Losses by lane and version (newest 6 versions)", "", "| lane | " + " | ".join(vers) + " |", "|---|" + "---|" * len(vers)]
     for ln in lanes_:
         L.append(f"| {ln} | " + " | ".join(str(by.get((ln, v), 0)) for v in vers) + " |")

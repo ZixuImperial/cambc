@@ -25,6 +25,8 @@ Caveat: reads that share maps (a shipcheck that adopted a gate read, BIG reused 
 (point, n) reads are counted once, but the pooled se is still a lower bound when maps overlap. Decides nothing by itself: the bars
 in shipcheck still ship (primer RULE CONFIRM-READ: a passed screen does not decide).
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import glob
 import json
 import math
@@ -33,8 +35,8 @@ import re
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
-SMOKE, INFO, BQ = "/data/USER/st/smoke", "/data/USER/st/info", "/data/USER/st/bq"
+REPO = NOVA_REPO
+SMOKE, INFO, BQ = (NOVA_DATA + "/st/smoke"), (NOVA_DATA + "/st/info"), (NOVA_DATA + "/st/bq")
 SIGMA = 0.245
 CI = re.compile(r"(0\.\d{3,4}) \[(0\.\d{3,4}), (0\.\d{3,4})\]")
 

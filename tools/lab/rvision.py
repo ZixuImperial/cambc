@@ -26,6 +26,8 @@ Prints, for our team ('us') and theirs:
   --tsv OUT    the per-turn table: round, acting body, then for each body the enemy labels it saw
 Labels are replay.py's: team A 1-6, team B K L N P R S. Vision is per champion by the rules (GameRules 'Vision is not shared'),
 so 'team' here means 'some body of the team saw it', i.e. what the team COULD have known through its 8-byte memory."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import collections
 import gzip
 import hashlib
@@ -41,7 +43,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import replay as RP  # noqa: E402
 
-CACHE = os.path.exists("/data/USER/st/bq/live.txt") and '/data/USER/rvision_cache' or os.path.join(os.environ.get("_CONDOR_SCRATCH_DIR") or "/tmp", 'USER-rvision_cache')  # 10 Nov: /data only on the main machine (live.txt there); on Condor nodes the job's scratch dir, else /tmp (a lab user found our caches on their desktop's /data)
+CACHE = os.path.exists((NOVA_DATA + "/st/bq/live.txt")) and (NOVA_DATA + '/rvision_cache') or os.path.join(os.environ.get("_CONDOR_SCRATCH_DIR") or "/tmp", 'USER-rvision_cache')  # 10 Nov: /data only on the main machine (live.txt there); on Condor nodes the job's scratch dir, else /tmp (a lab user found our caches on their desktop's /data)
 SCHEMA = 3  # 3 (7 Nov): dead bodies' ward vision counts
 
 

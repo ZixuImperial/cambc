@@ -1,4 +1,5 @@
 #!/bin/sh
+NOVA_TOOLS="${NOVA_TOOLS:-$(cd "$(dirname "$0")/.." && pwd)}"; . "$NOVA_TOOLS/paths.sh"  # machine paths: .env at the repo root
 # fuelref.sh BOT [TAG]  (RC X904, Tool Builder 13 Nov): fuel cut-phase profile of BOT on the FIXED reference set /data/USER/st/fuelref
 # (fresh/ = 120 non-hms maps v nova_spar_sbg, hms/ = 40 w_hms maps v itself), then RC's xfam.py and chains.py per run dir.
 # Same maps every run, so version-to-version family deltas are code, not map draws. Output /data/USER/st/fuelref/runs/TAG (TAG default BOT).
@@ -6,8 +7,8 @@
 set -u
 BOT=${1:?usage: fuelref.sh BOT [TAG]}
 TAG=${2:-$BOT}
-R=/data/USER/st/fuelref
-REPO=/homes/USER/cambc
+R="${NOVA_DATA}"/st/fuelref
+REPO="${NOVA_REPO}"
 if [ "${FUELREF_INNER:-0}" != 1 ]; then
   [ -d "$REPO/bots/$BOT" ] || { echo "fuelref: no bots/$BOT" >&2; exit 1; }
   [ -e "$R/runs/$TAG" ] && { echo "fuelref: $R/runs/$TAG exists; pick another TAG" >&2; exit 1; }
@@ -21,9 +22,9 @@ cd $REPO
 python3 -I tools/cxe/fuelprof.py "$BOT" --opp nova_spar_sbg --mapdir $R/fresh --maps 120 --top 60 --cutphase > $O/fuelprof_fresh.txt 2>&1
 python3 -I tools/cxe/fuelprof.py "$BOT" --mapdir $R/hms --maps 40 --top 60 --cutphase > $O/fuelprof_hms.txt 2>&1
 for f in fuelprof_fresh fuelprof_hms; do
-  r=$(grep -o '/data/USER/st/cxe/fuelprof/[^)]*' $O/$f.txt | head -1 | xargs -r dirname)
+  r=$(grep -o ''"${NOVA_DATA}"'/st/cxe/fuelprof/[^)]*' $O/$f.txt | head -1 | xargs -r dirname)
   [ -n "$r" ] || continue
-  python3 -I /data/USER/rulecheck/p6/x867/xfam.py "$r" "$BOT" > $O/xfam_$f.txt 2>&1
-  python3 -I /data/USER/rulecheck/p6/x860/chains.py "$BOT" "$r" 5 > $O/chains_$f.txt 2>&1
+  python3 -I "${NOVA_DATA}"/rulecheck/p6/x867/xfam.py "$r" "$BOT" > $O/xfam_$f.txt 2>&1
+  python3 -I "${NOVA_DATA}"/rulecheck/p6/x860/chains.py "$BOT" "$r" 5 > $O/chains_$f.txt 2>&1
 done
 echo "DONE $BOT $(date -u +%FT%TZ)" > $O/DONE

@@ -9,6 +9,8 @@ on seat B, and B->A; ties to p0) = the cross-seat ceiling of per-map choosing v 
 (p0 default), depth 0/1/2 on map features, 5-fold CV by map: mean-mix gain +- SE (z) and per-opponent gains of the same choices.
 Usage: python3 -I tools/lab/gplmix.py [--rows F] [--cache F] [--min-n 40] [--n0 auto]
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import argparse
 import collections
 import hashlib
@@ -25,8 +27,8 @@ import gplfeat  # noqa: E402
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rows", default="/data/USER/st/b2392/p3/or2/mix_rows.tsv")
-    ap.add_argument("--cache", default="/data/USER/st/b2396/or2_feat.tsv")
+    ap.add_argument("--rows", default=(NOVA_DATA + "/st/b2392/p3/or2/mix_rows.tsv"))
+    ap.add_argument("--cache", default=(NOVA_DATA + "/st/b2396/or2_feat.tsv"))
     ap.add_argument("--min-n", type=int, default=40)
     ap.add_argument("--n0", default="auto")
     a = ap.parse_args()

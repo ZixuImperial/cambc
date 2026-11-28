@@ -18,6 +18,8 @@ Home files (6 Nov: parallel batches took home 49k -> 59k in minutes, a keeper re
 CLI: python3 -I tools/cxe/cxefarm.py --selftest   (8 games v nochase2 on the pilots, compared byte for byte with the same games run locally)
 Env: CXEFARM=0 makes run() return None (local play), CXEFARM=1 always uses the pilots; by default a run goes to the pilots when it has
 >= CXEFARM_MIN games (40) or this machine's load is >= CXEFARM_LOAD (20). CXEFARM_PER (games per item, 6), CXEFARM_CPUS (per item, 6)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO, maps_or_repo  # machine paths: .env at the repo root
 import fcntl
 import glob
 import gzip
@@ -34,7 +36,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "lab"))
-STAGE = "/homes/USER/condor-runs/stage"
+STAGE = (NOVA_HOME + "/condor-runs/stage")
 SD = STAGE + "/shared"  # 11 Nov (TB 6ad907): content-addressed maps tars and bot .so.gz shared by batches; quotaguard reaps files untouched 6 h
 SHARED = os.environ.get("CXEFARM_SHARED", "1") != "0"
 
@@ -44,16 +46,16 @@ def _touch(p):
         os.utime(p)
     except OSError:
         pass
-XTMP = "/data/USER/st/cxe/farmx"  # results are unpacked here, not on the home
-GATE = "/data/USER/st/cxe/farm_home_gate.lock"
-GATE_LOG = "/data/USER/st/bq/home_gate.log"  # who waited on the home, with the numbers. Not preflight_hold: this wait is normal queuing (6 Nov: it set off healthwatch's condab alarm at 54k)
+XTMP = (NOVA_DATA + "/st/cxe/farmx")  # results are unpacked here, not on the home
+GATE = (NOVA_DATA + "/st/cxe/farm_home_gate.lock")
+GATE_LOG = (NOVA_DATA + "/st/bq/home_gate.log")  # who waited on the home, with the numbers. Not preflight_hold: this wait is normal queuing (6 Nov: it set off healthwatch's condab alarm at 54k)
 HOME_MAX = int(os.environ.get("CXEFARM_HOME_FILES", 58000))  # 12 Nov (TB): 54,000 -> 55,500 -> 57,500 -> 58,000 (22:5xZ: 375 pilots churn ~2.5k files); soft 60k, hard 61k
 WINDOW = int(os.environ.get("CXEFARM_WINDOW", 256))
 PRIO = int(os.environ.get("CXEFARM_PRIO", 9))  # 6 Nov: was 12, level with shipcheck's panel legs and over its deciding reads (11): 1,000 screen items sat in front of a ship. Now below reads (10)
 
 
 def _id_opp():
-    sys.path.insert(0, "/homes/USER/cambc/tools/lab")
+    sys.path.insert(0, (NOVA_REPO + "/tools/lab"))
     import idopp
     return idopp.id_opp()
 
@@ -66,7 +68,10 @@ def _so_arg(x, libs):
 
 
 def pilotd_up():
-    import pilotd as pl
+    try:
+        import pilotd as pl
+    except ImportError:  # no cluster tools here
+        return False
     hb = pl.mtime(pl.q("pilotd.hb"))
     return hb is not None and time.time() - hb < 300
 
@@ -117,8 +122,11 @@ def run(games, say=print, wait=7200, per=None, cpus=None, prio=PRIO):
     load = float(open("/proc/loadavg").read().split()[0])
     if os.environ.get("CXEFARM") != "1" and len(games) < int(os.environ.get("CXEFARM_MIN", 40)) and load < float(os.environ.get("CXEFARM_LOAD", 20)):
         return None
-    import cxecondab
-    import pilotd as pl
+    try:
+        import cxecondab
+        import pilotd as pl
+    except ImportError:  # no cluster tools here: None tells the caller to play the games on this machine
+        return None
     try:
         pl.reap_maybe()  # 7 Nov: batches of killed callers leave the queue within ~2 min of the next run anywhere
     except Exception:  # noqa: BLE001
@@ -312,7 +320,7 @@ def run(games, say=print, wait=7200, per=None, cpus=None, prio=PRIO):
                 f"{len(chunks) - len(done) - nq - nc} item(s) not sent (window/home limit)" if len(chunks) - len(done) - nq - nc > 0 else "",
                 f"{short} game(s) missing from finished items (node or engine failure)" if short > 0 else "") if x))
             try:
-                with open("/data/USER/st/bq/batchfail.jsonl", "a") as f:  # healthwatch alarms on a batch short by > 5%
+                with open((NOVA_DATA + "/st/bq/batchfail.jsonl"), "a") as f:  # healthwatch alarms on a batch short by > 5%
                     f.write(json.dumps(dict(t=time.time(), pid=os.getpid(), stage=os.path.basename(pd), games=len(games), back=got, items=len(chunks),
                                             done=len(done), queued=nq, running=nc, short=short, prio=prio, wait=wait, qdepth=len(names),
                                             caller=" ".join(sys.argv)[:200])) + "\n")
@@ -320,12 +328,12 @@ def run(games, say=print, wait=7200, per=None, cpus=None, prio=PRIO):
                 pass
             if short > 0:  # 8 Nov (Tool builder 2): 15 batches came back 0 of 160 from FINISHED items and the stage (job logs) was gone
                 try:       # before anyone could look: keep the job logs and the jobs script on /data (newest 40 batches)
-                    kd = os.path.join("/data/USER/st/bq/cxefarm_short", os.path.basename(pd))
+                    kd = os.path.join((NOVA_DATA + "/st/bq/cxefarm_short"), os.path.basename(pd))
                     os.makedirs(kd, exist_ok=True)
                     for f in glob.glob(os.path.join(pd, "job_p*.out")) + [os.path.join(pd, "jobs.sh")]:
                         if os.path.isfile(f) and os.path.getsize(f) < 5_000_000:
                             shutil.copy(f, kd)
-                    old = sorted(glob.glob("/data/USER/st/bq/cxefarm_short/*"), key=os.path.getmtime)[:-40]
+                    old = sorted(glob.glob((NOVA_DATA + "/st/bq/cxefarm_short/*")), key=os.path.getmtime)[:-40]
                     for o in old:
                         shutil.rmtree(o, ignore_errors=True)
                     if lost:
@@ -353,11 +361,11 @@ def selftest():
     import random
     import subprocess
     import cxebuild
-    live = open("/data/USER/st/bq/live.txt").readline().split()[1]
+    live = open((NOVA_DATA + "/st/bq/live.txt")).readline().split()[1]
     so_a, so_b, exe = cxebuild.build_bot(live), cxebuild.build_bot(_id_opp()), cxebuild.build_host()
-    md = "/data/USER/ablproj_4.0.0/maps"
+    md = maps_or_repo(NOVA_DATA + "/ablproj_4.0.0/maps")
     ms = random.Random(5).sample(sorted(f for f in os.listdir(md) if f.endswith(".map26a")), 4)
-    out = f"/data/USER/st/cxe/farmtest_{os.getpid()}"
+    out = f"{NOVA_DATA}/st/cxe/farmtest_{os.getpid()}"
     os.makedirs(out)
     games = [dict(id=2 * i + s, a=so_a if s == 0 else so_b, b=so_b if s == 0 else so_a, map=f"{md}/{m}",
                   env={"CXE_FUELPROF": "@D@/fp.tsv"}, files={"g.repl26a": f"{out}/farm_{2 * i + s}.repl26a"})

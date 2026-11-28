@@ -7,6 +7,8 @@ usage: python3 -I tools/lab/ask.py "query words" [-k 12] [--closed] [--src]
   board, primer, registry, queue) and /data/USER/st/b*/prereg.md. --closed: only CLAUDE.md section 8's closed rows and the closed tables of
   docs/modules. --src: also the current trunk's src (slow, larger). Prints the top k as file:line, a score, and the block's first 300 chars.
   Newer blocks rank a little higher (file mtime); every hit names its file, so check its date and whether a later line retracted it."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import glob
 import math
 import os
@@ -14,8 +16,8 @@ import re
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
-REP = "/homes/USER/condor-work/reports"
+REPO = NOVA_REPO
+REP = (NOVA_HOME + "/condor-work/reports")
 WORD = re.compile(r"[a-z][a-z0-9_]{1,}|\d+(?:\.\d+)?")
 STOP = set("the a an and or of to in on for is it at by with as be was are this that from not no but if we our its".split())
 
@@ -24,8 +26,8 @@ def files(closed, src):
     if closed:
         return [f for f in [f"{REPO}/CLAUDE.md", f"{REPO}/docs/claude_archive.md"] + glob.glob(f"{REPO}/docs/modules/*.md") if os.path.isfile(f)]
     fs = [f"{REPO}/CLAUDE.md"] + glob.glob(f"{REPO}/docs/**/*.md", recursive=True)
-    fs += glob.glob(f"{REP}/**/*.md", recursive=True) + glob.glob("/data/USER/st/b*/prereg.md")
-    fs.append("/data/USER/st/bq/failure_chains.md")  # 12 Nov: the failure ledger (closures carry a 'closed by' kind, closedby.py)
+    fs += glob.glob(f"{REP}/**/*.md", recursive=True) + glob.glob((NOVA_DATA + "/st/b*/prereg.md"))
+    fs.append((NOVA_DATA + "/st/bq/failure_chains.md"))  # 12 Nov: the failure ledger (closures carry a 'closed by' kind, closedby.py)
     if src:
         sys.path.insert(0, REPO + "/tools/lab")
         import fastship
@@ -116,7 +118,7 @@ def main():
     top.sort(key=lambda x: (not (closedby and closedby.is_argument(x[2])),))
     for s, i, kd in top:
         f, ln, t, _ = docs[i]
-        print(f"{f.replace('/homes/USER/', '~/')}:{ln}  [{s:.1f}]" + (f"  [closed by: {kd}]" if kd else "") + f"  {t[:300]}")
+        print(f"{f.replace(NOVA_HOME + '/', '~/')}:{ln}  [{s:.1f}]" + (f"  [closed by: {kd}]" if kd else "") + f"  {t[:300]}")
     print(f"# {n} blocks searched in {len(set(d[0] for d in docs))} files")
 
 

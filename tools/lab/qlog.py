@@ -11,6 +11,8 @@ Restored 10 Nov by the Tool Builder (the 7 Nov file was lost; ~160 agent calls h
 
 Only appends; never rewrites. The stamp comes from the clock (CLAUDE.md: never type time stamps).
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import datetime
 import os
 import re
@@ -20,7 +22,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 QUEUE = os.path.join(REPO, "condor-work", "reports", "builder_queue.md")
 LOGS = {
     "queue": (QUEUE, "- {s} {t}"),
-    "chains": ("/data/USER/st/bq/failure_chains.md", "| {s} | {t}"),
+    "chains": ((NOVA_DATA + "/st/bq/failure_chains.md"), "| {s} | {t}"),
     "ideas": (os.path.join(REPO, "condor-work", "reports", "idea_queue.md"), "| {s} | {t}"),
     "errors": (os.path.join(REPO, "docs", "bot_errors.md"), "| {s} | {t}"),
 }
@@ -36,7 +38,7 @@ def main():
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     if len(a) == 3 and a[0] == "prereg" and re.fullmatch(r"b\d+", a[1]) and a[2].strip():
         text = " ".join(a[2].split("\n")).strip()
-        d = f"/data/USER/st/{a[1]}"
+        d = f"{NOVA_DATA}/st/{a[1]}"
         os.makedirs(d, exist_ok=True)
         append(f"{d}/prereg.md", f"- {stamp} {text}")
         append(QUEUE, f"- {stamp} {a[1]} PREREG: {text}")

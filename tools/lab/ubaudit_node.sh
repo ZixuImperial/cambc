@@ -1,4 +1,5 @@
 #!/bin/sh
+NOVA_TOOLS="${NOVA_TOOLS:-$(cd "$(dirname "$0")/.." && pwd)}"; . "$NOVA_TOOLS/paths.sh"  # machine paths: .env at the repo root
 # Condor job body of tools/lab/ubaudit.py's remote mode (UB_REMOTE=1; 30 Oct night, Tool builder: the instrumented debug
 # build took ~10 min at -j3 and 40 mirror games ~6 min on the shared machine, at load 140). One job = one audit side:
 # build one instrumented bot and play its mirror games on this node.
@@ -7,9 +8,9 @@
 #   OUT.tgz: build.log, run.log, rc, rep/ID.repl26a, st/ID.json (the layout ubaudit.py's play_mirror reads), written to a temp
 #   name and renamed when complete. Exit: 0 done, 3 bad input, 4 build failed (OUT.tgz still holds build.log).
 IN=$1; OUT=$2; FUEL=$3; LOGLIM=$4; JOBS=${5:-8}
-CLI=/homes/USER/condor-work/bin/cambc500   # byte-identical to /data/USER/cambc400/bin/cambc400 (checked 30 Oct)
+CLI="${NOVA_HOME}"/condor-work/bin/cambc500   # byte-identical to /data/USER/cambc400/bin/cambc400 (checked 30 Oct)
 export CAMBC_CACHE=/var/tmp/USER-cambc400-cache
-. /homes/USER/cambc/tools/lab/cacheseed.sh  # 8 Nov: seed ninja/cmake/wasi-sdk from /homes (GitHub 504 broke node builds)
+. "${NOVA_REPO}"/tools/lab/cacheseed.sh  # 8 Nov: seed ninja/cmake/wasi-sdk from /homes (GitHub 504 broke node builds)
 export CAMBC_WASMTIME_CACHE=/var/tmp/USER-wtcache
 export CMAKE_BUILD_PARALLEL_LEVEL=$JOBS
 W=/var/tmp/USER-ub-$$

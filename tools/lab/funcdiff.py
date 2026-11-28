@@ -6,6 +6,8 @@ their line ranges in BASE), plus new and deleted files; --full also prints the u
 understand a candidate or line from its changes alone instead of re-reading whole files.
 Example: python3 -I tools/lab/funcdiff.py bots/nova_m3 bots/nova_m1
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import difflib, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -26,7 +28,7 @@ def main():
     # OLDER of two shipped versions (live.txt order)
     va = vb = None
     try:
-        order = [ln.split()[1] for ln in open("/data/USER/st/bq/live.txt") if len(ln.split()) >= 2]
+        order = [ln.split()[1] for ln in open((NOVA_DATA + "/st/bq/live.txt")) if len(ln.split()) >= 2]
         na, nb = os.path.basename(os.path.normpath(args[0])), os.path.basename(os.path.normpath(args[1]))
         va, vb = (order.index(na) if na in order else None), (order.index(nb) if nb in order else None)
     except OSError:

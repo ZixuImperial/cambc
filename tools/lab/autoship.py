@@ -64,25 +64,27 @@ pinned to the live version; without pin mode it refuses a pinned one, and never 
 Any error (or a timeout): resubmit the frozen base (pin mode: activate the base version) if the new build may be live and
 no set plays, block the card with the error, write state/autoship.off, and stop. Every step is logged in live_results.md and on the card.
 Never logs in, never touches proj400, and submits nothing but the head of the queue or its frozen base."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import calendar, fcntl, glob, json, os, re, shutil, socket, subprocess, sys, time, zipfile
 from datetime import datetime, timezone
 from importlib.machinery import SourceFileLoader
 
-REPO = '/homes/USER/cambc'
-REPORTS = os.environ.get('AUTOREAD_REPORTS') or '/homes/USER/condor-work/reports'      # override for tests
+REPO = NOVA_REPO
+REPORTS = os.environ.get('AUTOREAD_REPORTS') or (NOVA_HOME + '/condor-work/reports')      # override for tests
 STATE = REPORTS + '/state'
 ST, LOCK, OFF, VERD = STATE + '/autoship.json', STATE + '/autoship.lock', STATE + '/autoship.off', STATE + '/verdicts'
 KICK = STATE + '/autoship.kick'                 # stamped by each kick, read by the tick it may have been merged into
 PIN, TRIAL = STATE + '/autoship.pin', STATE + '/pin_trial.txt'      # pin mode on; the trial's platform answers
 LR = REPORTS + '/live_results.md'
-FROZEN = os.environ.get('AUTOSHIP_FROZEN') or '/data/USER/autoship/frozen'
+FROZEN = os.environ.get('AUTOSHIP_FROZEN') or (NOVA_DATA + '/autoship/frozen')
 UNIT_DIR = os.environ.get('AUTOSHIP_UNIT_DIR') or os.path.expanduser('~/.config/systemd/user')
 RQ = os.environ.get('AUTOSHIP_RELQUEUE') or REPO + '/tools/lab/relqueue.py'
 AR = os.environ.get('AUTOSHIP_AUTOREAD') or REPO + '/tools/lab/autoread.py'
 JOBS, BOARD = REPO + '/tools/lab/jobs.py', REPO + '/tools/lab/board.py'
 DRIFT = os.environ.get('AUTOSHIP_DRIFT') or REPO + '/tools/lab/drift.py'
-PLATLOCK, RELSETS = REPO + '/tools/lab/platlock.sh', '/data/USER/mf/py/release_sets.sh'
-CLI, BUILDS = '/data/USER/cambc400/bin/cambc400', '/data/USER/mf/v188/builds.txt'
+PLATLOCK, RELSETS = REPO + '/tools/lab/platlock.sh', (NOVA_DATA + '/mf/py/release_sets.sh')
+CLI, BUILDS = (NOVA_DATA + '/cambc400/bin/cambc400'), (NOVA_DATA + '/mf/v188/builds.txt')
 PY, WHO = '/usr/bin/python3', 'autoship'
 SELF = REPO + '/tools/lab/autoship.py'         # what the service and the units' kicks run (not __file__: selftest loads a copy)
 SOON_S, POLL_S = 10, 45                        # kick delays: after an event, and while a submitted version builds
@@ -100,9 +102,9 @@ READY = ('ready', 'inactive', 'active')         # a built version (pinned: not t
 # cancelled: the platform builds only the selected version, so an activation cancels a queued build (pin trial 2, 28 Oct 16:32)
 FAILED = ('failed', 'error', 'rejected', 'invalid', 'cancelled', 'canceled')
 TRIAL_POLL_S = 20
-MERGED = os.environ.get('AUTOSHIP_MERGED') or '/data/USER/autoship/merged'   # merged builds; bots/MERGE_PFX* link here
+MERGED = os.environ.get('AUTOSHIP_MERGED') or (NOVA_DATA + '/autoship/merged')   # merged builds; bots/MERGE_PFX* link here
 MERGE_PFX = 'nova_as_'          # autoship's own bot-name prefix: a merged build is bots/nova_as_<entry>_<live version>
-SMOKE_PROJ = os.environ.get('AUTOSHIP_SMOKE_PROJ') or '/data/USER/cambc400/proj'    # sdk/, cmake/, cambc.toml for the smoke
+SMOKE_PROJ = os.environ.get('AUTOSHIP_SMOKE_PROJ') or (NOVA_DATA + '/cambc400/proj')    # sdk/, cmake/, cambc.toml for the smoke
 SMOKE_MAP, SMOKE_ROUNDS = REPO + '/maps/00anvil.map26a', 300
 SMOKE_BAD = r'RUN_FAIL|panic|\btrap\b|\berror\b'     # in the smoke's output: the merged build is not clean
 

@@ -13,12 +13,14 @@ bq/bigread_drain_min (20) minutes to drain at the last 2 minutes' rate (no rate:
 Waiters queue in arrival order (bq/bigread/wait/<time>_<pid>_<tag>); a dead waiter is pruned. Escape for one read: READSLOTS=0.
 usage: python3 -I tools/lab/readslots.py status      who holds a slot, who waits
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME  # machine paths: .env at the repo root
 import fcntl
 import os
 import sys
 import time
 
-Q = "/data/USER/st/bq"
+Q = (NOVA_DATA + "/st/bq")
 D = os.path.join(Q, "bigread")
 W = os.path.join(D, "wait")
 
@@ -68,7 +70,7 @@ def _waiters():
 
 def qdepth():
     try:
-        return len(os.listdir("/homes/USER/condor-runs/pilotq/queue"))
+        return len(os.listdir((NOVA_HOME + "/condor-runs/pilotq/queue")))
     except OSError:
         return 0
 
@@ -79,7 +81,7 @@ def qmax():
 
 def drain_min():
     """Minutes the pilot queue takes to drain at the last 2 minutes' rate (done markers' mtimes); None when nothing finished."""
-    d = "/homes/USER/condor-runs/pilotq/done"
+    d = (NOVA_HOME + "/condor-runs/pilotq/done")
     try:
         now = time.time()
         k = sum(1 for f in os.listdir(d) if now - os.path.getmtime(os.path.join(d, f)) < 120)

@@ -38,6 +38,8 @@ lookup: prints TSV `version id our_seat result path map foe lane` (header on std
   --out DIR         also writes DIR/a.lst and DIR/b.lst (replay/zip paths where we were seat a / b; for deaths.py
                     `--us A|B`) and DIR/all.tsv (full index rows with header)
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import json
 import os
 import re
@@ -48,8 +50,8 @@ import time
 import zipfile
 import zlib
 
-PLAT = "/data/USER/plat"
-ST = "/data/USER/st"
+PLAT = (NOVA_DATA + "/plat")
+ST = (NOVA_DATA + "/st")
 OUT = os.path.join(ST, "gameindex.tsv")
 CRC = os.path.join(ST, "gameindex.crc.tsv")
 LOSSES = os.path.join(ST, "crit", "all_losses.tsv")
@@ -387,7 +389,7 @@ def foe_epoch(foe, mid):
         return "?"
 
 
-UNRANKED_OFF = "/data/USER/st/bq/UNRANKED_OFF"
+UNRANKED_OFF = (NOVA_DATA + "/st/bq/UNRANKED_OFF")
 UNRANKED_LANES = ("top3", "side", "unranked")  # our ladder-climb lanes and unranked groups (lane column above)
 
 

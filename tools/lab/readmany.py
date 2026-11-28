@@ -22,6 +22,8 @@ cached in the node's /tmp (RDEC_CACHE, read by replay.py). 1 CPU per job at nice
 --local (Tool builder 2, 4 Nov; Condor down): the jobs run here instead, ONE at a time at nice 19, each waiting while the
 1-minute load is above 24 (owner: don't load HOST; READMANY_LOAD sets the limit). Also used by itself when condor_submit
 fails. Same output; slow, so keep sets small (a few hundred games)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import glob
 import hashlib
 import importlib.util
@@ -35,7 +37,7 @@ import tarfile
 import time
 import traceback
 
-X = "/data/USER/readmany"
+X = (NOVA_DATA + "/readmany")
 XCACHE = "/tmp/USER-rdec"
 JOB = """#!/bin/sh
 find %s -type f -mmin +720 -delete 2>/dev/null
@@ -45,7 +47,7 @@ rc=$?
 rm -f reader.py list_$1.jsonl stage_*.repl26a job.sh
 exit $rc
 """
-LAB = "/homes/USER/cambc/tools/lab"
+LAB = (NOVA_REPO + "/tools/lab")
 SHARED = ("/homes/", "/vol/")
 SETTLE = 120  # s to wait for outputs NFS hasn't shown yet once the jobs have left the queue
 
@@ -109,7 +111,7 @@ def pilot_read(run, n, opt, t0, games, window=16):
             return False
     except Exception:  # noqa: BLE001
         return False
-    pd = f"/homes/USER/condor-runs/stage/rm_{os.path.basename(run)}"
+    pd = f"{NOVA_HOME}/condor-runs/stage/rm_{os.path.basename(run)}"
     os.makedirs(pd, exist_ok=True)
     for x in ("reader.py", "job.sh"):
         shutil.copy(f"{run}/{x}", pd)

@@ -12,6 +12,8 @@ usage: python3 -I tools/cxe/fuelprof.py BOT [--opp BOT2] [--maps 12] [--seed 1] 
     the call stack the first time each turn crosses 90% of the 100k budget (top stacks by count and by fuel past the mark). Every game
     is also played with the normal build and the replays' hashes are compared (identity proof in the report). Opp should differ from BOT.
 Writes /data/USER/st/cxe/fuelprof/<bot>_<stamp>/report.txt (and functions.tsv with every function)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, maps_or_repo, cambc_cache  # machine paths: .env at the repo root
 import collections
 import hashlib
 import os
@@ -26,8 +28,8 @@ sys.path.insert(0, HERE)
 import cxebuild  # noqa: E402
 import wasmparse  # noqa: E402
 
-MAPDIR = "/data/USER/ablproj_4.0.0/maps"
-CXXFILT = "/data/USER/cambc-cache/wasi-sdk-33/bin/llvm-cxxfilt"
+MAPDIR = maps_or_repo(NOVA_DATA + "/ablproj_4.0.0/maps")
+CXXFILT = cambc_cache("/wasi-sdk-33/bin/llvm-cxxfilt")
 
 
 def demangle(names):

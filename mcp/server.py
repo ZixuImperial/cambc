@@ -1,6 +1,7 @@
 """MCP server exposing the Cambridge Battlecode `cambc` CLI to Claude.
 
-Run with:  mcp/.venv/bin/python mcp/server.py   (stdio transport)
+Run with:  .venv/bin/python mcp/server.py   (stdio transport; `make venv` creates .venv)
+The cambc CLI is .venv/bin/cambc unless CAMBC_BIN (environment, or .env at the repo root) names another.
 """
 
 from __future__ import annotations
@@ -16,7 +17,21 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 
 PROJECT = Path(os.environ.get("CAMBC_PROJECT", Path(__file__).resolve().parent.parent))
-CAMBC = os.environ.get("CAMBC_BIN", str(PROJECT / ".venv" / "bin" / "cambc"))
+
+
+def _dotenv(key: str) -> str | None:
+    """A NAME=value line from .env at the repo root (see .env.example)."""
+    try:
+        for line in (PROJECT / ".env").read_text().splitlines():
+            k, eq, v = line.partition("=")
+            if eq and k == key:
+                return v
+    except OSError:
+        pass
+    return None
+
+
+CAMBC = os.environ.get("CAMBC_BIN") or _dotenv("CAMBC_BIN") or str(PROJECT / ".venv" / "bin" / "cambc")
 MAX_OUTPUT = 20_000  # chars of stdout/stderr returned to the model
 STATS_DIR = PROJECT / "replays" / "stats"
 # small sections of a statistics file returned inline; the rest is fetched with match_stats

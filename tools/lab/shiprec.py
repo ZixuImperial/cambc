@@ -3,11 +3,13 @@
 usage: python3 -I tools/lab/shiprec.py "WHAT CHANGED"     e.g. "FFW_BITS=5 (refused winning bag fights first)"
 Reads line 1-2 of live.txt and the ship test output; updates best_model.txt, docs/version_history.md, CLAUDE.md §1,
 the primer LIVE line and builder_queue.md. submissions_log.md is written by shipwatch. Refuses if the version is already recorded."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import glob, os, re, sys, time
 
-BQ = "/data/USER/st/bq"
-REPO = "/homes/USER/cambc"
-REP = "/homes/USER/condor-work/reports"
+BQ = (NOVA_DATA + "/st/bq")
+REPO = NOVA_REPO
+REP = (NOVA_HOME + "/condor-work/reports")
 
 
 def g(s, k):
@@ -80,7 +82,7 @@ def main():
         if not m:
             print("CLAUDE.md live line not found: fix by hand")
         else:
-            seen = [ln.split() for ln in open("/data/USER/st/bq/live.txt") if ln.strip() and not ln.startswith("#")]
+            seen = [ln.split() for ln in open((NOVA_DATA + "/st/bq/live.txt")) if ln.strip() and not ln.startswith("#")]
             have = int(m.group(2)[1:])
             gap = [s for s in seen if s[0].startswith("v") and s[0][1:].isdigit() and have < int(s[0][1:]) < int(v[1:])]
             mid = "".join(f"- **{s[0]}** = bots/{s[1]} ({s[2] if len(s) > 2 else '?'}; shiprec was not run for it: see builder_queue.md)\n" for s in gap)

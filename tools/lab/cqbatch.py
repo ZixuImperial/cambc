@@ -23,6 +23,8 @@ so nothing touches the home quota. The node CLI is byte-identical to /data/USER/
 come from a node-local wasmtime cache: the same games as a local run. Condor priority 5: after pilots (shipcheck, drift,
 BIG legs) and UB audits.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME  # machine paths: .env at the repo root
 import glob
 import os
 import re
@@ -35,9 +37,9 @@ import time
 
 LAB = os.path.dirname(os.path.abspath(__file__))
 NODE_SH = os.environ.get("CQB_NODE_SH") or os.path.join(LAB, "cqbatch_node.sh")  # 10 Nov: override to test a node script before it goes live
-PILOT_STAGE, WINDOW = "/homes/USER/condor-runs/stage", 8
-ROOT = "/data/USER/cqb"
-WS = "/data/USER/work301_4.0.0"
+PILOT_STAGE, WINDOW = (NOVA_HOME + "/condor-runs/stage"), 8
+ROOT = (NOVA_DATA + "/cqb")
+WS = (NOVA_DATA + "/work301_4.0.0")
 SKIP = re.compile(r"/(\.cambc|build|target|compile_commands\.json|\.ubbuilt|\.built)$")
 VALUED = {"--rounds", "--fuel-quantum", "--log-limit", "--timeout"}
 FLAGS = {"--release", "--json"}

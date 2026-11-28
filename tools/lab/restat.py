@@ -12,6 +12,8 @@ Each run takes abl.sh's machine-wide lock while it plays (about 25 s per 80 game
 both teams' tributed gems): a mismatch means nondeterminism or a changed input, and is reported. Games on a map whose
 file changed after the run are skipped. games.jsonl, run/ and summary.txt are never touched.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME  # machine paths: .env at the repo root
 import fcntl
 import json
 import os
@@ -24,10 +26,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gamefeat  # noqa: E402
 
 # the engine each run was played on (its cli.txt, written by abl.sh; runs without one used cambc 3.0.4): CLI, BASE, PROJ
-ENGINES = {"3.0.4": ("/homes/USER/condor-work/bin/cambc304", "/data/USER/work301", "/data/USER/ablproj"),
-           "4.0.0": ("/data/USER/cambc400/bin/cambc400", "/data/USER/work301_4.0.0", "/data/USER/ablproj_4.0.0"),
-           "5.0.0": ("/data/USER/cambc500/bin/cambc500", "/data/USER/work301_4.0.0", "/data/USER/ablproj_4.0.0")}
-LOCK = "/data/USER/abl.lock"
+ENGINES = {"3.0.4": ((NOVA_HOME + "/condor-work/bin/cambc304"), (NOVA_DATA + "/work301"), (NOVA_DATA + "/ablproj")),
+           "4.0.0": ((NOVA_DATA + "/cambc400/bin/cambc400"), (NOVA_DATA + "/work301_4.0.0"), (NOVA_DATA + "/ablproj_4.0.0")),
+           "5.0.0": ((NOVA_DATA + "/cambc500/bin/cambc500"), (NOVA_DATA + "/work301_4.0.0"), (NOVA_DATA + "/ablproj_4.0.0"))}
+LOCK = (NOVA_DATA + "/abl.lock")
 
 
 def restat(rundir, keep=False, force=False):

@@ -15,10 +15,12 @@ test too small to see the shrunk effect is caught before it runs (see pitfalls.m
   hypo.py shrink [--term score]
       Prints the shrink factor alone (for relqueue / power checks).
 Ledger rows marked seed=1 were reconstructed from memory notes of 26-27 Oct (first read -> later read), not predictions."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_HOME  # machine paths: .env at the repo root
 import csv, os, re, statistics, sys
 from datetime import datetime, timezone
 
-D = (os.environ.get('HYPO_DIR') or '/homes/USER/condor-work/reports/state/hypotheses')
+D = (os.environ.get('HYPO_DIR') or (NOVA_HOME + '/condor-work/reports/state/hypotheses'))
 LEDGER = D + '/ledger.tsv'
 COLS = ['time', 'name', 'kind', 'stage', 'term', 'value', 'hw', 'source', 'by', 'seed']
 

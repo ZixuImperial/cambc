@@ -32,6 +32,8 @@ Used by: inforead.py CAND BASE --draft-changed N, stylepanel.py ... --draft-chan
 Caveat: a pick missed through fuel is random (rules :8-10), so a probe can mark a map changed by chance; the draft turn's 10M fuel
 makes this rare. Valid only for changes that act through the draft (or kit-specific play): a change that also alters common play
 changes games on unchanged-draft maps too, and this read would miss that part."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import glob
 import hashlib
 import json
@@ -43,9 +45,9 @@ import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
-BQ = "/data/USER/st/bq"
-PANEL = "/data/USER/st/panel"
+REPO = NOVA_REPO
+BQ = (NOVA_DATA + "/st/bq")
+PANEL = (NOVA_DATA + "/st/panel")
 sys.path.insert(0, REPO + "/tools/lab")
 
 

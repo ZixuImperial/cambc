@@ -22,13 +22,15 @@ Source pass, EVERY table (constexpr too; name-based call graph from main(), so a
   READER-LOST     a BASE reader no longer reads it while others still do (mostly functions split by the refactor; --all)
 Exit 0 when nothing is ORPHANED, UNREACHED, PART-UNREACHED, REMOVED-0, BAKED-0 or GONE, 1 otherwise. Builds a missing release wasm through tools/cxe/cxebuild.wasm_for.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_REPO  # machine paths: .env at the repo root
 import json
 import os
 import re
 import struct
 import sys
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 sys.path.insert(0, REPO + "/tools/cxe")
 import cxebuild  # noqa: E402
 import wasmparse  # noqa: E402

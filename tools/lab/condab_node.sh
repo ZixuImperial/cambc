@@ -1,4 +1,5 @@
 #!/bin/sh
+NOVA_TOOLS="${NOVA_TOOLS:-$(cd "$(dirname "$0")/.." && pwd)}"; . "$NOVA_TOOLS/paths.sh"  # machine paths: .env at the repo root
 # Condor job body of tools/lab/condab.py: condab_node.sh LISTFILE PAR [KEEPDIR|-] [MAPDIR]
 # LISTFILE lines: "ID BOT_A BOT_B MAP" (bots and maps of the shared project /homes/USER/condor-work/proj400).
 # Every game writes the platform statistics JSON, and condab.py --stat turns it into one "CQ {json}" line with the
@@ -39,22 +40,22 @@ esac
 # CXE (4 Nov): PARTSFILE.cxe next to the parts file = play with cxe (tools/cxe) instead of the CLI: "rt DIR" (cxe with its own
 # runtime: the pool runs Ubuntu 16-26, cxe needs glibc 2.38) and "bot NAME LIBRARY" lines; no bot builds on the node
 CXE=""; [ -n "$PF" ] && [ -f "$PF.cxe" ] && CXE="$PF.cxe"
-# 5 Nov: the bot libraries are built for x86-64-v3 (AVX2); on an older CPU (gpu24, Ivy Bridge) every cxe game died with
+# 5 Nov: the bot libraries are built for x86-64-v3 (AVX2); on an older CPU (one node, Ivy Bridge) every cxe game died with
 # "Illegal instruction" (48 games of cq_b1195L1_w2z_h2h_1 read as failed, and a sampled one as a spot-check mismatch).
 # Such a node plays its part with the CLI instead (same games by definition, only slower).
 if [ -n "$CXE" ] && ! grep -qw avx2 /proc/cpuinfo; then echo "## cxe skipped: this CPU has no AVX2, playing with the CLI"; CXE=""; fi
-SRC=/homes/USER/condor-work/proj400
-CLI=/homes/USER/condor-work/bin/cambc500
-PY=/homes/USER/cambc/tools/lab/condab.py
+SRC="${NOVA_HOME}"/condor-work/proj400
+CLI="${NOVA_HOME}"/condor-work/bin/cambc500
+PY="${NOVA_REPO}"/tools/lab/condab.py
 export CAMBC_CACHE=/var/tmp/USER-cambc400-cache
-. /homes/USER/cambc/tools/lab/cacheseed.sh  # 8 Nov: seed ninja/cmake/wasi-sdk from /homes (GitHub 504 broke node builds)
+. "${NOVA_REPO}"/tools/lab/cacheseed.sh  # 8 Nov: seed ninja/cmake/wasi-sdk from /homes (GitHub 504 broke node builds)
 # COMPILE CACHE (30 Oct, Tool builder): the engine compiled both bots' WASM (~1 MB each) in every game, 3.5 of a game's
 # ~4 CPU-s. CAMBC_WASMTIME_CACHE (an absolute dir; Wasmtime's cache keyed by module bytes, Wasmtime version and settings)
 # compiles each bot once per node: a game then costs ~0.35 CPU-s, results identical (12/12 local games, same rounds).
 export CAMBC_WASMTIME_CACHE=/var/tmp/USER-wtcache
-BOTP=/homes/USER/condor-runs/botpacks  # 2 Nov: one tar per bot on the home (condab.py sync); no new files on bitbucket
+BOTP="${NOVA_HOME}"/condor-runs/botpacks  # 2 Nov: one tar per bot on the home (condab.py sync); no new files on bitbucket
 BOTS_X=/vol/bitbucket/USER/proj400-bots  # read only: copies made before that, for items queued then
-BC=/homes/USER/condor-work/buildcache  # the shared build cache (one tar per bot source and project stamp)
+BC="${NOVA_HOME}"/condor-work/buildcache  # the shared build cache (one tar per bot source and project stamp)
 mkdir -p "$CAMBC_WASMTIME_CACHE"
 STAMP=$(ls -ld --time-style=+%s "$SRC/cambc.toml" "$SRC/sdk" "$SRC/cmake" 2>/dev/null | awk '{print $6, $7}' | cksum | cut -d' ' -f1)
 WS=/var/tmp/USER-cqws-$STAMP
@@ -95,10 +96,10 @@ for m in $(awk '{print $4}' "$LIST" | sort -u); do
   elif [ -f "$SRC/maps/$m.map26a" ]; then cp "$SRC/maps/$m.map26a" "$J/maps/"
   else
     case $m in  # frozen bank maps (tools/lab/mapbank.py): from their 100-map pack, gen_bk_NNNNN -> gen_bk_NNN.tar
-      gen_bk_?????|gen_bh_?????|gen_bk2_?????|gen_bh2_?????) p=${m%??}; cp "$(unpack "/homes/USER/condor-work/mapbank/$p.tar")/$m.map26a" "$J/maps/" ;;
+      gen_bk_?????|gen_bh_?????|gen_bk2_?????|gen_bh2_?????) p=${m%??}; cp "$(unpack "${NOVA_HOME}/condor-work/mapbank/$p.tar")/$m.map26a" "$J/maps/" ;;
       *) # ladder-weighted set (tools/lab/ladderw.py, 31 Oct): a packed map is found through the pack index
-         p=$(awk -v m="$m" '$1==m {print $2; exit}' /homes/USER/condor-work/mapbank/lw_index.txt 2>/dev/null)
-         if [ -n "$p" ]; then cp "$(unpack "/homes/USER/condor-work/mapbank/$p.tar")/$m.map26a" "$J/maps/"
+         p=$(awk -v m="$m" '$1==m {print $2; exit}' "${NOVA_HOME}"/condor-work/mapbank/lw_index.txt 2>/dev/null)
+         if [ -n "$p" ]; then cp "$(unpack "${NOVA_HOME}/condor-work/mapbank/$p.tar")/$m.map26a" "$J/maps/"
          else cp "$SRC/maps/$m.map26a" "$J/maps/"; fi ;;
     esac
   fi

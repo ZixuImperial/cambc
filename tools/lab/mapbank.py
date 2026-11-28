@@ -16,6 +16,8 @@ Index (family, kind, size, W, H, T, gems, s2s, recipe, seed): /data/USER/mapbank
 Packs: /homes/USER/condor-work/mapbank/gen_<bank>_NNN.tar (maps NNN*100 .. NNN*100+99), read by condab_node.sh when a
 job's map is not in the shared project (bank maps are never copied there: the home inode quota).
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import json
 import os
 import random
@@ -24,11 +26,11 @@ import tarfile
 import time
 from concurrent.futures import ProcessPoolExecutor
 
-REPO = "/homes/USER/cambc"
-MAPS = "/data/USER/work301/maps"
-IDX = "/data/USER/mapbank"
-PACKS = "/homes/USER/condor-work/mapbank"
-WORK = "/data/USER/mapbank/work"
+REPO = NOVA_REPO
+MAPS = (NOVA_DATA + "/work301/maps")
+IDX = (NOVA_DATA + "/mapbank")
+PACKS = (NOVA_HOME + "/condor-work/mapbank")
+WORK = (NOVA_DATA + "/mapbank/work")
 sys.path.insert(0, os.path.join(REPO, "tools/lab"))
 
 

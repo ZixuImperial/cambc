@@ -32,6 +32,8 @@ Limits:
   gold then runs a little high). Blocked attempts are replayed so bush tiles get revealed as in the real game (b1235: 01a1ab62 exact r1-861 on cxe, was r222).
   Buys play where the decoder lists them, and an adjacent blocked attempt replays as a move (Combat, 6 Nov: 01a1ae55 exact to r1961, was r17).
 - Checked on two games: 17de41f7 (ours matched through r909 of 1198) and b908bb5a (r305, whole game, no difference). Exact replay is a fact to read from the output, never to assume."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import argparse
 import glob
 import json
@@ -41,14 +43,14 @@ import subprocess
 import sys
 import zipfile
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 sys.path.insert(0, REPO + "/tools/lab")
 import replay as R  # noqa: E402
 
-X = "/data/USER/puppet"
-LIVE = "/data/USER/st/bq/live.txt"
-CLI = "/data/USER/cambc500/bin/cambc500"
-REPL2MAP = "/data/USER/st/b746/py/repl2map.py"
+X = (NOVA_DATA + "/puppet")
+LIVE = (NOVA_DATA + "/st/bq/live.txt")
+CLI = (NOVA_DATA + "/cambc500/bin/cambc500")
+REPL2MAP = (NOVA_DATA + "/st/b746/py/repl2map.py")
 CMP = ("x", "y", "hp", "gems", "gold", "cd0", "cd1", "alive")
 
 MAIN = r'''// Puppet of one side of a real game (tools/lab/puppet.py). A test opponent: never submit.
@@ -178,7 +180,7 @@ def fetch(gid, d):
     """A replay file for GAME: a path, one on disk, or a download through platlock."""
     if os.path.exists(gid):
         return gid
-    hit = glob.glob(f"/data/USER/plat/*/x_{gid}*/replay.repl26a")
+    hit = glob.glob(f"{NOVA_DATA}/plat/*/x_{gid}*/replay.repl26a")
     ids = sorted({os.path.basename(os.path.dirname(h))[2:] for h in hit})
     if len(ids) > 1:  # 9 Nov (b1749): a short prefix shared by several games replayed the first one silently
         die(f"{gid} matches {len(ids)} games: " + ", ".join(ids[:8]) + (" ..." if len(ids) > 8 else "") + "; give the full match id")
@@ -210,7 +212,7 @@ def side_and_version(path):
         return None, None
     side = None
     try:
-        for ln in open(f"/data/USER/plat/{m.group(1)}/matches.txt"):
+        for ln in open(f"{NOVA_DATA}/plat/{m.group(1)}/matches.txt"):
             p = ln.split()
             if len(p) >= 3 and p[0] == m.group(2):
                 side = p[2].upper()[0]

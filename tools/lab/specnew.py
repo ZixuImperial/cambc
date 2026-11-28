@@ -8,6 +8,8 @@ Prints, before you write anything:
   2. name clashes: NAME as a flag prefix in live's source (NAME_BITS / NAME_TAB / NAME_ON), in the failure ledger, in an existing spec file
   3. a skeleton with the checklist items pre-filled (ranked only, full match ids, outcome-free rows, yardstick acceptance,
      KILL rows a reader can compute, measured fuel, fresh claims), printed, or written to the spec file with --write (never overwrites)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import glob
 import os
 import re
@@ -15,9 +17,9 @@ import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
-REP = "/homes/USER/condor-work/reports"
-LEDGER = "/data/USER/st/bq/failure_chains.md"
+REPO = NOVA_REPO
+REP = (NOVA_HOME + "/condor-work/reports")
+LEDGER = (NOVA_DATA + "/st/bq/failure_chains.md")
 
 
 def main():
@@ -44,7 +46,7 @@ def main():
     print(f"== 2. name clashes for {name}")
     clash = []
     try:
-        live = open("/data/USER/st/bq/live.txt").readline().split()[1]
+        live = open((NOVA_DATA + "/st/bq/live.txt")).readline().split()[1]
         src = os.path.realpath(f"{REPO}/bots/{live}/src")
         for f in glob.glob(f"{src}/*"):
             t = open(f, errors="replace").read()

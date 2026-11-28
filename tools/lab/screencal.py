@@ -53,6 +53,8 @@ CALIBRATION. For each local metric x and live delta y over the steps that have b
   one-sided binomial p (H0: 50%), Spearman rho with a 95% bootstrap CI over steps, and the z of a 1/SE^2-weighted
   slope of y on x. Reliability of a series = 1 - mean(SE^2) / var(values) (0 = the step-to-step spread is all noise).
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import argparse
 import ast
 import collections
@@ -69,13 +71,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import abindex  # noqa: E402
 import abstat  # noqa: E402
 
-REPO = "/homes/USER/cambc"
-PLAT = "/data/USER/plat"
-BQ = "/data/USER/st/bq"
-QUEUE = "/homes/USER/condor-work/reports/builder_queue.md"
-OUT = "/homes/USER/condor-work/reports/screencal"
-DATA = "/data/USER/st/screencal"
-PAIR_D = "/data/USER/st/b86dg/py/pair_d.py"
+REPO = NOVA_REPO
+PLAT = (NOVA_DATA + "/plat")
+BQ = (NOVA_DATA + "/st/bq")
+QUEUE = (NOVA_HOME + "/condor-work/reports/builder_queue.md")
+OUT = (NOVA_HOME + "/condor-work/reports/screencal")
+DATA = (NOVA_DATA + "/st/screencal")
+PAIR_D = (NOVA_DATA + "/st/b86dg/py/pair_d.py")
 NOCHASE = "nova_spar_nochase2"
 US = "BattleCats"
 LISTINGS = [PLAT + "/*/meta/list*.json", PLAT + "/*/meta/g_*.json", BQ + "/ranked*.json", BQ + "/recent_matches.json"]
@@ -178,7 +180,7 @@ def read_listings():
                     continue
                 out[x["matchId"]] = dict(id=x["matchId"], created=ts(x["createdAt"]), lkind=x.get("kind"),
                                          group=x.get("groupId"), map=x.get("map"), side=us[0].get("side"),
-                                         win=int(us[0]["result"] == "win"), opp=them[0].get("name"), src=os.path.relpath(f, "/data/USER"))
+                                         win=int(us[0]["result"] == "win"), opp=them[0].get("name"), src=os.path.relpath(f, NOVA_DATA))
     return out
 
 

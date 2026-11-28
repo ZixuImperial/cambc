@@ -53,6 +53,8 @@ Switching a census reader (e.g. econ_readers_1109/monoclear.py) from replay.load
         print(g.gid, g.row['version'], g.row['foe'], g.row['map'], g.row['result'], len(caps))
 Run `gamesum.py build --since v697` first if the store lags (livepipe refreshes it hourly for the newest 50 versions).
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import argparse
 import collections
 import os
@@ -71,7 +73,7 @@ try:
 except ImportError:  # pragma: no cover
     zstd = None
 
-ST = "/data/USER/st"
+ST = (NOVA_DATA + "/st")
 STORE = os.path.join(ST, "gamesum")
 INDEX = os.path.join(ST, "gameindex.tsv")
 FAIL = os.path.join(STORE, "fail.tsv")

@@ -15,6 +15,8 @@ usage: python3 -I tools/lab/reopen.py [--since vNNN] [--change FLAG,FLAG,...] [-
   tier from the row's 'ceiling ...' phrase (about 0 / under +.1 / null / no lever / small .3, other phrase 1, none .7).
   score = 1/(1+miss) x overlap x ceiling, halved when the read was a bundle whose other part shipped later. Cost: 'data flip on live' (volatile table in live), 'un-bake' (baked or #define only), 'rebase'.
   --all also prints every row that was not scored and why. About 25 s by default, 8 s with --since or --change."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import calendar
 import glob
 import os
@@ -22,9 +24,9 @@ import re
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
-BQ = "/data/USER/st/bq"
-REP = "/homes/USER/condor-work/reports"
+REPO = NOVA_REPO
+BQ = (NOVA_DATA + "/st/bq")
+REP = (NOVA_HOME + "/condor-work/reports")
 sys.path.insert(0, REPO + "/tools/lab")
 from codeindex import code, index_file  # noqa: E402
 
@@ -51,7 +53,7 @@ def closed_rows():
                     out.append((f"{os.path.basename(p)}:{i + 1}", c[0], " | ".join(c[1:])))
     # 9 Nov (Combat: reopen printed '0 closed rows' since CLAUDE.md section 8 moved to the ledgers): the failure-chain ledger's closed ideas, table
     # rows whose state column says closed and bullet lines that say closed (their FLAG=V tokens ride in the text)
-    fc = "/data/USER/st/bq/failure_chains.md"
+    fc = (NOVA_DATA + "/st/bq/failure_chains.md")
     try:
         for i, ln in enumerate(open(fc, errors="replace").read().splitlines()):
             if ln.startswith("| "):
@@ -121,7 +123,7 @@ def reads():
         ov = re.search(r"OVERALL: (\w+)", blk)
         out.append(dict(kind="shipcheck", tag=h.group(1), cand=cand, t=os.path.getmtime(f), v=v.group(1) if v else None,
                         own=own(flips - live, h.group(3)), rows=rows, verdict=ov.group(1) if ov else "?"))
-    for f in glob.glob("/data/USER/st/gate/*/verdict.txt"):
+    for f in glob.glob((NOVA_DATA + "/st/gate/*/verdict.txt")):
         tag = f.split("/")[-2]
         if tag.startswith(("tc", "drift", "h2h")):
             continue
@@ -388,7 +390,7 @@ def main():
             where = "live"
             if not hits:
                 for ag in sorted(set(re.findall(r"\bb(\d{3,4})\b", key + " " + text)))[:4]:
-                    for sd in sorted(glob.glob(f"/data/USER/st/new/bots/nova_b{ag}_*/src"))[-6:]:
+                    for sd in sorted(glob.glob(f"{NOVA_DATA}/st/new/bots/nova_b{ag}_*/src"))[-6:]:
                         hits, _ = flag_funcs(sd, flags)
                         if hits:
                             where = os.path.basename(os.path.dirname(sd))

@@ -30,6 +30,8 @@ Steps:
   --cached plays nothing (re-reads; validation on arms already played). --within LIST: only BIG maps in LIST (both steps).
 Cost: K arms x M maps x 2 games + the confirmation (killgate's average on a null ~1,400 maps, on a true 0.515 ~1,700).
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import math
 import os
 import re
@@ -38,9 +40,9 @@ import sys
 import threading
 import time
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 LAB = os.path.join(REPO, "tools/lab")
-Q = "/data/USER/st/bq"
+Q = (NOVA_DATA + "/st/bq")
 sys.path.insert(0, LAB)
 import abindex  # noqa: E402
 import killgate as K  # noqa: E402

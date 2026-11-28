@@ -110,6 +110,8 @@ CONDAB_PILOT (default 1; 0 = always a normal Condor cluster), 30 Oct: when >= 1 
   Set runs (h2h, not CONFIRM) also print "  changed  X of Y maps" under the map pairs: maps whose two seats' games differ
   (CONFIRM's definition; 0 = CAND plays exactly like BASE on every map with both seats).
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import collections
 import ast
 import fcntl
@@ -128,9 +130,9 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-REPO = "/homes/USER/cambc"
-PROJ = "/homes/USER/condor-work/proj400"
-OLD_RUNS = "/homes/USER/condor-runs"
+REPO = NOVA_REPO
+PROJ = (NOVA_HOME + "/condor-work/proj400")
+OLD_RUNS = (NOVA_HOME + "/condor-runs")
 
 
 def stall_tick(st, bids, queued, claimed, now):
@@ -168,32 +170,32 @@ BOTP = OLD_RUNS + "/botpacks"  # one .tgz per bot, read by condab_node.sh; untou
 OTFP_AGE = int(os.environ.get("CONDAB_OTFP_AGE", 2 * 3600))  # 9 Nov 17:30Z: 3 h -> 2 h (home at 9.9 of 10 GB; oldest queued item ~2 h)
 _OTFP_AGE_OLD = 3 * 3600  # an otfpack is touched on every reuse; untouched this long: gone (9 Nov)
 BOTP_AGE = 3 * 3600  # 4 Nov: 48 h held 1,629 packs (980 MB) and filled the home size quota; 9 Nov 17:30Z: 12 h -> 3 h (home at 9.9 of 10 GB)
-ARCHIVE = "/data/USER/condor_runs_archive"
-ABL = "/data/USER/abl"
-BQ = "/data/USER/st/bq"
-WORK_MAPS = "/data/USER/work301/maps"        # where abindex hashes maps (and tourney.py copies them from)
-ABL_MAPS = "/data/USER/work301_4.0.0/maps"   # abl.sh's workspace for cambc 4.0.0 (its default list)
-FRESH = "/data/USER/genmaps_s/maplist.txt"
-ODD = ["/data/USER/genmaps_c/maplist.txt", "/data/USER/genmaps_p/maplist.txt"]
-HELDOUT = ["/data/USER/genmaps/maplist.txt", "/data/USER/st/fl/fb2/heldout.txt"]
+ARCHIVE = (NOVA_DATA + "/condor_runs_archive")
+ABL = (NOVA_DATA + "/abl")
+BQ = (NOVA_DATA + "/st/bq")
+WORK_MAPS = (NOVA_DATA + "/work301/maps")        # where abindex hashes maps (and tourney.py copies them from)
+ABL_MAPS = (NOVA_DATA + "/work301_4.0.0/maps")   # abl.sh's workspace for cambc 4.0.0 (its default list)
+FRESH = (NOVA_DATA + "/genmaps_s/maplist.txt")
+ODD = [(NOVA_DATA + "/genmaps_c/maplist.txt"), (NOVA_DATA + "/genmaps_p/maplist.txt")]
+HELDOUT = [(NOVA_DATA + "/genmaps/maplist.txt"), (NOVA_DATA + "/st/fl/fb2/heldout.txt")]
 NODE = os.path.join(REPO, "tools/lab/condab_node.sh")
 PER_JOB, PAR = int(os.environ.get("CONDAB_PER_JOB", 24)), 12
 CAP = int(os.environ.get("CONDAB_CAP", 400))  # our own queued-job cap (condor_selfservice.md), not a pool limit: the
 # schedd allows 100,000 jobs per owner and 500 running; sweepd.py runs at 600 (Builder 30 Oct)
-ENGINE_FILE = "/data/USER/st/bq/condab_engine"  # 'cxe': every condab batch (shipcheck legs too) plays on cxe; absent = Condor
+ENGINE_FILE = (NOVA_DATA + "/st/bq/condab_engine")  # 'cxe': every condab batch (shipcheck legs too) plays on cxe; absent = Condor
 LOOKS = (0.4, 0.45, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9)  # interim looks, as shares of the batch's jobs
 FAIL_BAR, PASS_BAR = 0.48, 0.53               # pooled map-pair score: clear fail below, clear pass above
 OBF_C, MIN_STAT = 2.6, 30                      # O'Brien-Fleming z = OBF_C / sqrt(t); returned pairs before rule (b)
 OBF_C_DFAIL = 2.4  # paired-D FAIL side only (29 Oct sims, looks from 40%: 2.4 = the loosest with 0 wrong FAILs vs cq_nd130_1 in
 # 5,351 batches and 6 in 12,720 vs random references, all at final D ~ 0; 2.2 gave 1 and 8, 2.0 2 and 16). PASS keeps OBF_C.
-PAIR_D = "/data/USER/st/b86dg/py/pair_d.py"  # the Builder's paired-D definition (STOP_REF)
-OTF_TMP = "/data/USER/otf_tmp"               # on-the-fly maps: one dir per batch, deleted with its maps
+PAIR_D = (NOVA_DATA + "/st/b86dg/py/pair_d.py")  # the Builder's paired-D definition (STOP_REF)
+OTF_TMP = (NOVA_DATA + "/otf_tmp")               # on-the-fly maps: one dir per batch, deleted with its maps
 OTF_SEEDS, OTF_RECIPES = 40, 3                 # attempts per recipe; recipes per normal slot
 OTF_PATHO_SEEDS = 12                           # attempts per pathology type before the next type (an islands seed takes ~8 s)
-DCTRIG = "/data/USER/st/bq/dg151/py/dctrig.py"  # the b151 DOM_COMMIT trigger (OTF_DOM)
+DCTRIG = (NOVA_DATA + "/st/bq/dg151/py/dctrig.py")  # the b151 DOM_COMMIT trigger (OTF_DOM)
 OTF_DOM_TRIES, DOM_MIN_GEMS = 150, 30          # attempts per OTF_DOM map; gems the dominant group needs at least
 OTF_RULE_TRIES = 300                           # draws per OTF_RULE map
-GEMCLU_RULE = "/data/USER/tooler/rules/gemclu.py:gemclu"
+GEMCLU_RULE = (NOVA_DATA + "/tooler/rules/gemclu.py:gemclu")
 _RULE = {}                                     # the loaded OTF_RULE (set before the worker pool forks)
 CLEAN_FILES, CLEAN_DIRS = [], []
 PILOT_ACTIVE = []  # pilot batch ids this process queued and has not finished: cancelled at exit (a kill too)
@@ -418,8 +420,8 @@ def src_hash(d):
 
 
 QUOTA_TRICKLE = int(os.environ.get("CONDAB_QUOTA_TRICKLE", "60"))
-QUOTA_TOKEN = "/data/USER/st/bq/preflight_token"
-PREFLIGHT_HOLD = "/data/USER/st/bq/preflight_hold"  # touched while a batch waits on the home guard (healthwatch alarms on it)
+QUOTA_TOKEN = (NOVA_DATA + "/st/bq/preflight_token")
+PREFLIGHT_HOLD = (NOVA_DATA + "/st/bq/preflight_hold")  # touched while a batch waits on the home guard (healthwatch alarms on it)
 
 
 def _quota_token():
@@ -441,7 +443,7 @@ def _quota_token():
 
 def _preflight_why(n_jobs):
     """Why a batch can't start now (None: it can): home quota full, or CAP (400) Condor jobs of ours with no pilot alive."""
-    import homequota  # 1 Nov ~22:40: the HOME server's line; quota -s also lists other users' mounted servers (HOST: erne)
+    import homequota  # 1 Nov ~22:40: the HOME server's line; quota -s also lists other users' mounted servers (HOST: another server)
     hq = homequota.home_quota() or {}
     files, mb = hq.get("files", 0), hq.get("mb", 0)
     # 5 Nov HOST: a hard stop at 57k deadlocked 84 batches (nothing finished, so nothing freed). Now a band: over 58k / 10 GB one
@@ -499,7 +501,7 @@ def preflight(n_jobs):
             last = time.time()
             if "home quota" in why:
                 try:
-                    with open("/data/USER/st/bq/home_gate.log", "a") as f:
+                    with open((NOVA_DATA + "/st/bq/home_gate.log"), "a") as f:
                         f.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} condab pid {os.getpid()}: {why}\n")
                 except OSError:
                     pass
@@ -693,7 +695,7 @@ def job_size(n_games):
     return max(4, min(48, math.ceil(n_games / max(1, jobs))))
 
 
-BUILD_CACHE = "/homes/USER/condor-work/buildcache"  # condab_node.sh's shared build cache (one tar per bot source + stamp)
+BUILD_CACHE = (NOVA_HOME + "/condor-work/buildcache")  # condab_node.sh's shared build cache (one tar per bot source + stamp)
 
 
 def prebuild(bots, say):
@@ -1273,7 +1275,7 @@ def unpack_otf_keep(out, okd, name, games, ntodo, got, otf, cand, base, rd=None)
     import shutil
     import tempfile
     # 9 Nov (cxefarm stalled: home 55k files, 1,800 per batch in keep/x): unpack into a scratch dir on /data, beside okd, not the batch's home dir
-    sdir = "/data/USER/tmp"
+    sdir = (NOVA_DATA + "/tmp")
     os.makedirs(sdir, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix=f"okeep_{os.path.basename(out.rstrip('/'))}_", dir=sdir)
     for tf in sorted(glob.glob(os.path.join(out, "keep", "keep_*.tgz"))):
@@ -1321,8 +1323,8 @@ def write_run(rd, games, got, hashes):
     with open(os.path.join(rd, "manifest.txt"), "w") as mf, open(os.path.join(rd, "games.list"), "w") as gl, \
             open(os.path.join(rd, "games.jsonl"), "w") as gj:
         for j, (a, b, m) in enumerate(games, 1):
-            mf.write(f"/data/USER/ablcache2_4.0.0/{a}-{hashes[a]} /data/USER/ablcache2_4.0.0/{b}-{hashes[b]} "
-                     f"/data/USER/ablproj_4.0.0/maps/{m}.map26a {rd}/rep/{j}.repl26a --statistics {rd}/st/{j}.json --json\n")
+            mf.write((f"{NOVA_DATA}/ablcache2_4.0.0/{a}-{hashes[a]} {NOVA_DATA}/ablcache2_4.0.0/{b}-{hashes[b]} " +
+                     f"{NOVA_DATA}/ablproj_4.0.0/maps/{m}.map26a {rd}/rep/{j}.repl26a --statistics {rd}/st/{j}.json --json\n"))
             gl.write(f"{j} {a} {b} {m}\n")
             g = got.get(j) or dict(ok=False)
             if g.get("ok") and (g.get("a"), g.get("b"), g.get("map")) != (a, b, m):  # 3 Nov (b935): a game reported for another pairing is not this one
@@ -2039,11 +2041,11 @@ def main():
     if ok_ and not os.path.isabs(ok_):  # 12 Nov (Builder: b2240's OTF_KEEP=1 wrote replays into the repo as ./1): "1"/"yes"/"true" means the
         #      default keep dir under /data; any other relative path is refused (cwd is often the repo, whose home has an inode quota)
         if ok_.lower() in ("1", "yes", "true", "on"):
-            os.environ["OTF_KEEP"] = f"/data/USER/st/otfkeep/{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}_{os.getpid()}"
+            os.environ["OTF_KEEP"] = f"{NOVA_DATA}/st/otfkeep/{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}_{os.getpid()}"
             os.makedirs(os.environ["OTF_KEEP"], exist_ok=True)
             print(f"condab: OTF_KEEP={ok_} -> {os.environ['OTF_KEEP']}", file=sys.stderr)
         else:
-            sys.exit(f"condab: OTF_KEEP must be an absolute directory (got {ok_!r}); OTF_KEEP=1 keeps in /data/USER/st/otfkeep/")
+            sys.exit(f"condab: OTF_KEEP must be an absolute directory (got {ok_!r}); OTF_KEEP=1 keeps in {NOVA_DATA}/st/otfkeep/")
     keep = os.environ.get("KEEP") == "1" or "--keep" in a
     a = [x for x in a if x != "--keep"]
     if len(a) < 3 or a[0].startswith("-"):

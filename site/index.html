@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova Postmortem</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%23171719%22/%3E%3Crect x=%225%22 y=%225%22 width=%226%22 height=%226%22 fill=%22%23ff8a75%22 transform=%22rotate(45 8 8)%22/%3E%3C/svg%3E">
+<meta name="description" content="An interactive postmortem of nova, team BattleCats' bot for Cambridge Battlecode 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Cormorant+Garamond:ital,wght@1,500&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css?v=1795878644">
+</head>
+<body>
+<nav class="top" aria-label="Sections">
+  <div class="wrap navrow">
+    <a class="brand" href="#overview">nova</a>
+    <div class="tabs" id="tabs">
+      <a href="#overview">Overview</a><a href="#basics">How it works</a><a href="#games">Games</a><a href="#results">Results</a><a href="#season">Season</a><a href="#maps">Maps</a><a href="#process">Process</a><a href="#rules">Engine quirks</a><a href="#play">Play</a><a href="#lessons">Lessons</a>
+    </div>
+    <button type="button" class="b small" id="theme" aria-label="Switch between light and dark">Theme</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- OVERVIEW -->
+<section class="view" id="overview">
+  <header class="hero">
+    <img class="heroart" src="img/cats.webp" alt="Cambridge Battlecode artwork of two cats, one in a wizard hat reading a spellbook" width="1280" height="720">
+    <div class="herotext">
+      <p class="eyebrow">Cambridge Battlecode 2026 · team BattleCats</p>
+      <h1>nova, <em>an interactive postmortem</em></h1>
+      <p class="lede strong">A first-time team, 919 versions in four weeks, tested on maps nobody had seen: 4th of 831 on the world ladder.</p>
+      <p class="lede">nova was our bot for a game where teams of champions clear monster camps, carry the gems to an altar and tribute them. Play the rules, poke at the engine quirks we measured, browse the strange maps we tested on and run the statistics that decided what shipped.</p>
+      <dl class="chips">
+        <div><dt>UK qualifiers</dt><dd>Won</dd></div>
+        <div><dt>Finals</dt><dd>5th-6th of 16</dd></div>
+        <div><dt>World ladder</dt><dd>4th of 831</dd></div>
+        <div><dt>UK ladder</dt><dd>1st of 195</dd></div>
+      </dl>
+      <p class="herobtns"><a class="primary" href="#basics">Start with how it works</a><a href="#gv">Watch a game</a><a href="#results">See the results</a><a class="gh" href="https://github.com/ZixuImperial/cambc" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Source code</a></p>
+    </div>
+  </header>
+  <div class="cards">
+    <a class="card" href="#basics"><img src="img/ryth.webp" alt="" width="640" height="360" loading="lazy"><div><h3>How it works</h3><p>New here? How a match is played, the twelve champions and how you win.</p></div></a>
+    <a class="card" href="#games"><img src="img/heart.webp" alt="" width="1280" height="720" loading="lazy"><div><h3>Games</h3><p>Three games from each of our finals series, replayed, with what decided each one.</p></div></a>
+    <a class="card" href="#results"><img src="img/wanted.webp" alt="" width="1280" height="720" loading="lazy"><div><h3>Results</h3><p>The tournaments, the finals on video, the brackets and the 16 finalists.</p></div></a>
+    <a class="card" href="#season"><img src="img/tavi.webp" alt="" width="640" height="360" loading="lazy"><div><h3>The season</h3><p>Our rating from 1,500 to a peak of 2,828, with the turning points marked.</p></div></a>
+    <a class="card" href="#maps"><img src="img/willow.webp" alt="" width="640" height="360" loading="lazy"><div><h3>Map families</h3><p>43 pathological map types we generated fresh for every test, with the features our draft read from them.</p></div></a>
+    <a class="card" href="#process"><img src="img/vesper.webp" alt="" width="640" height="360" loading="lazy"><div><h3>The process</h3><p>Run the sequential test that judged each candidate, and step through the path from idea to live.</p></div></a>
+    <a class="card" href="#rules"><img src="img/knight.webp" alt="" width="1280" height="720" loading="lazy"><div><h3>Engine quirks</h3><p>Turn order, action sequences, capture timing and damage, as we measured them on the engine.</p></div></a>
+    <a class="card" href="#play"><img src="img/prism.webp" alt="" width="640" height="360" loading="lazy"><div><h3>Play a turn</h3><p>One champion, the handbook's numbers. Wake a camp, capture it, bank the gems.</p></div></a>
+    <a class="card" href="#lessons"><img src="img/marcella.webp" alt="" width="640" height="360" loading="lazy"><div><h3>Lessons</h3><p>What worked, what failed and where we were wrong.</p></div></a>
+  </div>
+  <section class="block" id="about">
+    <h2>About <em>this run</em></h2>
+    <div class="cols">
+      <div><h4>The competition</h4><p>Cambridge Battlecode's autumn 2026 season (CAMBC '26) ran from 12 October to 18 November 2026, ending with a 16-team final at the Cambridge Union. Teams write a bot that plays a MOBA-style game on its own: champions with abilities, monster camps, gold and items, and gems carried to altars to score.</p></div>
+      <div><h4>Our first Battlecode</h4><p>This was the team's first Battlecode of any kind. BattleCats entered as a UK student team, won the UK qualifiers and reached the 16-team in-person finals.</p></div>
+      
+    </div>
+    <div class="thanks">
+      <div><h4>Thank you to the organisers</h4>
+        <p class="organisers"><strong>Maxim Chu</strong>, <strong>Christopher Teo</strong> and <strong>Andy Wu</strong></p>
+        <p>The Cambridge Battlecode committee ran the whole show: they designed the game, built the engine, the tooling and the visualiser this site borrows from, and ran every tournament through to the finals at the Cambridge Union.</p>
+        <p>Thanks also to Kirby for the art, Kkabir Bhalla as treasurer, and James Leung and Oliver Fogelin of the previous committee.</p>
+      </div>
+      <div><h4>And to this year's sponsors</h4>
+        <p>They made the competition and the finals possible.</p>
+        <dl class="tiers">
+          <div><dt>Platinum</dt><dd>HRT</dd></div>
+          <div><dt>Gold</dt><dd>Citadel, G-Research, Jane Street, QRT</dd></div>
+          <div><dt>Silver</dt><dd>Pragma, QuantCo</dd></div>
+          <div><dt>Bronze</dt><dd>Anthropic, Hacktron AI, Pareto</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+  <section class="block" id="effort">
+    <h2>The effort <em>in numbers</em></h2>
+    <div class="facts">
+      <div class="fact wide"><b>919</b><h4>versions in 29 days</h4><p>About 32 a day from the first upload on 16 October, rising to 71 on the last day before the finals lock.</p><svg class="spark" viewBox="0 0 240 46" role="img" aria-label="Versions uploaded per day, rising to 71 on the last day"><rect x="1.0" y="44.7" width="6.3" height="1.3" rx="1.5"/><rect x="9.3" y="35.0" width="6.3" height="11.0" rx="1.5"/><rect x="17.6" y="25.9" width="6.3" height="20.1" rx="1.5"/><rect x="25.8" y="31.1" width="6.3" height="14.9" rx="1.5"/><rect x="34.1" y="41.5" width="6.3" height="4.5" rx="1.5"/><rect x="42.4" y="32.4" width="6.3" height="13.6" rx="1.5"/><rect x="50.7" y="27.2" width="6.3" height="18.8" rx="1.5"/><rect x="58.9" y="35.0" width="6.3" height="11.0" rx="1.5"/><rect x="67.2" y="20.1" width="6.3" height="25.9" rx="1.5"/><rect x="75.5" y="33.0" width="6.3" height="13.0" rx="1.5"/><rect x="83.8" y="28.5" width="6.3" height="17.5" rx="1.5"/><rect x="92.0" y="37.6" width="6.3" height="8.4" rx="1.5"/><rect x="100.3" y="35.0" width="6.3" height="11.0" rx="1.5"/><rect x="108.6" y="29.8" width="6.3" height="16.2" rx="1.5"/><rect x="116.9" y="24.6" width="6.3" height="21.4" rx="1.5"/><rect x="125.1" y="19.4" width="6.3" height="26.6" rx="1.5"/><rect x="133.4" y="24.0" width="6.3" height="22.0" rx="1.5"/><rect x="141.7" y="25.9" width="6.3" height="20.1" rx="1.5"/><rect x="150.0" y="11.0" width="6.3" height="35.0" rx="1.5"/><rect x="158.2" y="33.7" width="6.3" height="12.3" rx="1.5"/><rect x="166.5" y="22.7" width="6.3" height="23.3" rx="1.5"/><rect x="174.8" y="22.7" width="6.3" height="23.3" rx="1.5"/><rect x="183.1" y="22.7" width="6.3" height="23.3" rx="1.5"/><rect x="191.3" y="27.9" width="6.3" height="18.1" rx="1.5"/><rect x="199.6" y="21.4" width="6.3" height="24.6" rx="1.5"/><rect x="207.9" y="18.8" width="6.3" height="27.2" rx="1.5"/><rect x="216.2" y="0.6" width="6.3" height="45.4" rx="1.5"/><rect x="224.4" y="6.5" width="6.3" height="39.5" rx="1.5"/><rect x="232.7" y="0.0" width="6.3" height="46.0" rx="1.5"/></svg></div>
+      <div class="fact"><b>15</b><h4>sparring bots</h4><p>Opponents we built to test against, several modelled on how the top three teams played. Three of them sat in every test, so a change had to beat more than our own previous version.</p></div>
+      <div class="fact"><b>540</b><h4>changes tested and shipped by the pipeline</h4><p>From 30 October a candidate that passed its tests was submitted automatically. At the busiest, more than 60 went live in a day.</p></div>
+      <div class="fact"><b>12,000</b><h4>maps in the longest test</h4><p>Each map played twice with the spawns swapped. Most changes were settled far sooner: the test stops as soon as the answer is clear.</p></div>
+      <div class="fact"><b>40 of 40</b><h4>identical games before any test</h4><p>Every change sat behind a switch. With the switch off, the new build had to replay 40 games move for move before its effect was measured.</p></div>
+      <div class="fact"><b>43</b><h4>families of strange maps</h4><p>Invented to break the bot: mazes, islands, starved boards, single altars. Half of every test's maps came from them, and no test reused a map.</p></div>
+      <div class="fact wide plain"><b>119,761</b><h4>maps to learn what noise looks like</h4><p>Thirty changes that altered no move at all still scored between 49% and 51%. Pooled, they came to 49.95%. That set the bar for believing any result.</p></div>
+    </div>
+  </section>
+</section>
+
+<!-- THE GAME -->
+<section class="view" id="basics">
+  <div class="banner"><img src="img/ryth.webp" alt="" width="640" height="360"><div><h2>How it works</h2><p>How a match is played, what is on the board and how you win.</p></div></div>
+  <div class="prose"><p>Cambridge Battlecode is a programming contest. Each team writes a bot, and the bots play each other with no human input. A team is 3 to 5 champions on a map of monster camps and altars. The champions clear camps for gems and carry them to an altar. <strong>The first team to tribute 1,000 gems wins.</strong></p></div>
+  <nav class="toc" aria-label="On this page"><a href="#r-loop">The loop</a><a href="#r-end">Winning</a><a href="#r-map">The map</a><a href="#r-turn">A turn</a><a href="#r-champs">Champions</a><a href="#r-shop">The shop</a><a href="#r-vision">Vision and death</a><a href="#r-hard">Why it is hard</a></nav>
+  <p class="src">Everything on this page comes from the <a href="https://2026a.battlecode.co.uk/game/docs" data-doc="Handbook home" target="_blank" rel="noopener">official Cambridge Battlecode handbook</a>; each section links to the page it summarises.</p>
+  <ol class="flow" id="r-loop">
+    <li><img class="ficon round" src="img/prism.webp" alt="" width="640" height="360"><b>Draft</b><p>Both teams see the whole map, then pick 3 to 5 of the twelve champions.</p></li>
+    <li><img class="ficon" src="img/icons/wolf.png" alt="" width="44" height="44"><b>Clear a camp</b><p>Hit a monster and its whole group wakes. Kill every one of them.</p></li>
+    <li><img class="ficon" src="img/icons/gold.png" alt="" width="44" height="44"><b>Capture it</b><p>Stand on a dead monster's tile for five rounds, uncontested, to collect the gems and gold.</p></li>
+    <li><img class="ficon" src="img/icons/gem.png" alt="" width="44" height="44"><b>Carry the gems</b><p>Gems in a bag score nothing, and dying loses them.</p></li>
+    <li><img class="ficon" src="img/icons/altar.png" alt="" width="44" height="44"><b>Tribute at an altar</b><p>Channel next to an altar, one turn per 10 gems. Tributed gems are permanent.</p></li>
+  </ol>
+  <section class="block" id="r-end">
+    <h3>How a match ends</h3>
+    <p class="src">Official handbook: <a href="https://2026a.battlecode.co.uk/game/docs/objective" data-doc="The game" target="_blank" rel="noopener">The game</a></p>
+    <div class="race" role="img" aria-label="Two teams race to 1,000 tributed gems">
+      <div class="racerow"><span>Team A</span><div class="track"><i style="width:100%" class="ra"></i></div><b>1,000</b></div>
+      <div class="racerow"><span>Team B</span><div class="track"><i style="width:71%" class="rb"></i></div><b>710</b></div>
+      <p><strong>First to tribute 1,000 gems wins at once.</strong> If nobody gets there by round 2,000, the tiebreaks run in this order:</p>
+      <ol class="ties"><li>Most gems tributed</li><li>Most gold earned over the game</li><li>Most champion kills</li><li>Team B</li></ol>
+    </div>
+  </section>
+  <section class="block" id="r-map">
+    <h3>What is on the map</h3>
+    <p class="src">Official handbook: <a href="https://2026a.battlecode.co.uk/game/docs/camps" data-doc="Camps & capture" target="_blank" rel="noopener">Camps &amp; capture</a>, <a href="https://2026a.battlecode.co.uk/game/docs/maps-and-movement" data-doc="Maps & movement" target="_blank" rel="noopener">Maps &amp; movement</a></p>
+<div class="tblwrap framed"><table><thead><tr><th>Monster</th><th class="s-h">Health</th><th class="s-s">Hits for</th><th>Range</th><th>Gems</th><th>Gold</th><th>Respawn</th></tr></thead><tbody><tr><td><img class="tinyicon" src="img/icons/wolf.png" alt="" width="22" height="22"><strong>Wolf</strong></td><td class="n s-h">1,350</td><td class="n s-s">20</td><td class="n">3</td><td class="n"><img class="mk" src="img/units/mark_gem.png" alt="" width="16" height="16">4</td><td class="n"><img class="mk" src="img/units/mark_gold.png" alt="" width="16" height="16">40</td><td class="n">40 rounds</td></tr><tr><td><img class="tinyicon" src="img/icons/elk.png" alt="" width="22" height="22"><strong>Elk</strong></td><td class="n s-h">2,400</td><td class="n s-s">60</td><td class="n">4</td><td class="n"><img class="mk" src="img/units/mark_gem.png" alt="" width="16" height="16">15</td><td class="n"><img class="mk" src="img/units/mark_gold.png" alt="" width="16" height="16">90</td><td class="n">60 rounds</td></tr><tr><td><img class="tinyicon" src="img/icons/golem.png" alt="" width="22" height="22"><strong>Golem</strong></td><td class="n s-h">5,000</td><td class="n s-s">120</td><td class="n">4</td><td class="n"><img class="mk" src="img/units/mark_gem.png" alt="" width="16" height="16">36</td><td class="n"><img class="mk" src="img/units/mark_gold.png" alt="" width="16" height="16">160</td><td class="n">80 rounds</td></tr><tr><td><img class="tinyicon" src="img/icons/monolith.png" alt="" width="22" height="22"><strong>Monolith</strong></td><td class="n s-h">20,000</td><td class="n s-s">200</td><td class="n">5</td><td class="n"><img class="mk" src="img/units/mark_gem.png" alt="" width="16" height="16">200</td><td class="n"><img class="mk" src="img/units/mark_gold.png" alt="" width="16" height="16">300</td><td class="n">150 rounds</td></tr><tr><td><img class="tinyicon" src="img/icons/gem.png" alt="" width="22" height="22"><strong>Gem cluster</strong></td><td class="n s-h">120</td><td class="n s-s">0</td><td class="n">0</td><td class="n"><img class="mk" src="img/units/mark_gem.png" alt="" width="16" height="16">7</td><td class="n"><img class="mk" src="img/units/mark_gold.png" alt="" width="16" height="16">0</td><td class="n">50 rounds</td></tr><tr><td><img class="tinyicon" src="img/icons/gold.png" alt="" width="22" height="22"><strong>Gold cluster</strong></td><td class="n s-h">120</td><td class="n s-s">0</td><td class="n">0</td><td class="n"><img class="mk" src="img/units/mark_gem.png" alt="" width="16" height="16">0</td><td class="n"><img class="mk" src="img/units/mark_gold.png" alt="" width="16" height="16">20</td><td class="n">50 rounds</td></tr></tbody></table></div>
+    <p class="hint">Monsters are asleep until hit. Health is how much damage clears one, and "hits for" is what it deals each turn to a champion in range.</p>
+    <ul class="terrain">
+      <li><i class="tw"></i><b>Wall</b><span>Blocks movement and sight.</span></li>
+      <li><i class="th"></i><b>Hole</b><span>Blocks walking. You can see and dash over it.</span></li>
+      <li><i class="tb"></i><b>Tall grass</b><span>Hides whatever stands in it from outside.</span></li>
+      <li><img src="img/icons/altar.png" alt="" width="30" height="30"><b>Altar</b><span>Where carried gems become points.</span></li>
+      <li><i class="ts"></i><b>Spawn</b><span>Heals to full, sells items, and is where a recall lands.</span></li>
+    </ul>
+  </section>
+  <section class="block" id="r-turn">
+    <h3>A champion's turn</h3>
+    <p class="src">Official handbook: <a href="https://2026a.battlecode.co.uk/game/docs/your-first-turn" data-doc="A champion turn" target="_blank" rel="noopener">A champion turn</a></p>
+    <p class="prose">Teams alternate, one champion at a time, and the team that starts swaps every round. On its turn a champion normally gets:</p>
+    <ul class="turnrow">
+      <li><b>One move</b><span>One tile in any of eight directions.</span></li>
+      <li><b>One basic attack</b><span>Range 1 for melee, 3 for ranged. A ranged champion must choose between walking and attacking.</span></li>
+      <li><b>One ability</b><span>Every champion has two, and each goes on an 8-turn cooldown after use.</span></li>
+      <li><b>A ward</b><span>One free ward to watch a spot. It recharges over 10 turns.</span></li>
+    </ul>
+    <p class="hint">Starting a channel (a tribute, a recall, a teleport) ends everything else until it finishes. <a href="#rules">Engine quirks</a> lets you try the exact ordering.</p>
+  </section>
+  <section class="block" id="r-champs">
+    <h3>The twelve champions</h3>
+    <p class="src">Official handbook: <a href="https://2026a.battlecode.co.uk/game/docs/champions" data-doc="Champion roster" target="_blank" rel="noopener">Champion roster</a></p>
+    <div class="prose"><p>A team drafts 3 to 5 of these. You cannot pick the same champion twice, but both teams may pick the same one. <span class="s-s">Strength</span> powers basic attacks, <span class="s-f">Focus</span> powers abilities, and every champion sees 8 tiles and walks 1. Cassi & Issac count in both melee and ranged.</p></div>
+    <div class="pills" id="champ-filter" role="group" aria-label="Filter champions"><span>Show</span><button type="button" data-f="all" aria-pressed="true">All 12</button><button type="button" data-f="melee" aria-pressed="false">Melee 7</button><button type="button" data-f="ranged" aria-pressed="false">Ranged 6</button><button type="button" data-f="stun" aria-pressed="false">Stun 7</button><button type="button" data-f="dash" aria-pressed="false">Dash 5</button></div>
+    <div class="champs"><figure class="champ" data-attack="ranged melee" data-kit="ranged stun dash"><div class="art"><img src="img/cassi.webp" alt="" width="640" height="360" loading="lazy"><div class="over"><span class="tag" style="background:#8b6bd9">Technical</span><strong>Cassi & Issac</strong><span class="traits">Ranged + melee duo · Stun · Dash</span></div></div><figcaption><p>One pick, two bodies: a ranged spellcaster and a melee fighter. If either dies, both die.</p><dl><div><dt class="s-h">Health</dt><dd>600 / 900</dd></div><div><dt class="s-s">Strength</dt><dd>30 / 45</dd></div><div><dt class="s-f">Focus</dt><dd>100 / 100</dd></div></dl></figcaption></figure><figure class="champ" data-attack="melee" data-kit="melee stun area"><div class="art"><img src="img/ryth.webp" alt="" width="640" height="360" loading="lazy"><div class="over"><span class="tag" style="background:#d98a2b">Vanguard</span><strong>Ryth</strong><span class="traits">Melee · Stun · Area damage</span></div></div><figcaption><p>An area stun and an attack reset. Health also adds Strength.</p><dl><div><dt class="s-h">Health</dt><dd>1,200</dd></div><div><dt class="s-s">Strength</dt><dd>45</dd></div><div><dt class="s-f">Focus</dt><dd>100</dd></div></dl></figcaption></figure><figure class="champ" data-attack="ranged" data-kit="ranged dash attack"><div class="art"><img src="img/vesper.webp" alt="" width="640" height="360" loading="lazy"><div class="over"><span class="tag" style="background:#c2457a">Marksman</span><strong>Vesper Vale</strong><span class="traits">Ranged · Dash · Attack reset</span></div></div><figcaption><p>Strong basic attacks, bonus gold and a short dash.</p><dl><div><dt class="s-h">Health</dt><dd>1,000</dd></div><div><dt class="s-s">Strength</dt><dd>35</dd></div><div><dt class="s-f">Focus</dt><dd>100</dd></div></dl></figcaption></figure><figure class="champ" data-attack="ranged" data-kit="ranged stun area"><div class="art"><img src="img/prism.webp" alt="" width="640" height="360" loading="lazy"><div class="over"><span class="tag" style="background:#3d7fd6">High-risk</span><strong>Prism</strong><span class="traits">Ranged · Stun · Area damage</span></div></div><figcaption><p>Gains Focus from the gems she carries, trading safe tributes for temporary power.</p><dl><div><dt class="s-h">Health</dt><dd>700</dd></div><div><dt class="s-s">Strength</dt><dd>35</dd></div><div><dt class="s-f">Focus</dt><dd>90</dd></div></dl></figcaption></figure><figure class="champ" data-attack="ranged" data-kit="ranged area"><div class="art"><img src="img/stellar.webp" alt="" width="640" height="360" loading="lazy"><div class="over"><span class="tag" style="background:#b04fc4">Burst</span><strong>Stellar</strong><span class="traits">Ranged · Area damage</span></div></div><figcaption><p>A spellcaster who chooses between concentrated damage and an area hit.</p><dl><div><dt class="s-h">Health</dt><dd>650</dd></div><div><dt class="s-s">Strength</dt><dd>30</dd></div><div><dt class="s-f">Focus</dt><dd>85</dd></div></dl></figcaption></figure><figure class="champ" data-attack="melee" data-kit="melee dash attack"><div class="art"><img src="img/vendetta.webp" alt="" width="640" height="360" loading="lazy"><div class="over"><span class="tag" style="background:#c9442f">Lethal</span><strong>Vendetta</strong><span class="traits">Melee · Dash · Attack reset</span></div></div><figcaption><p>Kills refresh her spell cooldowns, with a reset and a dash for follow-up plays.</p><dl><div><dt class="s-h">Health</dt><dd>900</dd></div><div><dt class="s-s">Strength</dt><dd>65</dd></div><div><dt class="s-f">Focus</dt><dd>100</dd></div></dl></figcaption></figure><figure class="champ" data-attack="melee" data-kit="melee stun gold"><div class="art"><img src="img/marcella.webp" alt="" width="640" height="360" loading="lazy"><div class="over"><span class="tag" style="background:#3f9a6b">Resolute</span><strong>Marcella</strong><span class="traits">Melee · Stun · Gold</span></div></div><figcaption><p>Immune to stuns and earns gold from tributes, with a stunning attack and a ranged spell.</p><dl><div><dt class="s-h">Health</dt><dd>1,200</dd></div><div><dt class="s-s">Strength</dt><dd>40</dd></div><div><dt class="s-f">Focus</dt><dd>60</dd></div></dl></figcaption></figure><figure class="champ" data-attack="ranged" data-kit="ranged stun shop"><div class="art"><img src="img/tavi.webp" alt="" width="640" height="360" loading="lazy"><div class="over"><span class="tag" style="background:#4aa3b8">Wayfarer</span><strong>Tavi</strong><span class="traits">Ranged · Stun · Shop anywhere</span></div></div><figcaption><p>Can buy equipment in the field, and threatens one target with a powerful stunning spell.</p><dl><div><dt class="s-h">Health</dt><dd>900</dd></div><div><dt class="s-s">Strength</dt><dd>45</dd></div><div><dt class="s-f">Focus</dt><dd>110</dd></div></dl></figcaption></figure><figure class="champ" data-attack="ranged" data-kit="ranged healing attack"><div class="art"><img src="img/willow.webp" alt="" width="640" height="360" loading="lazy"><div class="over"><span class="tag" style="background:#6fae3d">Devotion</span><strong>Willow</strong><span class="traits">Ranged · Healing · Attack reset</span></div></div><figcaption><p>Can heal an ally or reset a basic attack, with modest stat growth.</p><dl><div><dt class="s-h">Health</dt><dd>700</dd></div><div><dt class="s-s">Strength</dt><dd>55</dd></div><div><dt class="s-f">Focus</dt><dd>140</dd></div></dl></figcaption></figure><figure class="champ" data-attack="melee" data-kit="melee stun dash"><div class="art"><img src="img/ren.webp" alt="" width="640" height="360" loading="lazy"><div class="over"><span class="tag" style="background:#7a6fd0">Retribution</span><strong>Ren</strong><span class="traits">Melee · Stun · Dash</span></div></div><figcaption><p>Retaliation damage, a targeted stun and a short dash.</p><dl><div><dt class="s-h">Health</dt><dd>900</dd></div><div><dt class="s-s">Strength</dt><dd>35</dd></div><div><dt class="s-f">Focus</dt><dd>100</dd></div></dl></figcaption></figure><figure class="champ" data-attack="melee" data-kit="melee splash shield"><div class="art"><img src="img/varg.webp" alt="" width="640" height="360" loading="lazy"><div class="over"><span class="tag" style="background:#d0562b">Fury</span><strong>Varg</strong><span class="traits">Melee · Splash · Shield</span></div></div><figcaption><p>Splash basic attacks, an attack reset and a temporary self-shield.</p><dl><div><dt class="s-h">Health</dt><dd>1,000</dd></div><div><dt class="s-s">Strength</dt><dd>50</dd></div><div><dt class="s-f">Focus</dt><dd>100</dd></div></dl></figcaption></figure><figure class="champ" data-attack="melee" data-kit="melee stun dash"><div class="art"><img src="img/heart.webp" alt="" width="640" height="360" loading="lazy"><div class="over"><span class="tag" style="background:#b8323a">Berserk</span><strong>Heart of Ruin</strong><span class="traits">Melee · Stun · Dash</span></div></div><figcaption><p>Damage grows as health falls, with a self-shield and a stunning dash landing.</p><dl><div><dt class="s-h">Health</dt><dd>1,000</dd></div><div><dt class="s-s">Strength</dt><dd>30</dd></div><div><dt class="s-f">Focus</dt><dd>80</dd></div></dl></figcaption></figure></div>
+  </section>
+  <section class="block" id="r-shop">
+    <h3>Gold and the shop</h3>
+    <p class="src">Official handbook: <a href="https://2026a.battlecode.co.uk/game/docs/items" data-doc="Items & gold" target="_blank" rel="noopener">Items &amp; gold</a></p>
+    <div class="cols">
+      <div><h4>Shards</h4><p>On your spawn tiles, or while dead, 30 gold buys a shard of Strength, Health or Focus. How much it adds depends on the champion.</p></div>
+      <div><h4>Emblems</h4><p>Five matching shards of one family fuse into an emblem (150 gold in all), and only the finished emblem grants its passive. Four shards give the stats and nothing else.</p></div>
+      <div><h4>Consumables</h4><p>10 gold each, one of each at a time. An altar lock blocks enemy tributes until it is hit five times. A teleport crystal moves you 3 tiles through anything after a 3-turn channel.</p></div>
+    </div>
+    <details class="fold"><summary>What each emblem family does</summary><div class="tblwrap"><table><thead><tr><th>Family</th><th>Passive</th></tr></thead><tbody><tr><td>Monster</td><td>15% more damage to camps</td></tr><tr><td>Jungle</td><td>30% less damage from camps</td></tr><tr><td>Durability</td><td>10% less incoming damage</td></tr><tr><td>Treasure</td><td>10% more gold</td></tr><tr><td>Capture</td><td>Caps your team's capture timer at 3 turns</td></tr><tr><td>Tribute</td><td>33% shorter tribute</td></tr><tr><td>Home</td><td>50% shorter recall</td></tr><tr><td>Prospector</td><td>25% more from your share of cluster rewards</td></tr><tr><td>Hunter</td><td>50 extra gold per champion kill</td></tr><tr><td>Skirmish</td><td>10% more damage to champions</td></tr><tr><td>Collectors</td><td>1% bonus damage per emblem family owned</td></tr><tr><td>Power, Bruiser, Greed</td><td>No passive: extra stat points instead</td></tr></tbody></table></div></details>
+  </section>
+  <section class="block" id="r-vision">
+    <h3>Seeing, dying and going home</h3>
+    <p class="src">Official handbook: <a href="https://2026a.battlecode.co.uk/game/docs/vision" data-doc="Vision & wards" target="_blank" rel="noopener">Vision &amp; wards</a>, <a href="https://2026a.battlecode.co.uk/game/docs/death-and-recall" data-doc="Death, recall & recovery" target="_blank" rel="noopener">Death, recall &amp; recovery</a></p>
+    <div class="cols">
+      <div><h4>Vision is personal</h4><p>Each champion sees 8 tiles around itself. Walls and bushes block the view, and teammates do not share what they see, so a bot has to pass on what matters in very few bytes.</p></div>
+      <div><h4>Death is expensive</h4><p>A dead champion is out for 60 rounds. If a champion killed it, the killer takes every carried gem plus 100 gold. If a monster killed it, the gems are destroyed.</p></div>
+      <div><h4>Recall</h4><p>A 5-turn channel takes a champion back to its spawn from anywhere, where it heals to full and can shop. Damage or a stun interrupts it.</p></div>
+    </div>
+  </section>
+  <section class="block" id="r-hard">
+    <h3>Why it is hard to program</h3>
+    <p class="src">Official handbook: <a href="https://2026a.battlecode.co.uk/game/docs/fuel" data-doc="Fuel" target="_blank" rel="noopener">Fuel</a>, <a href="https://2026a.battlecode.co.uk/game/docs/shared-memory" data-doc="Shared memory" target="_blank" rel="noopener">Shared memory</a></p>
+    <div class="cols">
+      <div><h4>A compute budget</h4><p>Every champion gets a fixed amount of "fuel" each turn: 100,000 for a C++ bot. Run out and the champion freezes mid-thought until the next round.</p></div>
+      <div><h4>Each champion sees its own patch</h4><p>Walls and bushes block the view, and teammates do not share what they see. Each champion can place one ward to watch a spot.</p></div>
+      <div><h4>Almost no communication</h4><p>Teammates share 8 bytes of memory during the match, plus a 1,024-byte plan written once in the draft.</p></div>
+      <div><h4>Unseen maps</h4><p>Tournament maps were new each time, so a bot has to read the map it is given rather than remember one.</p></div>
+    </div>
+  </section>
+  <div class="prose next"><p>Next: <a href="#games">watch our finals games</a>.</p></div>
+</section>
+
+<!-- RESULTS -->
+<section class="view" id="results">
+  <div class="banner"><img src="img/wanted.webp" alt="" width="1280" height="720"><div><h2>Results</h2><p>Where BattleCats finished, on the ladder and in the tournaments.</p></div></div>
+  <dl class="bignums">
+    <div><dd>Won</dd><dt>UK qualifiers</dt></div>
+    <div><dd>5th-6th</dd><dt>of 16 in the finals</dt></div>
+    <div><dd>4th</dd><dt>of 831 on the world ladder</dt></div>
+    <div><dd>1st</dd><dt>of 195 on the UK ladder</dt></div>
+  </dl>
+  <section class="block" id="events-block">
+    <h3>Six events, one season</h3>
+    <p class="src">Official site: <a href="https://2026a.battlecode.co.uk/game/tournaments" target="_blank" rel="noopener">all tournaments</a>, <a href="https://2026a.battlecode.co.uk/game/tournaments/f160945b-afb8-49f2-8b67-eab4574e94fd" target="_blank" rel="noopener">UK Qualifiers</a>, <a href="https://2026a.battlecode.co.uk/game/tournaments/18df17b0-5c09-4af7-80e5-5a37a2857a7a" target="_blank" rel="noopener">Finals</a></p>
+    <p class="prose">Three open sprints, two qualifiers and the finals. We went out early in every sprint, then won the UK qualifiers from the losers bracket and finished one game short of the last four in the finals.</p>
+    <ol class="events" id="events"></ol>
+  </section>
+  <section class="block" id="finals-video">
+    <h3>Watch the finals</h3>
+    <div class="video" id="yt" data-id="B0JzQY4SxEI">
+      <button type="button" class="poster" aria-label="Play the finals recording"><img src="https://i.ytimg.com/vi/B0JzQY4SxEI/hqdefault.jpg" alt="" loading="lazy"><span></span></button>
+    </div>
+    <p class="hint">The organisers' recording of the in-person finals. If it will not play here, it is on <a href="https://www.youtube.com/watch?v=B0JzQY4SxEI" target="_blank" rel="noopener">YouTube</a>.</p>
+  </section>
+  <div id="bracket"></div>
+  <section class="block" id="format">
+    <h3>How the tournaments ran</h3>
+    <div class="cols">
+      <div><h4>Bots are locked the night before</h4><p>Each event plays whatever bot a team had submitted by 23:59 UK time the day before. Nothing can be changed once the bracket starts, so the last submission has to be one you trust.</p></div>
+      <div><h4>A pairing is a series, not a game</h4><p>Two teams play a whole series, one game per map, and the team that wins more games goes through. Sprints were single elimination with 15 games a pairing. The qualifiers and the finals were double elimination with 21: lose once and you drop to the losers bracket, lose twice and you are out.</p></div>
+      <div><h4>Maps nobody had seen</h4><p>Tournament maps were new and not in the ladder's pool. The UK qualifiers drew on a pool of 42 maps and the finals on a pool of 63, played in sets of 21. Our four finals series covered all 63: three different sets, with the first-round set coming round again in our last series.</p></div>
+      <div><h4>Seeding</h4><p>Teams are seeded into the bracket, and the top seeds meet the lowest first. We were seeded 1st for the UK qualifiers and 4th for the finals.</p></div>
+    </div>
+  </section>
+  <section class="block" id="ladder-block">
+    <h3>The ladder at the freeze</h3>
+    <p class="src">Official site: <a href="https://2026a.battlecode.co.uk/game/team/285f4eb5-e97f-4ea4-93c5-19e1590a1e5a" target="_blank" rel="noopener">our team page</a>, <a href="https://2026a.battlecode.co.uk/game/ladder" target="_blank" rel="noopener">the world ladder</a>, <a href="https://2026a.battlecode.co.uk/game/ladder?category=uk" target="_blank" rel="noopener">the UK ladder</a></p>
+    <div id="tournaments"></div>
+  </section>
+  <div class="prose next"><p>Next: <a href="#season">how the season unfolded</a>.</p></div>
+</section>
+
+<!-- GAMES -->
+<section class="view" id="games">
+  <div class="banner"><img src="img/heart.webp" alt="" width="1280" height="720"><div><h2>Games</h2><p>Three games from each of our four finals series, replayed.</p></div></div>
+  <section class="block" id="replays">
+    <h3>Watch our games</h3>
+    <p class="prose">We played four series in the finals, 21 games each. Here are three games from every series, picked like a best-of-three: our best game, the closest game and our worst. Each has a line on what decided it. Pick a game, press play, and drag the timeline to jump around; ticks on the timeline are tributes (team colour) and deaths (red).</p>
+    <div class="gv-list" id="gv-list"></div>
+    <div class="gvx" id="gv" tabindex="0" aria-label="Game viewer. Space plays or pauses.">
+      <div class="gvx-top"><div class="gvx-team a" id="gv-ta"></div><div class="gvx-score" id="gv-score"></div><div class="gvx-team b" id="gv-tb"></div></div>
+      <div class="gvx-body">
+        <aside class="gvx-side"><h4>Match analytics</h4><div id="gv-stats"></div><h5>Gems tributed</h5><canvas id="gv-race" role="img" aria-label="Tributed gems over the rounds for both teams"></canvas>
+          <h5>Latest</h5><ol class="gvx-toast" id="gv-log" aria-live="off"></ol></aside>
+        <div class="gvx-stage"><canvas id="gv-map" role="img" aria-label="The map with the game's events"></canvas></div>
+      </div>
+      <div class="gvx-bar">
+        <output id="gv-ro"></output>
+        <div class="gvx-line"><canvas id="gv-ticks" aria-hidden="true"></canvas><input type="range" id="gv-r" min="0" max="100" value="0" aria-label="Round"></div>
+        <div class="gvx-ctl"><button type="button" id="gv-restart" aria-label="Back to the start">Start</button><button type="button" id="gv-play" class="go" aria-label="Play">▶</button>
+          <span id="gv-speeds" role="group" aria-label="Speed"><button type="button" data-speed="8" aria-pressed="true">1×</button><button type="button" data-speed="32" aria-pressed="false">4×</button><button type="button" data-speed="128" aria-pressed="false">16×</button></span></div>
+      </div>
+    </div>
+    <p class="gv-verdict" id="gv-why"></p>
+    <h4 class="gv-h">Key moments <small>click one to jump there</small></h4>
+    <div id="gv-moments"></div>
+    <details class="fold gv-more"><summary>Champion table</summary><div id="gv-champs"></div></details>
+    <p class="hint">Champions appear where they last acted, not walking. The <a id="gv-link" href="#games" target="_blank" rel="noopener">full replay</a> is on the competition site.</p>
+  </section>
+  <div class="prose next"><p>Next: <a href="#results">how BattleCats finished</a>.</p></div>
+</section>
+
+<!-- SEASON -->
+<section class="view" id="season">
+  <div class="banner"><img src="img/tavi.webp" alt="" width="640" height="360"><div><h2>The season</h2><p>Our ladder rating from the first upload to the freeze, and what changed along the way.</p></div></div>
+  <section class="block" id="rating">
+    <h3>Rating over the season</h3>
+    <p class="src">Official site: <a href="https://2026a.battlecode.co.uk/game/team/285f4eb5-e97f-4ea4-93c5-19e1590a1e5a" target="_blank" rel="noopener">our team page</a>, where the rating history comes from</p>
+    <p class="prose">Our ladder rating from the first upload to the freeze. The numbered markers are the turning points, explained below.</p>
+    <div id="elo"></div>
+  </section>
+  <div class="prose next"><p>Next: the <a href="#maps">maps we tested on</a>.</p></div>
+</section>
+
+<!-- PLAY -->
+<section class="view" id="play">
+  <div class="banner"><img src="img/prism.webp" alt="" width="640" height="360"><div><h2>Play a turn <small>experimental</small></h2><p>One champion on the handbook's numbers.</p></div></div>
+  <p class="prose">Bank 30 gems. Hit a camp to wake it, kill every monster in the group, stand on one of its tiles for five rounds to capture, then walk to the altar and tribute. Click or tap a tile next to you to move, and a monster in range to attack.</p>
+  <div class="game">
+    <div class="boardcol">
+      <div class="picker" id="picker" role="group" aria-label="Champion"></div>
+      <div class="board" id="board" tabindex="0" aria-label="Game board. Arrow keys move the champion, E ends the turn."></div>
+      <div class="legend" aria-hidden="true">
+        <span><i class="sw sa"></i>Spawn (heals, shop)</span><span><i class="ic i0"></i>Altar</span><span><i class="sw w"></i>Wall</span><span><i class="sw h"></i>Hole (dash over)</span><span><i class="sw bsh"></i>Bush</span>
+        <span><i class="ic i2"></i>Gem cluster</span><span><i class="ic i3"></i>Gold cluster</span><span><i class="ic i6"></i>Wolf</span><span><i class="ic i1"></i>Elk</span>
+      </div>
+      <div class="tblwrap"><table id="camps" aria-label="Camp groups"></table></div>
+    </div>
+    <div class="side">
+      <div class="hud" id="hud"></div>
+      <div class="acts" id="acts"></div>
+      <ol class="log" id="log" aria-live="polite" aria-label="Turn log"></ol>
+    </div>
+  </div>
+  <details class="fold">
+    <summary>What this board leaves out</summary>
+    <ul>
+      <li>One champion and no enemy team. The real game is 3 to 5 champions a side, and a kill hands the killer your whole bag plus 100 gold.</li>
+      <li>Sight lines are not simulated. In the real game each champion sees 8 tiles, walls and bushes block the view, and allies do not share vision.</li>
+      <li>Wards, emblems, altar locks and teleport crystals are missing. Shards are in: 30 gold each on a spawn tile.</li>
+      <li>A death skips the 60 rounds at once.</li>
+      <li>Three of the twelve champions are playable. Their stats, ranges, cooldowns and camp numbers are the handbook's.</li>
+    </ul>
+  </details>
+  <div class="prose next"><p>Next: <a href="#lessons">what we learned</a>.</p></div>
+</section>
+
+<!-- RULE LAB -->
+<section class="view" id="rules">
+  <div class="banner"><img src="img/knight.webp" alt="" width="640" height="360"><div><h2>Engine quirks</h2><p>Where the game engine does something the handbook does not spell out.</p></div></div>
+  <div class="prose"><p>A bot only wins if its picture of the game matches what the engine really does. The handbook is clear on the rules, but some corner cases only show up when you test them: who moves first on a tie, what you can still do after walking, exactly when a capture pays out. We measured each of these on the real engine, and you can try them here.</p></div>
+  <p class="prose">The handbook leaves edge cases open, so we probed the engine and wrote down what it does. These widgets run those measured rules.</p>
+
+  <section class="block lab">
+    <h3>Who acts when</h3>
+    <p class="prose">Champions act one at a time, alternating teams. Each team is sorted by priority, ties go to the lower id, and the team that starts swaps every round. Click a champion to see how many turns each foe gets before it acts again.</p>
+    <div class="controls">
+      <label>Team A <select id="to-a"><option>3</option><option>4</option><option selected>5</option></select></label>
+      <label>Team B <select id="to-b"><option>3</option><option>4</option><option selected>5</option></select></label>
+      <label>Round <input type="number" id="to-r" min="1" max="2000" value="1"></label>
+    </div>
+    <div class="prio" id="to-prio"></div>
+    <div id="to-out"></div>
+  </section>
+
+  <section class="block lab">
+    <h3>What fits in one turn</h3>
+    <p class="prose">Build a turn and see which actions the engine accepts. A ranged champion's walk and basic attack share one allowance.</p>
+    <div class="controls">
+      <label>Champion <select id="sq-type"><option value="ranged">Ranged</option><option value="melee">Melee</option></select></label>
+      <button type="button" class="b small" data-sq="walk">Walk</button>
+      <button type="button" class="b small" data-sq="basic">Basic attack</button>
+      <button type="button" class="b small" data-sq="reset">Attack reset</button>
+      <button type="button" class="b small" data-sq="dash">Dash</button>
+      <button type="button" class="b small" data-sq="spell">Spell (excludes walking)</button>
+      <button type="button" class="b small" data-sq="clear">Clear</button>
+    </div>
+    <ol class="seq" id="sq-out"></ol>
+    <p class="hint" id="sq-reach"></p>
+  </section>
+
+  <section class="block lab">
+    <h3>The bag as a weapon</h3>
+    <p class="prose">Prism gains 1.5 Focus per carried gem, and a tribute takes one turn per 10 gems. Holding the bag makes her hit harder. Banking it makes the gems safe.</p>
+    <div class="controls">
+      <label>Carried gems <input type="range" id="pr-g" min="0" max="200" value="60"><output id="pr-go"></output></label>
+      <label>Focus shards <input type="range" id="pr-s" min="0" max="15" value="0"><output id="pr-so"></output></label>
+      <label class="check"><input type="checkbox" id="pr-t"> Tribute emblem</label>
+    </div>
+    <div id="pr-out"></div>
+  </section>
+
+  <section class="block lab">
+    <h3>Capture timing and shares</h3>
+    <p class="prose">Step onto a cleared group's tile in round R. The timer starts in R+1 and pays at the start of R+6. A Capture emblem caps the remaining time at three rounds, but only if its holder arrives early enough.</p>
+    <div class="controls">
+      <label>Capture emblem holder <select id="cp-e"><option value="none">None</option><option value="0">There from the start</option><option value="1">Joins during R+1</option><option value="2">Joins during R+2</option><option value="3">Joins later</option></select></label>
+      <label>Reward gems <input type="number" id="cp-g" min="1" max="400" value="14"></label>
+      <label>Allies on the tiles <select id="cp-n"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+    </div>
+    <div id="cp-out"></div>
+  </section>
+
+  <section class="block lab">
+    <h3>What a camp hit really costs</h3>
+    <p class="prose">Damage modifiers multiply with each other and apply before a shield absorbs. The handbook does not say how they combine. This is measured.</p>
+    <div class="controls">
+      <label>Camp <select id="cd-c"><option value="20">Wolf (20)</option><option value="60">Elk (60)</option><option value="120">Golem (120)</option><option value="200" selected>Monolith (200)</option></select></label>
+      <label>Champion <select id="cd-h"></select></label>
+      <label class="check"><input type="checkbox" id="cd-j"> Jungle emblem</label>
+      <label class="check"><input type="checkbox" id="cd-d"> Durability emblem</label>
+    </div>
+    <div id="cd-out"></div>
+  </section>
+  <div class="prose next"><p>Next: <a href="#play">try a simplified board yourself</a>, or go to <a href="#lessons">what we learned</a>.</p></div>
+</section>
+
+<!-- MAPS -->
+<section class="view" id="maps">
+  <div class="banner"><img src="img/willow.webp" alt="" width="640" height="360"><div><h2>Map families</h2><p>Tournament maps were unseen, so we tested on maps nobody had seen either.</p></div></div>
+  <div class="mapgrid">
+    <div class="maplist">
+      <div class="controls">
+        <label>Show <select id="mp-kind"><option value="family">Our families</option><option value="pool">Official maps</option></select></label>
+        <label>Filter <input type="search" id="mp-q" placeholder="maze, altar, starve"></label>
+      </div>
+      <ul class="famlist" id="mp-list"></ul>
+    </div>
+    <div class="mapview">
+      <div class="maphead">
+        <div><h3 id="mp-name">Loading maps</h3><p class="hint" id="mp-count"></p></div>
+        <div class="controls"><button type="button" class="b small primary" id="mp-next">New map</button><button type="button" class="b small" id="mp-rand">Surprise me</button></div>
+      </div>
+      <p class="prose" id="mp-desc"></p>
+      <div class="mapwrap" id="mp-wrap">
+        <div class="mapchips">
+          <label class="chipt" title="Shade the tiles each camp can hit"><input type="checkbox" id="mp-reach"><span>Camp reach</span></label>
+          <label class="chipt" title="Turns from every tile to a target you pin"><input type="checkbox" id="mp-heat"><span>Walk field</span></label>
+          <label class="chipt fopt"><input type="checkbox" id="mp-dash"><span>+ Dash</span></label>
+          <label class="chipt fopt"><input type="checkbox" id="mp-hop"><span>+ Crystal hop</span></label>
+          <span class="heatkey"><span class="hk-on">0 turns <i></i> <span id="mp-heatmax"></span> turns, to <b id="mp-heatfrom"></b></span><span class="hk-off">Pin a camp, altar or tile to build its field</span></span>
+          <label class="chipt" title="Sway the grass"><input type="checkbox" id="mp-breeze" checked><span>Breeze</span></label>
+        </div>
+      <div class="mapframe" id="mp-frame" tabindex="0" aria-label="Map view. Click it, then scroll or pinch to zoom and drag to pan. Plus and minus zoom, arrow keys pan, 0 resets, Escape releases the scroll wheel.">
+        <div class="mapstage" id="mp-stage"><canvas id="mp-canvas" width="600" height="600" role="img" aria-label="Map sample"></canvas></div>
+        <canvas id="mp-gl" class="sharp" aria-hidden="true"></canvas>
+        <canvas id="mp-sharp" class="sharp" aria-hidden="true"></canvas>
+        <canvas id="mp-marks" class="sharp" aria-hidden="true"></canvas>
+                <div class="zoomer"><button type="button" id="mp-out" aria-label="Zoom out">−</button><output id="mp-zoom">100%</output><button type="button" id="mp-in" aria-label="Zoom in">+</button><button type="button" id="mp-reset" aria-label="Reset view" disabled>Reset</button><button type="button" id="mp-wide" aria-pressed="false">Expand</button></div>
+        <div class="maphint" id="mp-wheel" hidden>Click the map to zoom with the scroll wheel</div>
+        <div class="maploading" id="mp-loading">Drawing the map</div>
+      </div>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span><i class="ic i6"></i>Wolf</span><span><i class="ic i1"></i>Elk</span><span><i class="ic i4"></i>Golem</span><span><i class="ic i5"></i>Monolith</span>
+        <span><i class="ic i2"></i>Gem cluster</span><span><i class="ic i3"></i>Gold cluster</span><span><i class="ic i0"></i>Altar</span>
+        <span><i class="sw sa"></i>Spawn A</span><span><i class="sw sb"></i>Spawn B</span>
+      </div>
+      <details class="fold mapguide"><summary>How to read this map</summary>
+        <p><b>Getting around.</b> Click the map once, then scroll or pinch to zoom and drag to pan. Point at anything to see what it is; click to pin it.</p>
+        <p><b>What you are looking at.</b> Two teams start on the blue and red spawn tiles. Monster camps pay gems and gold when cleared, and gems only score once carried to an altar. Walls block movement and sight, holes block walking but can be dashed over, and tall grass hides whatever stands in it (a monster in grass is drawn see-through). Yellow lines join camps that belong to one group. Zoomed out, camps show as round tokens; zoom in and they become the monsters.</p>
+        <p><b>Walk field.</b> This is how the bot finds its way. Turn it on and pin a camp, altar or tile: every tile then shows how many turns it is from that target (blue is close, red is far) and an arrow to the next step. The two lines are the trips from each spawn (blue edge from spawn A, red edge from spawn B); point at any tile or camp to see the trip from there instead. <b>+ Dash</b> adds a two-tile dash that can cross holes, usable once every eight turns (blue). <b>+ Crystal hop</b> adds one teleport of up to three tiles through anything, which takes three turns (pink). Darker ground is walled off by other camps until one is cleared.</p>
+        <p><b>The other switches.</b> <b>Camp reach</b> shades the tiles each camp can hit, so you can see where it is safe to stand. <b>Breeze</b> turns the swaying grass on or off.</p>
+      </details>
+    </div>
+    <aside class="maprail" aria-label="About this map">
+      <div class="tilecard" id="mp-pin" aria-live="polite">Click the map to explore it.</div>
+      <div class="note" id="mp-stress-wrap"><h4>What it puts under pressure</h4><p id="mp-stress"></p></div>
+  <div class="note">
+    <h4>nova's pick order on this map</h4>
+    <ol class="picks" id="mp-picks"></ol>
+    <p class="hint">The order the final version picks on this map, with every champion available.</p>
+  </div>
+  <div class="note">
+    <details class="fold"><summary>The 13 numbers the draft reads</summary>
+    <p class="hint">nova picked its team from map features only. These are the 13 numbers its swap rules read, computed for this map.</p>
+    <dl class="results tight" id="mp-draft"></dl>
+    </details>
+    <h4>Swap rules whose map condition holds here</h4>
+    <div class="prose" id="mp-rules"></div>
+    <p class="hint">A rule only changes the picks when its first champion would otherwise be picked and the second would not, so a rule listed here may not show in the pick order.</p>
+  </div>
+    </aside>
+  </div>
+  <section class="block">
+    <h3>How these maps drove the iterations</h3>
+    <div class="cols">
+      <div><h4>New maps for every test</h4><p>Each test drew maps that had never been saved, and half of them came from these families. We never tuned on a fixed set. A gain had to hold up on a second fresh set before it shipped.</p></div>
+      <div><h4>Born from surprises</h4><p>The families began after a tournament on three maps we had not seen: one whose only gems sat in monoliths beside each spawn, one with a single altar and 32 small wolf groups, and one where 76% of turns went on walking. Each became a generator.</p></div>
+      <div><h4>Built to reproduce a failure</h4><p>Some families exist to recreate one weakness on demand. One copies a ladder map we had lost on 19 times out of 19. Another builds the small open boards where a Prism bug showed only with an enemy carrier in sight.</p></div>
+      <div><h4>Map classes, not map names</h4><p>When a rule lost on one kind of map, we first found why, then switched it off for a map class computed from features at draft time. The gate was confirmed on new maps of that class and on the whole pool.</p></div>
+    </div>
+  </section>
+  <details class="fold">
+    <summary>How the samples were made</summary>
+    <ul>
+      <li>Family maps come from the team's generators with fresh random seeds and pass their validation. In the pipeline each built map was also checked against its family's property on the engine. That last check is not run here.</li>
+      <li>New map asks the server to run the generator and returns a map nobody has seen. Where no server is running, it shows the next map from a pre-built bank.</li>
+      <li>Official maps are downloaded from the platform, 170 in all.</li>
+      <li>Pick orders come from running the real bot. The engine rejects some of our generated map files when they carry bush, so those maps are drafted with the bush left out. The draft's features do not read bush, and on the 13 maps where both forms ran the picks were identical.</li>
+      <li>Walls and camp icons come from the official visualiser's art. Generated maps borrow a colour theme from an official map. The real visualiser adds lighting and depth that this drawing does not.</li>
+      <li>Every map is legal (30 to 100 tiles a side) and mirror-symmetric. Up is positive y, as on the website.</li>
+    </ul>
+  </details>
+  <div class="prose next"><p>Next: <a href="#process">the process</a> that judged every version on maps like these.</p></div>
+</section>
+
+<!-- PROCESS -->
+<section class="view" id="process">
+  <div class="banner"><img src="img/vesper.webp" alt="" width="640" height="360"><div><h2>The process</h2><p>How 919 versions were judged.</p></div></div>
+  <p class="prose">A change to the bot can win a game by luck, so one game proves nothing. Every change played thousands of games against the current version, twice on each map so that each side started from both spawns, on maps neither had seen. A statistical test then decided whether it shipped.</p>
+
+  <details class="fold glossary" open>
+    <summary>Words used on this page</summary>
+    <dl>
+      <div><dt>Live</dt><dd>The version currently submitted to the competition.</dd></div>
+      <div><dt>Candidate</dt><dd>A copy of live with one change, under test.</dd></div>
+      <div><dt>Fuel</dt><dd>The compute a bot may use each turn. Any code change shifts when it runs out, which reshuffles games.</dd></div>
+      <div><dt>Read</dt><dd>One batch of paired games that gives a win rate. Above 50% means better than live.</dd></div>
+      <div><dt>Bar</dt><dd>The pass mark. Different kinds of change (a behaviour, a bug fix, a rare case) have different bars.</dd></div>
+      <div><dt>No-harm set</dt><dd>Saved maps a candidate must not get worse on.</dd></div>
+      <div><dt>Flag</dt><dd>A switch in the code that turns one idea on or off, so its effect can be isolated.</dd></div>
+      <div><dt>Fires</dt><dd>How often the new rule actually triggers in games. A rule that never fires changes nothing.</dd></div>
+      <div><dt>Lane</dt><dd>A track with its own pass mark: one for changes to play, one for bug fixes, one for rare cases, one for the draft.</dd></div>
+      <div><dt>Both seats</dt><dd>Each map is played twice with the spawns swapped, so neither bot gains from the side it starts on.</dd></div>
+      <div><dt>LOS</dt><dd>The chance the candidate is truly better, given the games so far.</dd></div>
+      <div><dt>Sparring bots</dt><dd>Three fixed opponents with different styles, to check a change does not only beat our own bot.</dd></div>
+    </dl>
+  </details>
+
+  <section class="block lab">
+    <h3>Run the sequential test</h3>
+    <p class="prose">Set how good a change really is, then watch the test judge it. The test looks at the results after a set number of maps. If the change is clearly ahead, it passes there and then. If it is probably not better, the test stops early to save time. Otherwise it plays more maps and looks again.</p>
+    <div class="controls">
+      <label>True win rate against live <input type="range" id="sq-p" min="480" max="530" value="510"><output id="sq-po"></output></label>
+      <label>Bar <select id="sq-bar"><option value="deadline">Deadline: 1,000 / 2,000 / 4,000 maps</option><option value="full">Full: 1,650 / 3,300 / 8,100 / 12,000 maps</option></select></label>
+      <button type="button" class="b small primary" id="sq-one">Test one candidate</button>
+      <button type="button" class="b small" id="sq-many">Test 1,000 candidates</button>
+    </div>
+    <div class="tblwrap"><table id="sq-looks"></table></div>
+    <p class="verdict" id="sq-verdict">Press a button to run a test.</p>
+    <div id="sq-agg"></div>
+    <p class="hint">A simplified model: each map is two independent games. Real map pairs are more correlated, and the team's own simulation put the false-pass rate of these bars near 6 to 7%.</p>
+  </section>
+
+  <section class="block lab">
+    <h3>From idea to live</h3>
+    <p class="prose">Every change went through the same steps. Click through them.</p>
+    <div class="stepper"><ol id="st-list"></ol><div class="stepbody" id="st-body"></div></div>
+  </section>
+
+  <section class="block">
+    <h3>Different pass marks for different changes</h3>
+    <p class="prose">A change that alters how the bot plays needs strong evidence. A verified bug fix needs less. The team called each of these tracks a lane.</p>
+    <div class="tblwrap"><table>
+      <thead><tr><th>Lane</th><th>For</th><th>What decided</th></tr></thead>
+      <tbody>
+        <tr><td>Behaviour</td><td>Anything that changes play</td><td>The step-by-step test on new maps, a win rate above 50% at the final look, and no loss on a saved ladder-like set or against three sparring bots</td></tr>
+        <tr><td>Fix</td><td>Corrections that should not change play much</td><td>A win rate of 50% or better on new maps, and no loss on the saved ladder-like set</td></tr>
+        <tr><td>Bug bar</td><td>Verified bugs</td><td>A win rate above 50% on new maps, confirmed on a further 1,200</td></tr>
+        <tr><td>Rare</td><td>Changes that touch few maps</td><td>At least 400 maps where it changes the game, a win rate above 50%, and a 95% chance it is truly better</td></tr>
+        <tr><td>Draft</td><td>Team selection</td><td>1,200 maps where the team picked differently, a win rate above 50%, and a 95% chance it is truly better</td></tr>
+        <tr><td>Identical fuel cut</td><td>Same moves for less fuel</td><td>Proof that every game plays out move for move the same, after which it ships without further games</td></tr>
+      </tbody>
+    </table></div>
+    <p class="hint">Every track also checked that the bot did not run out of compute more often, die more often or crash.</p>
+  </section>
+
+  <section class="block">
+    <h3>Who did what</h3>
+    <p class="prose">The work ran as a set of AI agent sessions with one job each, steered by standing rules from the team.</p>
+    <div class="tblwrap"><table>
+      <thead><tr><th>Session</th><th>Job</th></tr></thead>
+      <tbody>
+        <tr><td>Builder</td><td>Decides, delegates builds, queues candidates, keeps the records</td></tr>
+        <tr><td>Planner</td><td>Owns the economy and fight-assessment design</td></tr>
+        <tr><td>Analysts</td><td>Read losses and replays, and write up an idea with how often it would apply and when to drop it. They build nothing</td></tr>
+        <tr><td>Rule Checker</td><td>Checks claims against the handbook and the engine. No code</td></tr>
+        <tr><td>Tool Builders</td><td>Own the pipeline tools and the background services</td></tr>
+        <tr><td>Build agents</td><td>Measure, build one idea behind an on/off switch, and report the numbers. They never submit</td></tr>
+      </tbody>
+    </table></div>
+    <p class="prose">Background services kept it moving: one queued candidates and merged them onto live, one ran the ship check and submitted on a pass, one kept a pool of fresh maps ready, one pulled ladder games, and watchdogs guarded disk, memory and the services themselves.</p>
+  </section>
+  <div class="prose next"><p>Next: <a href="#rules">engine quirks</a>, the edge cases we measured.</p></div>
+</section>
+
+<!-- LESSONS -->
+<section class="view" id="lessons">
+  <div class="banner"><img src="img/marcella.webp" alt="" width="640" height="360"><div><h2>What we learned</h2><p>What worked, what failed and where we were wrong.</p></div></div>
+  <div class="prose"><p>New to the game? <a href="#basics">How it works</a> explains how a match works. The short version: gems only count once tributed, carrying them is risky, compute is rationed and teammates can barely talk.</p></div>
+  <section class="block">
+    <h3>How nova played</h3>
+    <div class="roster">
+      <figure><img src="img/prism.webp" alt="Prism" width="640" height="360" loading="lazy"><figcaption><strong>Prism</strong> First-choice gem carrier</figcaption></figure>
+      <figure><img src="img/vesper.webp" alt="Vesper Vale" width="640" height="360" loading="lazy"><figcaption><strong>Vesper Vale</strong> Second carrier, 33% more gold</figcaption></figure>
+      <figure><img src="img/marcella.webp" alt="Marcella" width="640" height="360" loading="lazy"><figcaption><strong>Marcella</strong> Carries when Prism and Vesper are not picked</figcaption></figure>
+      <figure><img src="img/vendetta.webp" alt="Vendetta" width="640" height="360" loading="lazy"><figcaption><strong>Vendetta</strong> Carries when Prism and Vesper are not picked</figcaption></figure>
+    </div>
+    <div class="cols">
+      <div><h4>Draft from the map</h4><p>The draft turn has 100 times the fuel and sees the whole map. nova measured the map, valued every possible team and wrote the plan down for the champions to read during the game. It chose from the map alone and almost never reacted to the opponent's picks.</p></div>
+      <div><h4>A protected carrier</h4><p>The team was built around one gem carrier, usually Prism, then Vesper Vale. Her bag makes her spells hit harder.</p></div>
+      <div><h4>Economy by profit per turn</h4><p>Each champion scored camp groups by reward per unit of time, discounted by the chance of winning the capture, and held its target until something real changed.</p></div>
+      <div><h4>Fight, kite or flee</h4><p>Near enemies, a champion weighed the strength of both sides, counting numbers as well as health and damage, and chose to fight, keep its distance or run. It denied enemy tributes with stuns and altar locks.</p></div>
+    </div>
+  </section>
+  <section class="block">
+    <h3>What worked and what did not</h3>
+    <div class="cols">
+      <div>
+        <h4 class="mark-ok">Worked</h4>
+        <ul>
+          <li>Treating the carrier's bag as a weapon. Holding gems on Prism raised her damage enough that banking early lost games.</li>
+          <li>Improving the shared decisions. Nearly every gain came from there.</li>
+          <li>Making the bot think faster without changing a single move, checked over hundreds of games.</li>
+          <li>Late changes that kept the carrier protected and committed, and turned won fights into gold and gems.</li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="mark-bad">Did not work</h4>
+        <ul>
+          <li>Changing gem values. Champions got pulled into losing fights in the middle.</li>
+          <li>Camping enemy altars when ahead. Deaths went up and the win rate fell.</li>
+          <li>Group-up and wait-for-the-crew schemes. They failed on coordination.</li>
+          <li>Giving the bot perfect information in one decision. No gain.</li>
+          <li>Copying patterns from ladder data. They did not reproduce in controlled tests.</li>
+          <li>Fixed game plans with names. None beat the default across maps, so the final bot ran with all of them switched off.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+  <section class="block" id="needle">
+    <h3>What actually moved the needle</h3>
+    <div class="prose"><p>Each change was judged by playing the new version against the one before it on the same maps, where 50% means no difference. The biggest gains were not clever strategies. They were small rules about when to commit.</p></div>
+    <div class="tblwrap framed"><table><thead><tr><th>Change that helped on most maps</th><th>Win rate v the version before</th><th>Maps played</th></tr></thead><tbody><tr><td>Chase a kill only when we would win the race to it</td><td class="n">55.3%</td><td class="n">598</td></tr><tr><td>Switch target when the planned camp is already dead, and cast the killing spell before starting a tribute</td><td class="n">53.6%</td><td class="n">not recorded</td></tr><tr><td>A layer for team fights: a shared stance, calls for help, and when each ally will arrive</td><td class="n">53.2%</td><td class="n">895</td></tr><tr><td>A bundle of seven bug fixes in walking, melee, rallying and shopping</td><td class="n">53.2%</td><td class="n">not recorded</td></tr><tr><td>Buy emblems by what each adds per gold spent</td><td class="n">52.3%</td><td class="n">8,090</td></tr><tr><td>Draft Cassi &amp; Issac far more often</td><td class="n">52.2%</td><td class="n">10,355</td></tr><tr><td>Capture gold goes to the champion who gains most from it</td><td class="n">51.7%</td><td class="n">10,541</td></tr><tr><td>Count a nearby free ally as part of the crew for a camp</td><td class="n">51.6%</td><td class="n">10,354</td></tr></tbody></table></div>
+    <div class="prose"><p>Some changes only matter on unusual maps, and there they matter a great deal. These are measured only on the maps where they change the game, so they cannot be compared with the table above.</p></div>
+    <div class="tblwrap framed"><table><thead><tr><th>Change that helped on a few maps</th><th>Win rate on those maps</th><th>Where it applies</th></tr></thead><tbody><tr><td>Hit heavy camps that can reach our spawn from the safety of the spawn tiles</td><td class="n">81.3%</td><td>about 1% of maps</td></tr><tr><td>Reach and bank on island maps</td><td class="n">69.6%</td><td>island maps</td></tr><tr><td>Free champions trapped inside a walled-in spawn</td><td class="n">67.7%</td><td>caged spawns</td></tr><tr><td>Vesper Vale takes Marcella's seat on gold-rich maps</td><td class="n">56.8%</td><td>17% of maps</td></tr></tbody></table></div>
+    <div class="cols">
+      <div><h4>Fixes outnumbered features</h4><p>Of the changes logged by kind, about 200 were fixes to the economy, combat, movement and one champion, against about 75 new features. Most of the rating came from making existing decisions correct.</p></div>
+      <div><h4>Rare maps decide series</h4><p>A rule worth 80% on 1% of maps adds less than a point overall. But a finals series is 21 different maps, and we lost ours 10-11.</p></div>
+    </div>
+  </section>
+  <section class="block" id="better">
+    <h3>What could have been better</h3>
+    <div class="cols">
+      <div><h4>We tested too little at the start</h4><p>For the first two weeks versions went live by hand, and early on with no check at all. On 20 and 22 October the ladder told us what a test would have: 230 points lost in a day, then 340 in nine hours. The pipeline that later made the bot good should have come first.</p></div>
+      <div><h4>The machines took more time than the bot</h4><p>Disk quotas, a full system disk, an out-of-memory crash that took every session down, and three moves between machines. On the final night a cleanup deleted files that queued tests still needed, and 60 batches and 15 checks had to be run again. Almost none of this was about the game.</p></div>
+      <div><h4>Too many long-running sessions</h4><p>About a dozen AI sessions ran for days and passed decisions to each other. Messages crossed: one version was submitted before the instruction to hold it arrived. One coordinator with short-lived helpers would have been simpler and cheaper.</p></div>
+      <div><h4>Some of our measurements lied</h4><p>For nine days a results reader assigned the wrong side to our bot, and a 28% result was reported as 52% before the size of the gap gave it away. Shipping decisions did not use that reader, but ideas were judged on it.</p></div>
+      <div><h4>Identical changes looked like wins and losses</h4><p>A change that only makes the bot think faster plays the same moves, yet its test results swung from 49% to 51%. Pooled over 30 such changes and 119,761 maps the answer was 49.95%: pure noise. Any change shifts when the bot runs out of thinking time, and that alone reshuffles games.</p></div>
+      <div><h4>Shipping late stranded work</h4><p>Each new version invalidated every candidate built on the one before. On the final night nine versions shipped in three hours and the queue behind them had to be rebuilt by hand twice. Seven late candidates failed their tests and were left out.</p></div>
+      <div><h4>Out-farmed, not out-fought</h4><p>In two of our three heaviest finals losses we barely fought at all: we cleared 35 camps to their 69 on one map and 2 to their 12 on another. That points at how the bot opened on those maps, though we have not traced the cause.</p></div>
+      <div><h4>Rules we had wrong stayed wrong</h4><p>A read-through of the code against the handbook found rules the bot had misunderstood, including who moves first on a tie. Our records do not show the biggest of these ever being fixed.</p></div>
+    </div>
+  </section>
+  <section class="block">
+    <h3>Where the top teams were better</h3>
+    <div class="prose">
+      <ul>
+        <li>Their carriers took a bigger share of team gold at the same team gold.</li>
+        <li>They committed champions to one contested group and held it.</li>
+        <li>They lost less health per fight at equal numbers.</li>
+      </ul>
+      <p>The last ten versions aimed at these gaps.</p>
+    </div>
+    <div class="tblwrap"><table>
+      <thead><tr><th>Version</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td class="n">v910</td><td>A rich Prism denies by a safe cast instead of walking into lock range</td></tr>
+        <tr><td class="n">v911</td><td>A bundle of four verified fixes</td></tr>
+        <tr><td class="n">v912</td><td>A fix to how Prism values her options</td></tr>
+        <tr><td class="n">v913</td><td>Willow stays with the most allies</td></tr>
+        <tr><td class="n">v914</td><td>Draft: one swap rule turned off, keeping Vesper Vale</td></tr>
+        <tr><td class="n">v915</td><td>Prism acts when idle in reach; the stronger side no longer gets timid as the stakes rise</td></tr>
+        <tr><td class="n">v916</td><td>The carrier stays near the group of allies</td></tr>
+        <tr><td class="n">v917</td><td>Once Prism commits to banking the team's gems, she stays committed</td></tr>
+        <tr><td class="n">v918</td><td>Heavy camps that reach the spawn are hit from spawn tiles (about 1% of maps)</td></tr>
+        <tr><td class="n">v919</td><td>Break off farming to finish a fight we are winning</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="block">
+    <h3>Where our own model was wrong</h3>
+    <div class="prose">
+      <p>A read-through of the final code against the handbook found decisions built on rules the bot had got wrong.</p>
+      <ul>
+        <li>The burst calculation let a melee champion walk in, hit and also cast a spell that excludes walking. That produced false "kill now" calls. Try it in the <a href="#rules">rule lab</a>.</li>
+        <li>Capture values ignored the Treasure emblem's 10% gold. Treasure was most champions' first emblem.</li>
+        <li>Only a Prism carrier was credited with the Prospector bonus, though every holder gets 25% of their share.</li>
+        <li>Turn-order ranks ignored the draft-order tie-break, so with equal priorities every foe looked like it moved first. This was the biggest of the four, and our records do not show it being fixed.</li>
+      </ul>
+      <p>The engineering bit us too.</p>
+      <ul>
+        <li>In 32-bit WASM a <code>long</code> is 32 bits, so <code>1L&lt;&lt;40</code> is 0.</li>
+        <li>Two macros with the same prefix clashed and silently turned a feature off.</li>
+        <li>The draft turn can run out of fuel, and the remaining picks are then random.</li>
+        <li>Fuel saved was often spent by the choice logic anyway. Decision quality was the real lever.</li>
+      </ul>
+    </div>
+  </section>
+  <div class="prose next"><p>Back to the <a href="#overview">overview</a>, or <a href="#gv">watch a game</a>.</p></div>
+</section>
+
+</main>
+<footer class="wrap foot">Game numbers come from the Cambridge Battlecode 2026 handbook, finals patch (engine 3.0.0). Engine behaviour marked as measured comes from the team's own probes. Results and test figures are the team's own. The game, its engine, the visualiser, the finals recording and all artwork (champions, camp icons, tiles) are the work of the Cambridge Battlecode team and belong to them; this is an unofficial fan postmortem by team BattleCats.</footer>
+
+<script src="js/game.js?v=1795878644"></script>
+<script src="js/rules.js?v=1795878644"></script>
+<script src="js/gl.js?v=1795878644"></script>
+<script src="js/maps.js?v=1795878644"></script>
+<script src="js/elo.js?v=1795878644"></script>
+<script src="js/games.js?v=1795878644"></script>
+<script src="js/process.js?v=1795878644"></script>
+<script src="js/app.js?v=1795878644"></script>
+</body>
+</html>

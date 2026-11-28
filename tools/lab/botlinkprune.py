@@ -4,9 +4,11 @@ and NAME is not cited in bq ledgers (armq.txt, pending_reads, failure_chains, fu
 live/), prereg.md files, CLAUDE.md, tools/lab, rulecheck p6, any bot BASE/FLIP/PARENT/SHIPCHECK file, or a running process; protected prefixes
 (base_, spar_, trunk, the anchors) never go. keeplist (via rmdata) also refuses bots with a live SHIPCHECK marker (ended/skipped > 3 h is not live).
 Only the link goes: the bot dir stays on /data. usage: botlinkprune.py OUTLIST   (then: sh tools/lab/rmdata.sh OUTLIST)"""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import os, re, glob, time, subprocess, sys
 
-BOTS = "/homes/USER/cambc/bots"
+BOTS = (NOVA_REPO + "/bots")
 TOK = re.compile(r"nova_[A-Za-z0-9_.+-]*[A-Za-z0-9_+]")
 now = time.time()
 links = []
@@ -15,7 +17,7 @@ for n in os.listdir(BOTS):
     if os.path.islink(p) and n.startswith("nova_"):
         age = now - os.lstat(p).st_mtime
         tgt = os.path.realpath(p)
-        if age > 3 * 3600 and tgt.startswith("/data/USER/") and os.path.isdir(tgt):
+        if age > 3 * 3600 and tgt.startswith((NOVA_DATA + "/")) and os.path.isdir(tgt):
             links.append(n)
 keep = set()
 def scan(path, cap=50 << 20):
@@ -24,7 +26,7 @@ def scan(path, cap=50 << 20):
             keep.update(TOK.findall(f.read(cap)))
     except OSError:
         pass
-BQ = "/data/USER/st/bq"
+BQ = (NOVA_DATA + "/st/bq")
 for f in ["armq.txt", "pending_reads.txt", "live.txt", "baseline.txt", "failure_chains.md", "hold_submit.txt", "bake_keep.txt",
           "parked_v826_1112.txt", "pending_nocopy_1112.txt", "tb_open_1112.md", "fuelbank.tsv", "identship.log"]:
     scan(os.path.join(BQ, f))
@@ -37,15 +39,15 @@ for f in []:  # logs are history, not citations (owner OK 12 Nov ~22:2xZ guarded
                     keep.update(TOK.findall(ln))
     except OSError:
         pass
-R = "/homes/USER/condor-work/reports"
+R = (NOVA_HOME + "/condor-work/reports")
 for f in glob.glob(R + "/*.md") + glob.glob(R + "/analysts/*.md") + glob.glob(R + "/parked/*.md") + glob.glob(R + "/live/*.md"):
     scan(f)
-for f in glob.glob("/data/USER/st/b*/prereg.md") + glob.glob("/homes/USER/cambc/CLAUDE.md") + glob.glob("/homes/USER/cambc/tools/lab/*.py"):
+for f in glob.glob((NOVA_DATA + "/st/b*/prereg.md")) + glob.glob((NOVA_REPO + "/CLAUDE.md")) + glob.glob((NOVA_REPO + "/tools/lab/*.py")):
     scan(f)
-for f in glob.glob("/data/USER/rulecheck/p6/*.md"):
+for f in glob.glob((NOVA_DATA + "/rulecheck/p6/*.md")):
     scan(f)
 # every bot dir's BASE / FLIP / SHIPCHECK* (parents of anything)
-for d in glob.glob("/data/USER/st/new/bots/*"):
+for d in glob.glob((NOVA_DATA + "/st/new/bots/*")):
     for f in ("BASE", "FLIP", "PARENT"):
         scan(os.path.join(d, f), 1 << 16)
     for f in glob.glob(d + "/SHIPCHECK*"):

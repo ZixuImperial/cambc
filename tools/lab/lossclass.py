@@ -36,6 +36,8 @@ Class rules, first match wins (a loss only; a win or draw is class 'win', needs_
   other      anything else (led then lost, close race, new shape). Needs an analyst.
   GAP_MIN 100 gems: about the mean gem deficit to r400 in Mite losses (Econ 10:41Z: 271 v 383, -114 +- 23).
 needs_analyst: true for fight-lost and other (and when the class cannot be computed)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, maps_or_repo  # machine paths: .env at the repo root
 import contextlib
 import fcntl
 import json
@@ -53,11 +55,11 @@ FIGHT_MARGIN = 5
 GAP_MIN = 100
 PACE_RATIO = 1.00
 CLOSED = ("pace", "heavy", "midgem")
-SLOTS = "/data/USER/st/lossclass"
-CRIT = os.environ.get("CRIT_ROOT", "/data/USER/st/crit")
-SCREEN = "/data/USER/st/combat_py/sbg739_mine_screen.tsv"
-ECONCLOSE = "/data/USER/st/combat_py/sbg739_econclose.txt"
-MAPDIRS = (f"{REPO}/maps", "/data/USER/cambc500/proj/maps", "/data/USER/ablproj_4.0.0/maps")
+SLOTS = (NOVA_DATA + "/st/lossclass")
+CRIT = os.environ.get("CRIT_ROOT", (NOVA_DATA + "/st/crit"))
+SCREEN = (NOVA_DATA + "/st/combat_py/sbg739_mine_screen.tsv")
+ECONCLOSE = (NOVA_DATA + "/st/combat_py/sbg739_econclose.txt")
+MAPDIRS = (f"{REPO}/maps", (NOVA_DATA + "/cambc500/proj/maps"), maps_or_repo(NOVA_DATA + "/ablproj_4.0.0/maps"))
 COLS = ("id map foe us result gold_us_r300 gold_them_r300 gold_behind_r300 gold_ratio_r300 kills_us kills_them deaths_us deaths_them "
         "gems_us_r600 gems_them_r600 heavy_gap_r600 mid_gap_r600 heavy_ge heavy_ge2 class needs_analyst why").split()
 

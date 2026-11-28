@@ -15,11 +15,13 @@ its exit status. After a restart, `reconcile` comes first; launch replacements o
   jobs.py reconcile --plain             one line per job (brief.py reads this)
   jobs.py list [--hours 48]
 State: reports/state/jobs.jsonl (append-only; one start and one end line per job)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import hashlib, json, os, re, socket, subprocess, sys
 from datetime import datetime, timedelta, timezone
 
-REPO = '/homes/USER/cambc'
-ST = os.environ.get('BOARD_STATE') or '/homes/USER/condor-work/reports/state'
+REPO = NOVA_REPO
+ST = os.environ.get('BOARD_STATE') or (NOVA_HOME + '/condor-work/reports/state')
 J, B = ST + '/jobs.jsonl', ST + '/board.json'
 
 
@@ -131,7 +133,7 @@ def run(a):
 
 
 def short(p):
-    for a, b in (('/homes/USER/condor-work/', 'condor-work/'), (REPO + '/', ''), ('/homes/USER/', '~/')):
+    for a, b in (((NOVA_HOME + '/condor-work/'), 'condor-work/'), (REPO + '/', ''), ((NOVA_HOME + '/'), '~/')):
         if p and p.startswith(a):
             return b + p[len(a):]
     return p or ''

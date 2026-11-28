@@ -5,6 +5,8 @@ written by `cambc run-batch --statistics`. Writes OUTDIR/games.jsonl (one line o
 OUTDIR/run/job_0.out (RESULT lines in the tools/condor/absum.py format) and prints the summary:
 wins, gems, kills, deaths, earned gold, wards, Treasure emblems, fuel exhaustions and bot faults per side,
 then wins per map slice (playbook slices and the pathological maps) and per map."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME  # machine paths: .env at the repo root
 import collections, glob, json, os, re, sys
 
 out, A, B = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -122,7 +124,7 @@ k = max(1, n_ok)
 print(f"per game: wards {sa['wards']/k:.0f}-{sb['wards']/k:.0f}  treasure emblems {sa['treasure']/k:.1f}-{sb['treasure']/k:.1f}  "
       f"fuel exhaustions {sa['fuel']}-{sb['fuel']} (total)  bot faults {sa['faults']}-{sb['faults']} (total)")
 slices = {}
-for f in sorted(glob.glob("/homes/USER/condor-work/teams/pb2/maplists/*.txt")) + ["/data/USER/patho4.txt"]:
+for f in sorted(glob.glob((NOVA_HOME + "/condor-work/teams/pb2/maplists/*.txt"))) + [(NOVA_DATA + "/patho4.txt")]:
     try:
         slices[os.path.basename(f)[:-4]] = {l.strip() for l in open(f) if l.strip()}
     except OSError:

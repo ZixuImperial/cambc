@@ -41,6 +41,8 @@ CLI: python3 -I tools/lab/ridealong.py harvest-test FAMS N [OUTDIR]   (a dry har
      python3 -I tools/lab/ridealong.py twin CAND LIVE RTAG TAG LANE   (what shipcheck starts)
 Env for tests: RIDEALONG_Q (the bq dir), RIDEALONG_WORK, RIDE_PANEL (the fresh-map root), RIDEALONG_DRY=1.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import glob
 import json
 import math
@@ -54,11 +56,11 @@ import time
 LAB = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(LAB))
 sys.path.insert(0, LAB)
-Q = os.environ.get("RIDEALONG_Q", "/data/USER/st/bq")
-WORK = os.environ.get("RIDEALONG_WORK", "/data/USER/st/ridealong")
-PANEL = "/data/USER/st/panel"
-HARVEST_ROOTS = ["/data/USER/st/panel/*", "/data/USER/st/gate/*", "/data/USER/st/gate/*/*", "/data/USER/otf_tmp/*"]
-HELDOUT_LISTS = ["/data/USER/st/fl/fb2/heldout.txt"]
+Q = os.environ.get("RIDEALONG_Q", (NOVA_DATA + "/st/bq"))
+WORK = os.environ.get("RIDEALONG_WORK", (NOVA_DATA + "/st/ridealong"))
+PANEL = (NOVA_DATA + "/st/panel")
+HARVEST_ROOTS = [(NOVA_DATA + "/st/panel/*"), (NOVA_DATA + "/st/gate/*"), (NOVA_DATA + "/st/gate/*/*"), (NOVA_DATA + "/otf_tmp/*")]
+HELDOUT_LISTS = [(NOVA_DATA + "/st/fl/fb2/heldout.txt")]
 VACUOUS = {"w_dashgolem", "w_bushaltar"}  # genweird CHECK2 lambdas that accept any map: label match only
 
 
@@ -657,7 +659,7 @@ def libs(cand, twin):
     import cxebuild
     import smokefarm as SF
     fi = _flipinfo(twin)
-    tw = f"/data/USER/trunkproj/wasm/{fi['TRUNK']}-{fi['TRUNK_HASH']}.wasm"
+    tw = f"{NOVA_DATA}/trunkproj/wasm/{fi['TRUNK']}-{fi['TRUNK_HASH']}.wasm"
     cso = cxebuild.build_bot(cand, wasm=tw)
     tso = SF.patch_so(twin) or cxebuild.build_bot(twin)
     return cso, tso

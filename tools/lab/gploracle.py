@@ -11,6 +11,8 @@ Held-out scoring, both reported:
 Gain = mean over scored maps of the chosen plan's delta (p0 = 0).
 Usage: python3 -I tools/lab/gploracle.py [--winners F] [--maps DIR] [--cache F] [--min-n 30]
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import argparse
 import glob
 import hashlib
@@ -83,7 +85,7 @@ def text(node, ind=""):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--winners", default="/data/USER/st/b2392/p3/oracle/winners.tsv")
+    ap.add_argument("--winners", default=(NOVA_DATA + "/st/b2392/p3/oracle/winners.tsv"))
     ap.add_argument("--maps", default="")
     ap.add_argument("--cache", default="")
     ap.add_argument("--min-n", type=int, default=30)
@@ -91,7 +93,7 @@ def main():
     mapdir = a.maps or os.path.join(os.path.dirname(a.winners), "maps")
     # --maps may be a glob of dirs (b2392 or2: m1..m4)
     mpath = {os.path.basename(p)[:-7]: p for d in glob.glob(mapdir) for p in glob.glob(os.path.join(d, "*.map26a"))}
-    cache = a.cache or os.path.join("/data/USER/st/b2396", "oracle_" + hashlib.md5(a.winners.encode()).hexdigest()[:8] + "_feat.tsv")
+    cache = a.cache or os.path.join((NOVA_DATA + "/st/b2396"), "oracle_" + hashlib.md5(a.winners.encode()).hexdigest()[:8] + "_feat.tsv")
     gplfeat.build_cache(cache, [os.path.join(d, "*.map26a") for d in glob.glob(mapdir)])
     F = {}
     L = open(cache).read().splitlines()

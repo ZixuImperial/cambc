@@ -38,6 +38,8 @@ PAIRING. Every per-game metric is compared with the previous version opponent-pa
 OUTPUT. condor-work/reports/live/vNNN_digest.md, vNNN_summary.txt (5 lines), detector reports vNNN_*.md, one line
   appended to condor-work/reports/live/NEW_DIGESTS.log. State: /data/USER/livepipe/state.json.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import collections
 import fcntl
 import glob
@@ -53,19 +55,19 @@ import sys
 import time
 from datetime import datetime, timezone
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 LAB = REPO + "/tools/lab"
 sys.path.insert(0, LAB)
-CLI = "/data/USER/cambc400/bin/cambc400"
-PLAT = "/data/USER/plat"
-BQ = "/data/USER/st/bq"
-HOME = "/data/USER/livepipe"
+CLI = (NOVA_DATA + "/cambc400/bin/cambc400")
+PLAT = (NOVA_DATA + "/plat")
+BQ = (NOVA_DATA + "/st/bq")
+HOME = (NOVA_DATA + "/livepipe")
 STATE = HOME + "/state.json"
-REPORTS = "/homes/USER/condor-work/reports"
+REPORTS = (NOVA_HOME + "/condor-work/reports")
 LIVE = REPORTS + "/live"
 QUEUE = REPORTS + "/builder_queue.md"
 ECON = REPORTS + "/econ"
-TOPSIG = "/data/USER/scout2/py/topsig.py"
+TOPSIG = (NOVA_DATA + "/scout2/py/topsig.py")
 TOPSIG_TABLE = REPORTS + "/overnight/topsig_table.tsv"
 OUR_ID, US = "285f4eb5-e97f-4ea4-93c5-19e1590a1e5a", "BattleCats"
 UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"

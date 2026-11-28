@@ -1,4 +1,5 @@
 #!/bin/sh
+NOVA_TOOLS="${NOVA_TOOLS:-$(cd "$(dirname "$0")/.." && pwd)}"; . "$NOVA_TOOLS/paths.sh"  # machine paths: .env at the repo root
 # Local A/B test of two bots on this machine: every map, both sides. The fast path for testing; Condor
 # (tools/condor/abtest.sh) is for massive sweeps only.
 # usage: tools/lab/abl.sh BOT_A BOT_B NAME [MAPLIST] [REPEAT]
@@ -23,16 +24,16 @@
 # mechanism table (tools/lab/mech.py: time budget, opening, captures, sorties, banking, deaths; MECH=0 skips it).
 set -e
 renice -n 10 $$ >/dev/null 2>&1 || true  # bulk games yield to sessions (CLAUDE.md: machine load); a no-op when already niced
-REPO=/homes/USER/cambc; CLI=${ABL_CLI:-/data/USER/cambc500/bin/cambc500}
+REPO="${NOVA_REPO}"; CLI=${ABL_CLI:-"${NOVA_DATA}"/cambc500/bin/cambc500}
 # COMPILE CACHE (30 Oct): each bot's WASM is compiled once, not in every game (~4 -> ~0.35 CPU-s a game; same results)
-export CAMBC_WASMTIME_CACHE=${CAMBC_WASMTIME_CACHE:-/data/USER/wtcache}; mkdir -p "$CAMBC_WASMTIME_CACHE"
+export CAMBC_WASMTIME_CACHE=${CAMBC_WASMTIME_CACHE:-"${NOVA_DATA}"/wtcache}; mkdir -p "$CAMBC_WASMTIME_CACHE"
 # Default: cambc 5.0.0 = engine 3.0.0 (finals patch; default since 4 Nov ~23:45Z; before that 4.0.0 = engine 2.0.0, 3.0.4 earlier).
 # ABL_CLI picks another engine's client (e.g. /homes/USER/condor-work/bin/cambc304 = the old engine). Every CLI but 3.0.4 gets
 # its own base (SDK), project and build cache, suffixed by its version, and each run records its CLI in cli.txt, so
 # tools/lab/abindex.py never mixes games of two engines.
 CV=$("$CLI" --version 2> /dev/null | awk '{print $2}'); [ -n "$CV" ] || { echo "abl.sh: $CLI does not run"; exit 1; }
 SUF=$([ "$CV" = 3.0.4 ] || echo "_$CV"); [ "$CV" = 5.0.0 ] && SUF=_4.0.0  # 4 Nov finals patch: 5.0.0 builds the same wasm, so it shares 4.0.0's project, map bank and build cache (cli.txt still keeps the engines apart)
-BASE=${ABL_BASE:-/data/USER/work301$SUF}
+BASE=${ABL_BASE:-"${NOVA_DATA}"/work301$SUF}
 A=$1; B=$2; NAME=$3; ML=$4; REP=${5:-1}; JOBS=${JOBS:-12}
 [ -n "$NAME" ] || { echo "usage: abl.sh BOT_A BOT_B NAME [MAPLIST] [REPEAT]"; exit 1; }
 # NAME becomes a path that is rm -rf'ed below: a plain name only (a '/' could reach outside the run dir, a leading '.'
@@ -48,11 +49,11 @@ if [ "$A" != "$B" ] && [ -z "$ABL_SAME" ] && { [ "$RA" = "$RB" ] || [ "$HA" = "$
   echo "abl.sh: $A and $B are the same bot ($RA = $RB, sources $HA = $HB); copy the real dir first (tools/lab/newbot.sh), or ABL_SAME=1"; exit 1
 fi
 echo "## bots: $A $HA $RA | $B $HB $RB"
-OUT=/data/USER/abl/$NAME; PROJ=${ABL_PROJ:-/data/USER/ablproj$SUF}; CACHE=${ABL_CACHE:-/data/USER/ablcache2$SUF}
+OUT="${NOVA_DATA}"/abl/$NAME; PROJ=${ABL_PROJ:-"${NOVA_DATA}"/ablproj$SUF}; CACHE=${ABL_CACHE:-"${NOVA_DATA}"/ablcache2$SUF}
 # A rerun of the same NAME waits until the previous one has finished, summary and clean-up included: its rm -rf would
 # otherwise delete the outputs of games still being played and swap games.list under the running summary.
-mkdir -p /data/USER/abl/.locks
-exec 8> "/data/USER/abl/.locks/$NAME"
+mkdir -p "${NOVA_DATA}"/abl/.locks
+exec 8> "${NOVA_DATA}/abl/.locks/$NAME"
 flock -n 8 || { echo "## $NAME: waiting for the previous run of the same name to finish"; flock 8; }
 rm -rf "$OUT"; mkdir -p "$OUT/run" "$OUT/rep" "$OUT/st" "$PROJ" "$CACHE"
 echo "cambc $CV" > "$OUT/cli.txt"
@@ -91,7 +92,7 @@ for m in $MAPS; do
   done
 done
 echo "## $NAME: $id games queued $(date +%T)"
-exec 9> "${ABL_LOCK:-/data/USER/abl.lock}"
+exec 9> "${ABL_LOCK:-${NOVA_DATA}/abl.lock}"
 flock 9
 echo "## $NAME: started $(date +%T)"
 # Refresh the fixed project in place (rsync keeps unchanged files untouched, so cached builds stay valid).

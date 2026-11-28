@@ -10,6 +10,8 @@ sum over leaves of n x shrunk edge (> 0). Scored by 5-fold MAP CV (fit on train 
 one-hot coded). Also prints Table-B style 'best alternative cross-seat edge' per leaf for reference.
 Usage: python3 -I tools/lab/gploracle2.py [--winners F] [--maps GLOB] [--cache F] [--min-n 40] [--n0 auto]
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import argparse
 import glob
 import hashlib
@@ -26,9 +28,9 @@ import gplfeat  # noqa: E402
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--winners", default="/data/USER/st/b2392/p3/or2/winners.tsv")
-    ap.add_argument("--maps", default="/data/USER/st/b2392/p3/or2/m*")
-    ap.add_argument("--cache", default="/data/USER/st/b2396/or2_feat.tsv")
+    ap.add_argument("--winners", default=(NOVA_DATA + "/st/b2392/p3/or2/winners.tsv"))
+    ap.add_argument("--maps", default=(NOVA_DATA + "/st/b2392/p3/or2/m*"))
+    ap.add_argument("--cache", default=(NOVA_DATA + "/st/b2396/or2_feat.tsv"))
     ap.add_argument("--min-n", type=int, default=40)
     ap.add_argument("--n0", default="auto")
     a = ap.parse_args()

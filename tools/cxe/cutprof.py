@@ -126,7 +126,7 @@ def main():
             d = collections.Counter({fi: B[TS][fi] - A[TS].get(fi, 0) for fi in B[TS] if B[TS][fi] - A[TS].get(fi, 0) > 0})
             tot_cut.update(d)
             cut_rows.append((m, r, cuts[r], sum(d.values()), d))
-        print(f"{m}: {nr} rounds, {sum(cuts.values())} cut turns of team {"B" if TS else "A"} in {len(cuts)} rounds; profiled {min(per_map, len(cuts))}", flush=True)
+        print(f"{m}: {nr} rounds, {sum(cuts.values())} cut turns of team {'B' if TS else 'A'} in {len(cuts)} rounds; profiled {min(per_map, len(cuts))}", flush=True)
     mod = wasmparse.Module(cxebuild.wasm_of(bot, release=False))
     ids = set(tot_cut) | set(tot_all) | set(icut) | {fi for _, st in stacks for fi in st}
     raw = {fi: mod.names.get(fi, f"f{fi}") for fi in ids}
@@ -142,7 +142,7 @@ def main():
             f.write("cuts\tstack (bottom > top)\n")
             for st, c in sc.most_common():
                 f.write(f"{c}\t{' > '.join(nm.get(fi, f'f{fi}') for fi in st)}\n")
-    L = [f"cutprof {bot} v {opp}: {len(maps)} maps, {ncut} fuel cuts of {bot} (team {"B" if TS else "A"})", "",
+    L = [f"cutprof {bot} v {opp}: {len(maps)} maps, {ncut} fuel cuts of {bot} (team {'B' if TS else 'A'})", "",
          "functions on the call stack at the cuts (a function at 100% runs in every turn: the turn loop; read down to the first",
          "specific ones: they started the work that ran the turn dry):", f"{'cuts':>6} {'share':>6}  function"]
     for fi, v in icut.most_common(top + 15):

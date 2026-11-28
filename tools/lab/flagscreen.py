@@ -59,6 +59,8 @@ usage: python3 -I tools/lab/flagscreen.py pool [--days 4] [--min 0.500]
            two non-PICK screens on two different bases.
 Files: /data/USER/st/fs/TAG/ (design.json, log, maps/, result.txt); bank: /data/USER/st/fs/bank.json (+ bank.tsv view). Simulation of the gain: tools/lab/flagscreen_sim.py,
 docs/merge_queue.md."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME  # machine paths: .env at the repo root
 import glob
 import hashlib
 import json
@@ -74,9 +76,9 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
-BQ = "/data/USER/st/bq"
-FS = "/data/USER/st/fs"
-PANEL = "/data/USER/st/panel"
+BQ = (NOVA_DATA + "/st/bq")
+FS = (NOVA_DATA + "/st/fs")
+PANEL = (NOVA_DATA + "/st/panel")
 
 
 def live():
@@ -448,7 +450,7 @@ def scratch_copy(base, name):
 def drop_copy(name):
     """remove a copy this process made with scratch_copy (bots/NAME link + its /data folder), never anything else"""
     ln = os.path.join(REPO, "bots", name)
-    d = f"/data/USER/st/new/bots/{name}"
+    d = f"{NOVA_DATA}/st/new/bots/{name}"
     if os.path.islink(ln) and os.path.realpath(ln) == d:
         os.remove(ln)
         shutil.rmtree(d, ignore_errors=True)
@@ -863,7 +865,7 @@ def driver_alive(tag):
     return False
 
 
-RESCREEN_ALARM = "/data/USER/st/bq/bankrescreen.alarm"  # 10 Nov (Planner): a failed re-screen is an ALARM line (healthwatch shows it)
+RESCREEN_ALARM = (NOVA_DATA + "/st/bq/bankrescreen.alarm")  # 10 Nov (Planner): a failed re-screen is an ALARM line (healthwatch shows it)
 
 
 def build_fail_files(tag):
@@ -1040,7 +1042,7 @@ def bank_stale(b, before=690):
 def drop_dry(out):
     """remove the scratch copy a trunkmerge --dry we started made ('Remove it when done: rm bots/NAME and DIR')"""
     pairs = re.findall(r"rm bots/(\S+) and (\S+)", out) + [(m.group(2), m.group(1)) for m in
-                                                          re.finditer(r"fix them in (/data/USER/st/new/bots/(tmdry_\d+))/src", out)]
+                                                          re.finditer((r"fix them in (" + NOVA_DATA + r"/st/new/bots/(tmdry_\d+))/src"), out)]
     for nm, nd in pairs:
         nd = nd.rstrip(".")
         if not re.fullmatch(r"tmdry_\d+|nova_fsbkchk_\w+|nova_fs\w+t", nm):
@@ -1050,7 +1052,7 @@ def drop_dry(out):
             os.remove(pth)
         elif os.path.isdir(pth):
             shutil.rmtree(pth)
-        if os.path.basename(nd.rstrip("/")) == nm and nd.startswith("/data/USER/st/new/bots/") and os.path.isdir(nd):
+        if os.path.basename(nd.rstrip("/")) == nm and nd.startswith((NOVA_DATA + "/st/new/bots/")) and os.path.isdir(nd):
             shutil.rmtree(nd)
 
 
@@ -1061,10 +1063,10 @@ def tm_dry(args):
     out = pr.communicate()[0]
     nm = f"tmdry_{pr.pid}"
     ln = os.path.join(REPO, "bots", nm)
-    if os.path.islink(ln) and os.readlink(ln) == f"/data/USER/st/new/bots/{nm}":
+    if os.path.islink(ln) and os.readlink(ln) == f"{NOVA_DATA}/st/new/bots/{nm}":
         os.remove(ln)
-    if os.path.isdir(f"/data/USER/st/new/bots/{nm}"):
-        shutil.rmtree(f"/data/USER/st/new/bots/{nm}")
+    if os.path.isdir(f"{NOVA_DATA}/st/new/bots/{nm}"):
+        shutil.rmtree(f"{NOVA_DATA}/st/new/bots/{nm}")
     drop_dry(out)
     return pr.returncode, out
 
@@ -1301,7 +1303,7 @@ def room(tag, said=[0]):
             why.append(f"home {files} files")
     except (Exception,):  # noqa: BLE001
         pass
-    q = "/homes/USER/condor-runs/pilotq/queue"
+    q = (NOVA_HOME + "/condor-runs/pilotq/queue")
     try:
         normal = sum(1 for f in os.listdir(q) if f[:3].isdigit() and int(f[:3]) <= 500)
         if normal:

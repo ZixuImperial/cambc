@@ -11,6 +11,8 @@ usage: python3 -I tools/lab/ideas.py [status] [--hours 24] [--all]    (--all: ev
        python3 -I tools/lab/ideas.py conflicts [--apply]                dry-apply every queued diff onto the current base: which no longer apply
                                                                         (--apply: they leave the queue for armq.failed; shipbake runs this)
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import json
 import os
 import re
@@ -18,9 +20,9 @@ import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 LAB = f"{REPO}/tools/lab"
-Q = "/data/USER/st/bq"
+Q = (NOVA_DATA + "/st/bq")
 sys.path.insert(0, LAB)
 
 

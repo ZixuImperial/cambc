@@ -3,11 +3,13 @@ gold_share = G / (G + 10 x M): G = total camp gold, M = total camp gems over eve
              same as fablean goldgem.py's replay-group sums). Thirds on 128 ladder maps: < .22 gem-focused, >= .35 gold-focused.
 gcl_share  = gold-cluster tiles / (gold-cluster + gem-cluster tiles); -1 when the map has no cluster.
 gsh3       = 0 gem (<.22), 1 mixed, 2 gold (>=.35)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, "../.."), _nvd]
+from novapaths import NOVA_REPO  # machine paths: .env at the repo root
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, '/homes/USER/cambc/tools/lab')
+sys.path.insert(0, (NOVA_REPO + '/tools/lab'))
 import map26a  # noqa: E402
 import mapfeat  # noqa: E402
 

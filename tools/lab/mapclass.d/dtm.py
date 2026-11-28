@@ -8,10 +8,12 @@ Classes (either seat = the larger of the two seats' values):
   dtm_x_max   max over seats of dtm_x where dtm_ok, else 0
   dtm_ok_any  1 when either seat has dtm_ok, else 0
   dtm_h_max   max over seats of dtm_h where dtm_ok, else 0"""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, "../.."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import hashlib
 import os
 
-TABLE = os.environ.get("DTM_TABLE", "/data/USER/st/draftstock/cols/dtm_f7938d48f3987edf.tsv")
+TABLE = os.environ.get("DTM_TABLE", (NOVA_DATA + "/st/draftstock/cols/dtm_f7938d48f3987edf.tsv"))
 _T = {}
 
 

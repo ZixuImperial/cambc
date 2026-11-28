@@ -8,12 +8,14 @@ fix(spec) rewrites each DONOR:B in a comma list to DONOR:X when bots/DONOR/BASE 
 copied from the unbaked bot that base was baked from -> DONOR:<that bot>. Anything else is left as given.
 usage: python3 -I tools/lab/donorbase.py DONOR:BASE[,DONOR2:BASE2]   (prints the normalised spec)
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import os
 import re
 import sys
 
-REPO = "/homes/USER/cambc"
-DIFFBASE = "/data/USER/st/bq/diffbase.txt"
+REPO = NOVA_REPO
+DIFFBASE = (NOVA_DATA + "/st/bq/diffbase.txt")
 
 
 def _kv(path, key):

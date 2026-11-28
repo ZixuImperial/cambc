@@ -34,6 +34,8 @@ commands (all read one game unless noted):
                      26 Oct), pays the 1-20 s engine replay; a cached read takes ~0.15 s
 Champion labels: team A bodies are 1-6, team B bodies are K L N P R S (in body order); the ASCII legend lists them.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME  # machine paths: .env at the repo root
 import collections
 import gzip
 import hashlib
@@ -46,9 +48,9 @@ import subprocess
 import sys
 import zipfile
 
-RDEC = "/homes/USER/condor-work/tools/rdec.js"
+RDEC = (NOVA_HOME + "/condor-work/tools/rdec.js")
 DECODE_TIMEOUT = float(os.environ.get("REPLAY_DECODE_TIMEOUT", "120") or 120)  # 10 Nov (b1815: some replays never finish decoding): s
-DECODE_TIMEOUT_LOG = "/data/USER/st/bq/decode_timeouts.log"  # one line per timed-out replay (main machine only)
+DECODE_TIMEOUT_LOG = (NOVA_DATA + "/st/bq/decode_timeouts.log")  # one line per timed-out replay (main machine only)
 
 
 class DecodeTimeout(RuntimeError):
@@ -57,16 +59,16 @@ class DecodeTimeout(RuntimeError):
 
 def _note_timeout(src, what):
     import time
-    if not os.path.exists("/data/USER/st/bq/live.txt"):
+    if not os.path.exists((NOVA_DATA + "/st/bq/live.txt")):
         return
     try:
         with open(DECODE_TIMEOUT_LOG, "a") as f:
             f.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}\t{src or '?'}\t{what}\tpid {os.getpid()}\n")
     except OSError:
         pass
-CACHE = os.environ.get("RDEC_CACHE") or (os.path.exists("/data/USER/st/bq/live.txt") and "/data/USER/rdec_cache" or os.path.join(os.environ.get("_CONDOR_SCRATCH_DIR") or "/tmp", "USER-rdec_cache"))  # 10 Nov: /data on the main machine only  # readmany.py: nodes cache on the shared scratch
-PLAT = "/data/USER/plat"
-ABL = "/data/USER/abl"
+CACHE = os.environ.get("RDEC_CACHE") or (os.path.exists((NOVA_DATA + "/st/bq/live.txt")) and (NOVA_DATA + "/rdec_cache") or os.path.join(os.environ.get("_CONDOR_SCRATCH_DIR") or "/tmp", "USER-rdec_cache"))  # 10 Nov: /data on the main machine only  # readmany.py: nodes cache on the shared scratch
+PLAT = (NOVA_DATA + "/plat")
+ABL = (NOVA_DATA + "/abl")
 CAMP_CH = "weg$MG"  # wolf, elk, gem cluster, gold cluster, monolith, golem
 CAMP_NAMES = ["wolf", "elk", "gem_cluster", "gold_cluster", "monolith", "golem"]
 LABEL_B = "KLNPRS"

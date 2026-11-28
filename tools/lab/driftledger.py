@@ -8,6 +8,8 @@ held-out, both seats). 0.5 = no difference; above 0.5 = the ship beats the ancho
 unlike anchor.txt, which moves. A changed pool or anchor source shows in the pool= and anchor hash fields: compare only equal ones.
 This is a self-play measure on saved maps, not the fresh-map gate, and not a rating. Runs at CONDAB_PRIO -50, behind every gate.
 shipcheck starts it in the background after a submit, so it never blocks a ship; hand submits are picked up by --catchup."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import fcntl
 import hashlib
 import os
@@ -16,9 +18,9 @@ import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
-LEDGER = os.environ.get("LEDGER", "/homes/USER/condor-work/reports/drift_ledger.md")
-Q = "/data/USER/st/bq"
+REPO = NOVA_REPO
+LEDGER = os.environ.get("LEDGER", (NOVA_HOME + "/condor-work/reports/drift_ledger.md"))
+Q = (NOVA_DATA + "/st/bq")
 LIVE = Q + "/live.txt"
 ANCHORS = ["nova_b633_rythhp", "nova_b1016_bundle32"]  # v368, the fixed anchor; v396, the recent one
 LEG_S = int(os.environ.get("LEDGER_LEG_S", 6 * 3600))

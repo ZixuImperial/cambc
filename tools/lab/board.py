@@ -44,14 +44,16 @@ Roles (executors are roles; `role` maps them to the current session names, which
                                           [ref] when two sessions share a name)
   board.py list [--all] | show ID [--json] | stats [--days 7] | brief (compact lines for brief.py)
 State: reports/state/board.json, rendered to board.md after every change. --as names the acting session (or agent)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import fcntl, json, os, re, statistics, sys
 from datetime import datetime, timedelta, timezone
 
-ST = os.environ.get('BOARD_STATE') or '/homes/USER/condor-work/reports/state'      # override for tests
+ST = os.environ.get('BOARD_STATE') or (NOVA_HOME + '/condor-work/reports/state')      # override for tests
 B, MD, LOCK = ST + '/board.json', ST + '/board.md', ST + '/board.lock'
 JOBS, STALLS = ST + '/jobs.jsonl', ST + '/stalls.log'
 QUEUE, LEDGER, VERD = ST + '/queue.json', ST + '/hypotheses/ledger.tsv', ST + '/verdicts'
-REPO = '/homes/USER/cambc'
+REPO = NOVA_REPO
 STALE_H = {'implementing': 6, 'testing': 6, 'ready': 12, 'investigating': 24, 'proposed': 72}
 STAGES = ['proposed', 'investigating', 'implementing', 'testing', 'ready', 'released', 'rejected']
 ACTIVE, DONE = ('implementing', 'testing'), ('released', 'rejected')
@@ -155,7 +157,7 @@ def wip_refusal(b):
 
 def short(p):
     """A path as people say it: condor-work/..., a repo path, ~/..."""
-    for a, b in (('/homes/USER/condor-work/', 'condor-work/'), (REPO + '/', ''), ('/homes/USER/', '~/')):
+    for a, b in (((NOVA_HOME + '/condor-work/'), 'condor-work/'), (REPO + '/', ''), ((NOVA_HOME + '/'), '~/')):
         if p and p.startswith(a):
             return b + p[len(a):]
     return p or ''

@@ -9,8 +9,10 @@ from v383 to 2 Nov while opponents counted in full: compare only with reads afte
  nobank = a bag >= 100 gems held >= 300 consecutive alive rounds with no tribute;
  dlock  = rounds where >= 3 bodies of the team are all inside an empty streak (no move/attack/cast) of >= 20 rounds;
  fuel   = exhausted turns (end == 1); fault = end == 2."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_REPO  # machine paths: .env at the repo root
 import collections, json, os, sys
-sys.path.insert(0, '/homes/USER/cambc/tools/lab')
+sys.path.insert(0, (NOVA_REPO + '/tools/lab'))
 import replay as R
 
 def scan(rep, side, row):

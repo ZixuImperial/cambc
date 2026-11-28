@@ -37,6 +37,8 @@ REUSE. Every game already played on the decision maps between these two source v
 sprt, any Condor screen: tools/lab/abindex.py) counts and is not replayed. Each batch takes abl.sh's machine-wide
 lock on its own, so other A/Bs interleave. If either bot's source changes during the test it stops.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, maps_or_repo  # machine paths: .env at the repo root
 import math
 import os
 import subprocess
@@ -48,9 +50,9 @@ import abindex  # noqa: E402
 import abstat  # noqa: E402
 
 REPO = abindex.REPO
-FRESH = "/data/USER/genmaps_s/maplist.txt"
-ODD = ["/data/USER/genmaps_c/maplist.txt", "/data/USER/genmaps_p/maplist.txt"]  # custom first, then gen_p
-WORK_MAPS = "/data/USER/work301/maps"
+FRESH = (NOVA_DATA + "/genmaps_s/maplist.txt")
+ODD = [(NOVA_DATA + "/genmaps_c/maplist.txt"), (NOVA_DATA + "/genmaps_p/maplist.txt")]  # custom first, then gen_p
+WORK_MAPS = maps_or_repo(NOVA_DATA + "/work301/maps")
 VALIDATION = ("heldout", "unseen", "gate2", "altar1")  # abindex.map_set families kept for validation or screening only
 
 
@@ -147,9 +149,9 @@ def main():
     in_order = set(order)
     mu0, mu1 = 0.5 + d0, 0.5 + d1
     lo_b, hi_b = math.log(beta / (1 - alpha)), math.log((1 - beta) / alpha)
-    os.makedirs("/data/USER/sprt", exist_ok=True)
-    report = f"/data/USER/sprt/{name}.txt"
-    log = open(f"/data/USER/sprt/{name}.log", "a")
+    os.makedirs((NOVA_DATA + "/sprt"), exist_ok=True)
+    report = f"{NOVA_DATA}/sprt/{name}.txt"
+    log = open(f"{NOVA_DATA}/sprt/{name}.log", "a")
     t0 = time.time()
 
     def say(s):
@@ -204,7 +206,7 @@ def main():
         while os.path.exists(os.path.join(abindex.ABL, run)):
             k += 1
             run = f"sprt_{name}_b{k}"
-        ml = f"/data/USER/abl/.{run}.maps"
+        ml = f"{NOVA_DATA}/abl/.{run}.maps"
         open(ml, "w").write("".join(m + "\n" for m in todo))
         say(f"## batch {k}: {len(todo)} maps ({2 * len(todo)} games) -> abl.sh run {run}")
         r = subprocess.run(["sh", os.path.join(REPO, "tools/lab/abl.sh"), cand, base, run, ml],
@@ -271,7 +273,7 @@ def main():
                                       [f"From sprt.py {name}: {len(games)} games on its decision maps have features "
                                        f"({total} games between the two versions in all)."])
                 full += "\n".join(gamerep.paired(games, cand, base)) + "\n"
-                gp = f"/data/USER/sprt/{name}_games.md"
+                gp = f"{NOVA_DATA}/sprt/{name}_games.md"
                 open(gp, "w").write(full)
                 summ = full.split("## Summary (details in the numbered sections)")[1].split("\n## 1.")[0].strip()
                 say(f"## how the games went ({len(games)} games; full report {gp}):\n{summ}")

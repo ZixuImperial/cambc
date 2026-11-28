@@ -13,6 +13,8 @@ Run it as its own unit (the -g compile is ~1 min of one clang at a few GB):
   systemd-run --user --unit nova-lineprof-X -p MemoryMax=8G --working-directory=/homes/USER/cambc nice -n 10 python3 -I tools/cxe/lineprof.py BOT ...
 Writes /data/USER/st/cxe/lineprof/<bot>_<stamp>-<pid>/: report.txt, lines.tsv (root, innermost file:line, fuel), chains.tsv (root, full
 inline chain, fuel), identity.txt."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, maps_or_repo, cambc_cache  # machine paths: .env at the repo root
 import collections
 import difflib
 import hashlib
@@ -32,8 +34,8 @@ import cxebuild  # noqa: E402
 import wasmparse  # noqa: E402
 from w2c_lineprof import op_offsets, code_start  # noqa: E402  (importing it patches w2c in this process only; nothing is translated here)
 
-MAPDIR = "/data/USER/ablproj_4.0.0/maps"
-SDKBIN = "/data/USER/cambc-cache/wasi-sdk-33/bin"
+MAPDIR = maps_or_repo(NOVA_DATA + "/ablproj_4.0.0/maps")
+SDKBIN = cambc_cache("/wasi-sdk-33/bin")
 DEFAULT_ROOTS = ["::turn<0>()", "econ::observe()", "::play_turn_body<0>()", "combat::assess()", "::target_turn<0>()",
                  "::group_bounds(", "::group_bounds_loop("]  # 12 Nov (RC X519): group_bounds is on 55-82% of cut stacks
 OUTROOT = os.path.join(cxebuild.ROOT, "lineprof")

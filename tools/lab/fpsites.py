@@ -9,6 +9,8 @@ the functions its donor changed (funcdiff DONOR BASE, per DONOR:BASE pair, cache
 in both = 'FPBANK SITE HIT: <id> <function> <ship vNNN>', appended to /data/USER/st/bq/fpsites.alarm (since.py and healthwatch show it);
 an entry whose donor or base bot is gone (and not restorable here) is listed once as 'no site record'. The Planner rules on each hit:
 one re-test on live, never a re-roll. Entries under the re-test bar (point < .503, or n < 1,200; rare 420) are written RULED at once (Planner 12 Nov). Read-only on bots; shiprec.py starts it in the background after each ship."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import json
 import os
 import re
@@ -16,10 +18,10 @@ import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
-BANK = "/data/USER/st/fs/bank.json"
-CACHE = "/data/USER/st/fs/sites_cache.json"
-ALARM = "/data/USER/st/bq/fpsites.alarm"
+REPO = NOVA_REPO
+BANK = (NOVA_DATA + "/st/fs/bank.json")
+CACHE = (NOVA_DATA + "/st/fs/sites_cache.json")
+ALARM = (NOVA_DATA + "/st/bq/fpsites.alarm")
 SIG = re.compile(r"^\s+\S+:\d+-\d+\s+\+\d+\s+-\d+\s+(.*)$")
 
 
@@ -42,7 +44,7 @@ def funcs(a, b):
     return out
 
 
-ARMQ_LOG = "/data/USER/st/bq/armq.log"
+ARMQ_LOG = (NOVA_DATA + "/st/bq/armq.log")
 
 
 def donor_pair(bot):
@@ -73,7 +75,7 @@ def donor_pair(bot):
     return None
 
 
-DIFFS = (f"{REPO}/tools/lab/bank", "/homes/USER/condor-work/ideastore/ideas")
+DIFFS = (f"{REPO}/tools/lab/bank", (NOVA_HOME + "/condor-work/ideastore/ideas"))
 
 
 def diff_funcs(name):
@@ -113,7 +115,7 @@ def below_bar(e):
 
 def main():
     a = sys.argv[1:]
-    live = [ln.split() for ln in open("/data/USER/st/bq/live.txt") if ln.strip()]
+    live = [ln.split() for ln in open((NOVA_DATA + "/st/bq/live.txt")) if ln.strip()]
     new = a[a.index("--new") + 1] if "--new" in a else live[0][1]
     old = a[a.index("--old") + 1] if "--old" in a else live[1][1]
     ver = a[a.index("--ver") + 1] if "--ver" in a else live[0][0]

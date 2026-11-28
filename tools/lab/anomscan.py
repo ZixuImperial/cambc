@@ -25,6 +25,8 @@ Readers (their own rule each, unchanged; the Combat scripts are flat, so their r
   deathclass.py RECALL (Combat): a death while channelling a recall (that round or the one before)
 Not included: fleedir2.py (a direction profile, not a per-game anomaly count).
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import collections
 import importlib.util
 import math
@@ -34,11 +36,11 @@ import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
 
-LAB = "/homes/USER/cambc/tools/lab"
+LAB = (NOVA_REPO + "/tools/lab")
 sys.path.insert(0, LAB)
-SRC = {"qa": LAB + "/qa2.py", "hidbush": "/data/USER/st/bugx/hidbush.py",
-       "wronggate": "/data/USER/st/bugx/wronggate2.py",
-       "killgold": "/homes/USER/condor-work/reports/econ/killgold.py"}
+SRC = {"qa": LAB + "/qa2.py", "hidbush": (NOVA_DATA + "/st/bugx/hidbush.py"),
+       "wronggate": (NOVA_DATA + "/st/bugx/wronggate2.py"),
+       "killgold": (NOVA_HOME + "/condor-work/reports/econ/killgold.py")}
 _M = {}
 # class -> (label, reader, ours only?)
 CLASSES = [

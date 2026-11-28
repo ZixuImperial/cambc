@@ -8,11 +8,13 @@ usage: python3 -I tools/lab/replaypath.py MATCH_ID [MATCH_ID ...]       one line
        python3 -I tools/lab/replaypath.py --set DIR                      every game in a set dir (matches.txt), extracted or zipped
 Lookup order: an extracted replay (any plat/*/x_<id>/replay.repl26a, the set's own first), then a zip (plat/*/<id>.zip). As a module:
 replaypath.find(match_id, prefer_dir=None) -> path or None."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import glob
 import os
 import sys
 
-PLAT = "/data/USER/plat"
+PLAT = (NOVA_DATA + "/plat")
 
 
 def find(mid, prefer_dir=None):

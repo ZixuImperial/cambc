@@ -15,6 +15,8 @@ are dropped. The daemon keeps --target sets ready (owner 1 Nov: "use as much com
 none while the load average is above 24 or /data has under FP_MIN_FREE_GB (10) GB free, removes building/ dirs left by a dead build, and removes taken sets 2 days after their take (the consumer's
 DIR holds the maps it plays; taken/ID keeps only a stub with its otf.json). It also expires gate.py's kept fresh reads
 (PANEL/TAG/REUSABLE) unclaimed for FP_REUSE_TTL_H (6) hours: REUSABLE -> EXPIRED (atomic) and their maps removed."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import argparse
 import glob
 import json
@@ -26,11 +28,11 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-POOL = "/data/USER/st/freshpool"
-XPOOL = "/homes/USER/condor-runs/freshpool"  # 2 Nov: sets built on Condor nodes (tools/lab/freshjobs.py), one .tgz each, unpacked into POOL by the take
-PANEL = "/data/USER/st/panel"
+POOL = (NOVA_DATA + "/st/freshpool")
+XPOOL = (NOVA_HOME + "/condor-runs/freshpool")  # 2 Nov: sets built on Condor nodes (tools/lab/freshjobs.py), one .tgz each, unpacked into POOL by the take
+PANEL = (NOVA_DATA + "/st/panel")
 REUSE_TTL = float(os.environ.get("FP_REUSE_TTL_H", 6)) * 3600  # gate.py's kept fresh maps, unclaimed this long, are dropped
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 SET_N = 300
 # 4 Nov (Tool builder 2; Tool Builder's iteration report: 30+ info reads took every new set while shipchecks 1381/1382 waited 47-52
 # min and went INCONCLUSIVE): low-priority takes (info reads, draft probes, gate pre-reads, agents) leave the last RESERVE sets
@@ -321,7 +323,7 @@ def main():
             time.sleep(30)
             continue
         try:  # 5 Nov HOST: three set builds (12 workers) pushed load past cxe's 24 cap, so 210 local games waited on 2 slots; games first
-            cxe_wait = sum(1 for f in os.listdir("/data/USER/st/cxe/slots/wait") if not f.startswith("."))
+            cxe_wait = sum(1 for f in os.listdir((NOVA_DATA + "/st/cxe/slots/wait")) if not f.startswith("."))
         except OSError:
             cxe_wait = 0
         if cxe_wait and len(ready()) >= FP_GAMES_FIRST_KEEP:

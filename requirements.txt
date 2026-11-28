@@ -1,0 +1,4 @@
+# The one place the cambc CLI version is pinned. `make setup` installs this into .venv.
+cambc==5.0.1
+mcp==2.3.0
+numpy

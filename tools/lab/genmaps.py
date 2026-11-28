@@ -37,6 +37,8 @@ pool maps walk more than 80. They come after the pathological maps so that gen_0
 Fairness: the engine mirrors every wall, hole, bush, altar and camp itself (a spec lists one tile per mirror pair),
 so both teams get the same map; the decode check confirms it.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME  # machine paths: .env at the repo root
 import argparse
 import json
 import os
@@ -50,9 +52,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import map26a  # noqa: E402
 import mapfeat  # noqa: E402
 
-MKMAP = '/homes/USER/condor-work/sandbox/mkmap.js'
-WASM = '/homes/USER/condor-work/engine/v1_0_2.wasm'
-INSTALL_DIRS = ['/data/USER/work301/maps', '/homes/USER/condor-work/proj301/maps']
+MKMAP = (NOVA_HOME + '/condor-work/sandbox/mkmap.js')
+WASM = (NOVA_HOME + '/condor-work/engine/v1_0_2.wasm')
+INSTALL_DIRS = [(NOVA_DATA + '/work301/maps'), (NOVA_HOME + '/condor-work/proj301/maps')]
 
 FLOOR, WALL, HOLE, BUSH, ALTAR = 0, 1, 2, 3, 4
 WOLF, ELK, GEM, GOLD, MONO, GOLEM = range(6)
@@ -1392,7 +1394,7 @@ def main():
     a = ap.parse_args()
     # --dev: the development twin (same recipes, other seeds), named gen_dev_NN so abl.sh's default list skips it
     prefix, base = ('gen_dev_', 500000) if a.dev else ('gen_', 0)
-    a.outdir = a.outdir or ('/data/USER/genmaps_dev' if a.dev else '/data/USER/genmaps')
+    a.outdir = a.outdir or ((NOVA_DATA + '/genmaps_dev') if a.dev else (NOVA_DATA + '/genmaps'))
     install_dirs = INSTALL_DIRS[:1] if a.dev else INSTALL_DIRS
     if a.show:
         print(open(os.path.join(a.outdir, f'{prefix}{a.show:02d}.txt')).read())

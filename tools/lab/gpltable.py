@@ -18,6 +18,8 @@ Out: --out DIR (default /data/USER/st/b2396/gpl_out): table.md (human), chooser.
 chooser.tsv (type, plan, n, edge), flips.txt (the flip.sh string). Prints table.md.
 Usage: python3 -I tools/lab/gpltable.py [--in GLOB] [--out DIR] [--z 1.96] [--prefix GPC] [--min-maps 30] [--mapdir DIR] [--share-dir DIR]
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import argparse
 import collections
 import glob
@@ -313,8 +315,8 @@ def share_from_dir(d):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--in", dest="inp", default="/data/USER/st/b2392/p3/chunk_*.tsv")
-    ap.add_argument("--out", default="/data/USER/st/b2396/gpl_out")
+    ap.add_argument("--in", dest="inp", default=(NOVA_DATA + "/st/b2392/p3/chunk_*.tsv"))
+    ap.add_argument("--out", default=(NOVA_DATA + "/st/b2396/gpl_out"))
     ap.add_argument("--z", type=float, default=1.96)
     ap.add_argument("--prefix", default="GPC")
     ap.add_argument("--min-maps", type=int, default=30)

@@ -13,6 +13,8 @@ Isolation (refuses otherwise):
     SLUG/gen/manifest.tsv lists each kept map: name, sha1, family, class value
   - runs as you start it (start it as a nice'd, memory-capped transient unit); rarebank's scan never reads rarebank/ dirs
 The candidate's flag-0 identity on off-class maps is prearm's 40/40 cxeident (record it in the line's prereg)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import hashlib
 import json
 import os
@@ -20,13 +22,13 @@ import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 sys.path.insert(0, os.path.join(REPO, "tools/lab"))
 import mapclass  # noqa: E402
 import rarebank as rb  # noqa: E402
 
-OK = "/data/USER/st/bq/rare_generate_ok.txt"
-CLS = "/data/USER/st/bq/rarebank_class.tsv"
+OK = (NOVA_DATA + "/st/bq/rare_generate_ok.txt")
+CLS = (NOVA_DATA + "/st/bq/rarebank_class.tsv")
 
 
 def approved(slug):

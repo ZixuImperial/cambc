@@ -13,6 +13,8 @@ cxebuild.compile_all calls compile_parts(); parts it returns are done, the rest 
 Off: CXE_CC_LOCAL=1. CXE_CC_MIN (2): with fewer parts to compile stay local (a data-only flip: one part, 0.7 s). CXE_CC_ITEMS (1): pilot items per build.
 CXE_CC_PICKUP (25 s): no pilot started by then -> local. CXE_CC_WAIT (90 s): the whole budget. CXE_CC_AUDIT (0.1).
 CLI: python3 -I tools/cxe/pilotcc.py --selftest [N]   N pilot items each compile every part of one wasm; all objects compared with local ones."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME  # machine paths: .env at the repo root
 import contextlib
 import gzip
 import hashlib
@@ -29,10 +31,10 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "lab"))
-RT_HOME = "/homes/USER/condor-runs/cxe"  # nodes read /homes, not /data
-STAGE = "/homes/USER/condor-runs/stage"
-MEMO = os.path.join(os.environ.get("CXE_ROOT", "/data/USER/st/cxe"), "pilotcc_stage.json")
-LOGF = os.path.join(os.environ.get("CXE_ROOT", "/data/USER/st/cxe"), "pilotcc.log")
+RT_HOME = (NOVA_HOME + "/condor-runs/cxe")  # nodes read /homes, not /data
+STAGE = (NOVA_HOME + "/condor-runs/stage")
+MEMO = os.path.join(os.environ.get("CXE_ROOT", (NOVA_DATA + "/st/cxe")), "pilotcc_stage.json")
+LOGF = os.path.join(os.environ.get("CXE_ROOT", (NOVA_DATA + "/st/cxe")), "pilotcc.log")
 PRIO = 20
 PART_HDR = '#include "w2c_rt.h"\n#include <stdlib.h>\n#include <stdio.h>\n'  # all the headers w2c.py's parts use (stdio: the profiling variants)
 # 11 Nov (Builder/b1841: dbgso's shim failed on bits/types/once_flag.h and built locally, 400+ s): dbgshim.c defines _GNU_SOURCE, which
@@ -371,5 +373,5 @@ def selftest(n, d):
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--selftest":
         sys.path.insert(0, HERE)
-        sys.exit(selftest(int(sys.argv[2]) if len(sys.argv) > 2 else 4, sys.argv[3] if len(sys.argv) > 3 else "/data/USER/st/sc1/ref"))
+        sys.exit(selftest(int(sys.argv[2]) if len(sys.argv) > 2 else 4, sys.argv[3] if len(sys.argv) > 3 else (NOVA_DATA + "/st/sc1/ref")))
     sys.exit(__doc__)

@@ -3,14 +3,16 @@
 seat-A and seat-B games in gameindex.tsv: replay.load(path, us=SEAT) and gamesum.load(id) must give g.us == our_seat, team_name(g.us) == "us",
 and the replay's own winner must agree with gameindex's result. Exit 1 on any mismatch.
 usage: python3 -I tools/lab/test_seat.py"""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import csv
 import sys
 
-sys.path.insert(0, "/homes/USER/cambc/tools/lab")
+sys.path.insert(0, (NOVA_REPO + "/tools/lab"))
 import gamesum as GS  # noqa: E402
 import replay as R  # noqa: E402
 
-rows = [r for r in csv.DictReader(open("/data/USER/st/gameindex.tsv"), delimiter="\t") if r["path"] != "-" and r["our_seat"] in "ab"
+rows = [r for r in csv.DictReader(open((NOVA_DATA + "/st/gameindex.tsv")), delimiter="\t") if r["path"] != "-" and r["our_seat"] in "ab"
         and r["result"] in ("win", "loss")]
 bad = 0
 for seat in "ab":

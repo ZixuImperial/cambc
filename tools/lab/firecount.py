@@ -12,6 +12,8 @@ usage: python3 -I tools/lab/firecount.py BOT "FLAG=V [FLAG2=V2 ...]" [--n 100 | 
 Debug code costs more fuel than release, so a debug bot runs out of fuel sooner on heavy turns: the counts are a firing check, not a
 score (never score a diag copy). Results: /data/USER/st/firecount/TAG/result.txt; the diag copy and maps go at the end (--keep keeps).
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import collections
 import glob
 import json
@@ -22,10 +24,10 @@ import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 LAB = f"{REPO}/tools/lab"
 CXE = f"{REPO}/tools/cxe"
-ROOT = "/data/USER/st/firecount"
+ROOT = (NOVA_DATA + "/st/firecount")
 sys.path.insert(0, LAB)
 sys.path.insert(0, CXE)
 FUNC = re.compile(r"^(?!\s)(?!namespace\b|struct\b|class\b|enum\b|using\b|typedef\b|template\b|static_assert\b|#)([^\n;{}()]*?\b(\w+)\s*\([^;{}]*\)\s*(?:const\s*)?(?:noexcept\s*)?)\n\{\n", re.M)
@@ -166,7 +168,7 @@ def main():
         sys.exit(__doc__)
     bot, fl = a[0], a[1]
     n = int(a[a.index("--n") + 1]) if "--n" in a else 100
-    vs = a[a.index("--vs") + 1] if "--vs" in a else open("/data/USER/st/bq/live.txt").readline().split()[1]
+    vs = a[a.index("--vs") + 1] if "--vs" in a else open((NOVA_DATA + "/st/bq/live.txt")).readline().split()[1]
     tag = a[a.index("--tag") + 1] if "--tag" in a else "fc" + time.strftime("%m%d%H%M%S", time.gmtime())
     keep = "--keep" in a
     flips = dict(x.split("=", 1) for x in fl.replace(",", " ").split() if "=" in x)

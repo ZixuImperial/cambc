@@ -8,12 +8,14 @@ A delete is refused when the target is kept, OR when a kept path lies under it (
 usage: python3 -I tools/lab/keeplist.py check PATH...      prints KEPT/free per path
        python3 -I tools/lab/keeplist.py --filter LISTFILE   free paths to stdout, refusals to stderr (rmdata.sh uses it)
        python3 -I tools/lab/keeplist.py list                every kept path"""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import os
 import re
 import sys
 
-KEEP = os.environ.get("KEEP_PATHS", "/homes/USER/condor-work/keep_paths.txt")  # on /homes: rmdata --host on any machine reads it
-PATH_RE = re.compile(r"/data/USER/[^\s\"'<>,;)\]}]+")
+KEEP = os.environ.get("KEEP_PATHS", (NOVA_HOME + "/condor-work/keep_paths.txt"))  # on /homes: rmdata --host on any machine reads it
+PATH_RE = re.compile((NOVA_DATA + r"/[^\s\"'<>,;)\]}]+"))
 _cache = {"mt": None, "keys": []}
 
 
@@ -81,7 +83,7 @@ def guard(module_os, module_shutil):
     module_shutil.rmtree = lambda p, *a, **k: _skip(p, rt, *a, **k)
 
 
-BOT_RE = re.compile(r"^(?:/data/USER/st/new/bots|/homes/USER/cambc/bots)/(nova_[A-Za-z0-9_.+-]+)/?$")
+BOT_RE = re.compile((r"^(?:" + NOVA_DATA + r"/st/new/bots|" + NOVA_REPO + r"/bots)/(nova_[A-Za-z0-9_.+-]+)/?$"))
 INUSE_AGE_H = float(os.environ.get("RMDATA_BOT_MIN_AGE_H", "3"))
 
 
@@ -102,10 +104,10 @@ def inuse_bots():
             continue
         for n in names.findall(c):
             use.setdefault(n, "running process")
-    bd = "/homes/USER/cambc/bots"
+    bd = (NOVA_REPO + "/bots")
     try:  # 12 Nov ~22:2xZ (TB, owner-OK'd guarded bots/ link prune): a marker shipwatch ended or skipped > 6 h ago is no longer live
         import json as _json
-        _sw = _json.load(open("/data/USER/st/bq/shipwatch_state.json"))
+        _sw = _json.load(open((NOVA_DATA + "/st/bq/shipwatch_state.json")))
     except (OSError, ValueError):
         _sw = {}
     _old = lambda n: (isinstance(_sw.get(n), dict) and str(_sw[n].get("status", "")).startswith(("ended", "skipped"))  # noqa: E731
@@ -126,7 +128,7 @@ def inuse_bots():
     # 11 Nov (bk754: 23 of 32 arms were deleted at 16:18 while queued, so they 'ended rc 0' with no games): every bot of a flagscreen
     # whose run has not finished (no "all arms ended" in its log) -- its arms, trunk and idea bots from design.json -- is in use
     import glob as _g
-    for dj in _g.glob("/data/USER/st/fs/*/design.json"):
+    for dj in _g.glob((NOVA_DATA + "/st/fs/*/design.json")):
         try:
             lg = os.path.join(os.path.dirname(dj), "log")
             if os.path.exists(lg) and "all arms ended" in open(lg, errors="replace").read()[-4000:]:
@@ -138,7 +140,7 @@ def inuse_bots():
                 use.setdefault(n, "running flagscreen " + os.path.basename(os.path.dirname(dj)))
         except OSError:
             pass
-    for fn in ("/data/USER/st/bq/armq.txt", "/data/USER/st/bq/fixbatch.tsv", "/data/USER/st/bq/train.tsv"):
+    for fn in ((NOVA_DATA + "/st/bq/armq.txt"), (NOVA_DATA + "/st/bq/fixbatch.tsv"), (NOVA_DATA + "/st/bq/train.tsv")):
         try:
             for n in names.findall(open(fn, errors="replace").read()):
                 use.setdefault(n, os.path.basename(fn))
@@ -149,7 +151,7 @@ def inuse_bots():
 
 def bot_young(n):
     import time
-    for d in (f"/data/USER/st/new/bots/{n}", f"/data/USER/st/new/bots/{n}/src", f"/homes/USER/cambc/bots/{n}"):
+    for d in (f"{NOVA_DATA}/st/new/bots/{n}", f"{NOVA_DATA}/st/new/bots/{n}/src", f"{NOVA_REPO}/bots/{n}"):
         try:
             # 11 Nov (Builder/b1827: nova_b1827_geh deleted 3 min after newbot.sh): a copy made with preserved times keeps its base's old
             # mtime, so the newest of mtime and ctime (dir and link) counts; ctime is the copy's own creation
@@ -169,7 +171,7 @@ def main():
             p = ln.strip()
             if not p:
                 continue
-            q = p if p.startswith("/") else "/data/USER/" + p
+            q = p if p.startswith("/") else (NOVA_DATA + "/") + p
             w = why(q)
             if w:
                 print(f"rmdata: refused (keep-list: {w}): {p}", file=sys.stderr)

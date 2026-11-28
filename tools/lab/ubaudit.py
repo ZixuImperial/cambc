@@ -41,13 +41,15 @@ Diff: a site is (kind, file, line, col) (pos-oob: the caller's file:line). BASE 
 through a line diff of the two instrumented sources, so code moved by an insertion still matches. CAND-only = NEW.
 Verdict: PASS = 0 new sites, 0 CAND traps / hardening asserts, 0 CAND bot faults. Exit 0 pass, 1 fail, 2 harness error.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import collections, difflib, fcntl, hashlib, io, json, os, random, re, shutil, subprocess, sys, tarfile, threading, time, zipfile
 
 VERSION = 'ubaudit-v2-mirror'  # v3 changed only scheduling, so cache entries stay valid
-REPO = '/homes/USER/cambc'
-AUD = '/data/USER/st/audit'
-CLI = os.environ.get('UB_CLI', '/data/USER/cambc500/bin/cambc500')
-WS = '/data/USER/work301_4.0.0'      # abl.sh's cambc 4.0.0 workspace: sdk, cmake, every map
+REPO = NOVA_REPO
+AUD = (NOVA_DATA + '/st/audit')
+CLI = os.environ.get('UB_CLI', (NOVA_DATA + '/cambc500/bin/cambc500'))
+WS = (NOVA_DATA + '/work301_4.0.0')      # abl.sh's cambc 4.0.0 workspace: sdk, cmake, every map
 PROJ = AUD + '/ubproj'
 CACHE = AUD + '/ubcache'
 SLOTS = AUD + '/ubslots'
@@ -67,7 +69,7 @@ WANT = SLOTS + '/want'
 # (submit, hold, timeout, bad output) tries Condor once more, then stops (exit 2; UB_LOCAL=1: the local path). A compile or link error stops at once.
 # Same CLI binary (condor-work/bin/cambc400 == the local one) and same sources, so the games and their sites are the same.
 REMOTE = os.environ.get('UB_REMOTE', '1' if os.path.exists(AUD + '/REMOTE') else '0') == '1'
-UBQ = '/homes/USER/condor-work/ubq'  # per-side job dirs (in.tgz, out.tgz, logs: ~7 files), removed after each side
+UBQ = (NOVA_HOME + '/condor-work/ubq')  # per-side job dirs (in.tgz, out.tgz, logs: ~7 files), removed after each side
 NODE_SH = REPO + '/tools/lab/ubaudit_node.sh'
 RCPUS = int(os.environ.get('UB_REMOTE_CPUS', '8'))
 RTIMEOUT = int(os.environ.get('UB_REMOTE_TIMEOUT', '2700'))  # s from submit to a complete OUT.tgz, else local fallback
@@ -79,11 +81,11 @@ HARNESS = [AUD + '/ubrt.cpp', AUD + '/patch_pos.py', AUD + '/ubx.py', AUD + '/pr
 FAMILIES = [  # (family, share, source)
     ('pool', 0.35, 'pool'),
     ('gen', 0.15, 'gen_s'),
-    ('patho', 0.10, '/data/USER/patho4.txt'),
-    ('genpatho', 0.10, '/data/USER/genmaps_p/maplist.txt'),
-    ('islands', 0.10, '/data/USER/genmaps_p/maplist_islands.txt'),
-    ('dominant', 0.10, '/data/USER/genmaps_dom/maplist_dev.txt'),
-    ('crossing', 0.10, '/data/USER/genmaps_xing/maplist_dev.txt'),
+    ('patho', 0.10, (NOVA_DATA + '/patho4.txt')),
+    ('genpatho', 0.10, (NOVA_DATA + '/genmaps_p/maplist.txt')),
+    ('islands', 0.10, (NOVA_DATA + '/genmaps_p/maplist_islands.txt')),
+    ('dominant', 0.10, (NOVA_DATA + '/genmaps_dom/maplist_dev.txt')),
+    ('crossing', 0.10, (NOVA_DATA + '/genmaps_xing/maplist_dev.txt')),
 ]
 
 

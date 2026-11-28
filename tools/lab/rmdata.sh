@@ -1,4 +1,5 @@
 #!/bin/sh
+NOVA_TOOLS="${NOVA_TOOLS:-$(cd "$(dirname "$0")/.." && pwd)}"; . "$NOVA_TOOLS/paths.sh"  # machine paths: .env at the repo root
 # rmdata.sh: the one way agents delete data we no longer need (owner 5 Nov: "just delete anything we do not need ... add it as a
 # permission everywhere"). The allow rule covers only this script, so every deletion passes these checks:
 #   - a path must be under /data/USER/ or /homes/USER/{condor-work,condor-runs}/ or /homes/USER/cambc/bots/ (no '..');
@@ -19,14 +20,14 @@ done
 [ $# -eq 1 ] || { sed -n '2,11p' "$0"; exit 2; }
 list=$1
 if [ -n "$host" ]; then
-  exec ssh -o BatchMode=yes "$host" sh /homes/USER/cambc/tools/lab/rmdata.sh ${dry:+--dry} "$list"
+  exec ssh -o BatchMode=yes "$host" sh "${NOVA_REPO}"/tools/lab/rmdata.sh ${dry:+--dry} "$list"
 fi
 [ -f "$list" ] || { echo "rmdata: no list $list on $(hostname)" >&2; exit 2; }
-BQ=/data/USER/st/bq
+BQ="${NOVA_DATA}"/st/bq
 # 8 Nov: the keep-list (/homes/USER/condor-work/keep_paths.txt, tools/lab/keeplist.py): kept paths, and folders holding one, are
 # refused in ONE python pass before the loop (no process per path)
 kfree=$(mktemp "${TMPDIR:-/tmp}/rmdata.free.XXXXXX"); kref=$(mktemp "${TMPDIR:-/tmp}/rmdata.kept.XXXXXX")
-if python3 -I /homes/USER/cambc/tools/lab/keeplist.py --filter "$list" > "$kfree" 2> "$kref"; then
+if python3 -I "${NOVA_REPO}"/tools/lab/keeplist.py --filter "$list" > "$kfree" 2> "$kref"; then
   cat "$kref" >&2; krefused=$(grep -c '^rmdata: refused' "$kref"); list=$kfree
 else
   echo "rmdata: keep-list check failed: nothing deleted" >&2; rm -f "$kfree" "$kref"; exit 2
@@ -39,15 +40,15 @@ n=0; refused=${krefused:-0}; failed=0; absent=0
 stamp=$(date -u +%FT%TZ); hn=$(hostname); todo=$(mktemp "${TMPDIR:-/tmp}/rmdata.XXXXXX")
 while IFS= read -r p; do
   [ -n "$p" ] || continue
-  case "$p" in /*) ;; *) p="/data/USER/$p" ;; esac
+  case "$p" in /*) ;; *) p="${NOVA_DATA}/$p" ;; esac
   p=${p%/}
   case "$p" in *..*) echo "rmdata: refused (..): $p" >&2; refused=$((refused+1)); continue ;; esac
   case "$p" in
-    /data/USER/?*|/homes/USER/condor-work/?*|/homes/USER/condor-runs/?*|/homes/USER/cambc/bots/?*) ;;
+    "${NOVA_DATA}"/?*|"${NOVA_HOME}"/condor-work/?*|"${NOVA_HOME}"/condor-runs/?*|"${NOVA_REPO}"/bots/?*) ;;
     *) echo "rmdata: refused (outside the data areas): $p" >&2; refused=$((refused+1)); continue ;;
   esac
   case "$p" in
-    $BQ|$BQ/live.txt|$BQ/best_model.txt|$BQ/baseline.txt|$BQ/armq.txt|$BQ/pending_reads.txt|$BQ/failure_chains.md|/data/USER/st/new/bots|/data/USER/st/new)
+    $BQ|$BQ/live.txt|$BQ/best_model.txt|$BQ/baseline.txt|$BQ/armq.txt|$BQ/pending_reads.txt|$BQ/failure_chains.md|"${NOVA_DATA}"/st/new/bots|"${NOVA_DATA}"/st/new)
       echo "rmdata: refused (pipeline state): $p" >&2; refused=$((refused+1)); continue ;;
   esac
   b=${p##*/}

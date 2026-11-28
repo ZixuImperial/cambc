@@ -48,6 +48,8 @@ flag cuts the game into windows (files in /data/USER/st/crit/<id8>/):
     A verdict rewritten after its grill needs a new grill.
 A game is DONE when every window has a valid verdict and an agreeing grill; DISPUTED when a grill says no; else OPEN.
 Nothing here plays games: puppet.py / local repro are the walker's choice, named in CHECK."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import collections
 import contextlib
 import glob
@@ -63,7 +65,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import replay as R  # noqa: E402
 
-ROOT = os.environ.get("CRIT_ROOT", "/data/USER/st/crit")  # CRIT_ROOT: a test area
+ROOT = os.environ.get("CRIT_ROOT", (NOVA_DATA + "/st/crit"))  # CRIT_ROOT: a test area
 INDEX = f"{ROOT}/index.jsonl"
 FIELDS = ("WHAT", "WHY", "BETTER", "CHECK", "CONF")
 
@@ -86,7 +88,7 @@ def gdir(spec):
     mid = re.search(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", spec)  # a replay path that names its match (x_ID/replay.repl26a)
     if mid:
         return f"{ROOT}/{mid.group(0)}"
-    return f"{ROOT}/{re.sub(r'[^\w.-]', '_', os.path.basename(spec))}"
+    return ROOT + "/" + re.sub(r'[^\w.-]', '_', os.path.basename(spec))
 
 
 def capture(fn, *a):
@@ -620,7 +622,7 @@ def cmd_brief(a):
         os.makedirs(bd, exist_ok=True)
         evid = f"{bd}/window_{n}.txt"
         open(evid, "w").write(open(f"{d}/window_{n}.txt").read())
-    head = ("First read and follow /homes/USER/cambc/condor-work/reports/primer_core.md (the walker rules; 9 Nov: .claude/agents/nova-walk.md is gone). "
+    head = (("First read and follow " + NOVA_REPO + "/condor-work/reports/primer_core.md (the walker rules; 9 Nov: .claude/agents/nova-walk.md is gone). ")
             + ("LIGHT game (one walk, no grill: keep it to ~20 calls). " if os.path.exists(f"{d}/LIGHT") else "")
             + 
             f"CRITICAL game {meta['spec']} (us = team {meta['us']}), window {n}: rounds {w['a']}-{w['b']}, our net {w['net']:+d} gems. "
@@ -824,10 +826,10 @@ def cmd_check(a):
     sys.exit(1 if bad else 0)
 
 
-LIVE = "/data/USER/st/bq/live.txt"
-PLATLOCK = "/homes/USER/cambc/tools/lab/platlock.sh"
-CLI = "/data/USER/cambc400/bin/cambc400"
-AUTO_SET = "/data/USER/plat/crit_auto"
+LIVE = (NOVA_DATA + "/st/bq/live.txt")
+PLATLOCK = (NOVA_REPO + "/tools/lab/platlock.sh")
+CLI = (NOVA_DATA + "/cambc400/bin/cambc400")
+AUTO_SET = (NOVA_DATA + "/plat/crit_auto")
 OUR = "BattleCats"
 
 
@@ -836,7 +838,7 @@ def played_version(spec):
     """11 Nov (Planner/Coordinator: 01a1ca2f was played by v746 but flagged at v752 live): the version that PLAYED a match, from the
     climb lanes' games.tsv (version first, match id fourth), then gameindex.tsv's version column; None when unknown."""
     import glob as _g
-    for p in sorted(_g.glob("/data/USER/st/climb*/games.tsv")):
+    for p in sorted(_g.glob((NOVA_DATA + "/st/climb*/games.tsv"))):
         try:
             for ln in open(p, errors="replace"):
                 c = ln.rstrip("\n").split("\t")
@@ -845,7 +847,7 @@ def played_version(spec):
         except OSError:
             continue
     try:
-        for ln in open("/data/USER/st/gameindex.tsv", errors="replace"):
+        for ln in open((NOVA_DATA + "/st/gameindex.tsv"), errors="replace"):
             if ln.startswith(spec + "\t"):
                 v = ln.split("\t")[3]
                 return v if v.startswith("v") else None
@@ -1077,7 +1079,7 @@ def auto_pass(gap, dry, light_every=1800, per_pass=int(os.environ.get("CRIT_PER_
     # the slow back-fill; untriaged 31 -> 120 in 30 min): the pass lists games from the start of the version CRIT_LOOKBACK (2) ships back;
     # games an older version played are triaged under that version (vercheck), losses first as before
     try:
-        rows_ = [ln.split() for ln in open("/data/USER/st/bq/live.txt") if ln.strip() and not ln.startswith("#")]
+        rows_ = [ln.split() for ln in open((NOVA_DATA + "/st/bq/live.txt")) if ln.strip() and not ln.startswith("#")]
         k = min(int(os.environ.get("CRIT_LOOKBACK", "2")), len(rows_) - 1)
         if k > 0 and len(rows_[k]) > 2 and rows_[k][2] < since:
             since = rows_[k][2]
@@ -1092,7 +1094,7 @@ def auto_pass(gap, dry, light_every=1800, per_pass=int(os.environ.get("CRIT_PER_
     tri = {r["id"] for r in triage_rows()}
     games = []
     # 11 Nov ~22:3xZ owner: "do not use our unranked games for now" (bq/UNRANKED_OFF): ranked only while that file exists
-    for kind in (("ranked",) if os.path.exists("/data/USER/st/bq/UNRANKED_OFF") else ("ranked", "unranked")):  # owner 5 Nov: unranked games as well
+    for kind in (("ranked",) if os.path.exists((NOVA_DATA + "/st/bq/UNRANKED_OFF")) else ("ranked", "unranked")):  # owner 5 Nov: unranked games as well
         cur = None
         for _ in range(10):
             d = json.loads(plat(["matches", "list", "--team", "me", "--kind", kind, "--limit", "100", "--json"] + (["--cursor", cur] if cur else [])))
@@ -1121,7 +1123,7 @@ def auto_pass(gap, dry, light_every=1800, per_pass=int(os.environ.get("CRIT_PER_
         nt += 1
         try:
             fetch_replay(mid, us_t["side"], m, foe)
-            if not os.path.exists("/data/USER/st/bq/vercheck_OFF"):  # 8 Nov (b1570): an old submission may have played it (groups other teams open)
+            if not os.path.exists((NOVA_DATA + "/st/bq/vercheck_OFF")):  # 8 Nov (b1570): an old submission may have played it (groups other teams open)
                 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
                 import vercheck
                 vplay = v
@@ -1193,7 +1195,7 @@ def auto_pass(gap, dry, light_every=1800, per_pass=int(os.environ.get("CRIT_PER_
             fetch_replay(mid, us_t["side"], m, foe)
             # 8 Nov (Combat: two v613 'HIGH' losses to Rogue Lock Pickers re-played non-exact at r4; vercheck: another version played
             # them): critical losses skip the triage above, so the version check runs here too
-            if not os.path.exists("/data/USER/st/bq/vercheck_OFF"):
+            if not os.path.exists((NOVA_DATA + "/st/bq/vercheck_OFF")):
                 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
                 import vercheck
                 vflag, bplay = v, live_version()[1]
@@ -1338,7 +1340,7 @@ def open_live(v):
 def prune(apply):
     live = live_version()[0]
     linked = set()  # replay dirs other sets (plat/top3_vNNN, climb lanes) point at with a symlink: never pruned from here
-    for lk in glob.glob("/data/USER/plat/*/x_*"):
+    for lk in glob.glob((NOVA_DATA + "/plat/*/x_*")):
         if os.path.islink(lk):
             linked.add(os.path.realpath(lk))
     try:

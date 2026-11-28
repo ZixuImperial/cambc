@@ -47,6 +47,8 @@ Other options: --keep keeps replays (g/<n>.repl26a; deaths.py / replay.py read t
 Speed (6 Nov, 50 maps, cxe games on the pilots, 8 games an item = one game per item cpu, SMOKE_PER): 3 flips 350 games 62 s wall; 8 flips
   850 games 103 s (maps 0, builds 4, games 99, read 0; 20 pilots alive); the games are the pilots' queue (shared), not this machine.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import hashlib
 import json
 import math
@@ -59,11 +61,11 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 SMOKE_X = (" " + os.environ["SMOKEFARM_ARGS"]) if os.environ.get("SMOKEFARM_ARGS") else ""  # b1370: extra cxe args for screen games, e.g. --fuel 1000000000 (the header's "100k fuel" then does not apply)
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 LAB = os.path.join(REPO, "tools/lab")
 CXE = os.path.join(REPO, "tools/cxe")
-Q = "/data/USER/st/bq"
-ROOT = "/data/USER/st/smoke"
+Q = (NOVA_DATA + "/st/bq")
+ROOT = (NOVA_DATA + "/st/smoke")
 sys.path.insert(0, LAB)
 sys.path.insert(0, CXE)
 
@@ -129,7 +131,7 @@ def patch_so(bot):
     bytes, exactly once) and replaced. -> the patched .so path, or None (the caller builds as usual)."""
     import cxebuild
     fi = flipinfo(bot)
-    tw = f"/data/USER/trunkproj/wasm/{fi.get('TRUNK')}-{fi.get('TRUNK_HASH')}.wasm"
+    tw = f"{NOVA_DATA}/trunkproj/wasm/{fi.get('TRUNK')}-{fi.get('TRUNK_HASH')}.wasm"
     aw = fi.get("WASM", "")
     if not (os.path.exists(tw) and os.path.exists(aw)) or cxebuild.flip_wasm(os.path.join(REPO, "bots", bot)) != aw:
         return None
@@ -432,7 +434,7 @@ def cleanup(made, run, keep):
         link = os.path.join(REPO, "bots", b)
         real = os.path.realpath(link)
         paths += [real, link] if os.path.islink(link) else [real]
-        paths += [p for p in (os.path.join("/data/USER/trunkproj/wasm", f) for f in os.listdir("/data/USER/trunkproj/wasm")
+        paths += [p for p in (os.path.join((NOVA_DATA + "/trunkproj/wasm"), f) for f in os.listdir((NOVA_DATA + "/trunkproj/wasm"))
                               if f.startswith(b + "-")) if os.path.isfile(p)]
     open(lst, "w").write("\n".join(paths) + "\n")
     r = subprocess.run(["sh", os.path.join(LAB, "rmdata.sh"), lst], capture_output=True, text=True)

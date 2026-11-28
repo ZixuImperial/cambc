@@ -5,6 +5,8 @@ Each game writes OUT_PREFIX.repl26a, OUT_PREFIX.fuel.tsv and, with --statistics,
 Games take one of CXE_SLOTS (default 6; 2 above load 24) machine-wide slots, so all callers together use at most that many cores.
 usage: python3 -I tools/cxe/cxerun.py MANIFEST [--jobs N] [--statistics] [--no-replay]
   --no-replay: each game's .repl26a is removed when it ends (fuel.tsv and the json stay)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_REPO  # machine paths: .env at the repo root
 import concurrent.futures as cf
 import fcntl
 import os
@@ -65,7 +67,7 @@ def _lim(key, default):
     """10 Nov 23:4xZ: live-tunable from bq/load_limits (tools/lab/loadlim.py), read on every wait loop pass; env vars still win.
     97 spot-check games queued behind 2 busy slots while HOST sat at load ~50."""
     try:
-        sys.path.insert(0, "/homes/USER/cambc/tools/lab")
+        sys.path.insert(0, (NOVA_REPO + "/tools/lab"))
         import loadlim
         v = loadlim.get(key)
         return default if not v or v <= 0 else v

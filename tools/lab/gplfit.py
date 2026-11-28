@@ -14,6 +14,8 @@ B. Policy chooser. Leaf rule (train data): for each plan k >= 1 with >= --min-n 
 Out: OUT/fit.md, OUT/tree.h (GPT_ #defines + GPT_TAB, flip-able), OUT/tree_flips.txt.
 Usage: python3 -I tools/lab/gplfit.py [--in GLOB] [--out DIR] [--min-n 20] [--folds 5]
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import argparse
 import collections
 import glob
@@ -228,10 +230,10 @@ def fold(m, k):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--in", dest="inp", default="/data/USER/st/b2392/p3/chunk_*.tsv")
-    ap.add_argument("--mapglob", default="/data/USER/st/b2392/p3/maps_c*/")
-    ap.add_argument("--out", default="/data/USER/st/b2396/gpl_fit")
-    ap.add_argument("--cache", default="/data/USER/st/b2396/feat_cache.tsv")
+    ap.add_argument("--in", dest="inp", default=(NOVA_DATA + "/st/b2392/p3/chunk_*.tsv"))
+    ap.add_argument("--mapglob", default=(NOVA_DATA + "/st/b2392/p3/maps_c*/"))
+    ap.add_argument("--out", default=(NOVA_DATA + "/st/b2396/gpl_fit"))
+    ap.add_argument("--cache", default=(NOVA_DATA + "/st/b2396/feat_cache.tsv"))
     ap.add_argument("--min-n", type=int, default=20)
     ap.add_argument("--folds", type=int, default=5)
     ap.add_argument("--depths", default="1,2,3", help="tree depths to fit and cross-validate (3 uses depth-1 lookahead)")

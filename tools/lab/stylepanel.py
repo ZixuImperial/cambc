@@ -32,6 +32,8 @@ usage: python3 -I tools/lab/stylepanel.py CAND LIVE TAG [--n 300] [--panel b1,b2
 Default panel: the aggressive dash-opener (nova_spar_opener), heavy, nochase2, fastbank, the Prism-focused spar (prismhunt),
 the recall-spinner and top-Prism spars when built (spinner, topprism), and three distinct styles from sparcal_1101
 (willow358, tavi, anc_dl3)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import argparse
 import collections
 import glob
@@ -45,9 +47,9 @@ import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
-BQ = "/data/USER/st/bq"
-PANEL_DIR = "/data/USER/st/panel"
+REPO = NOVA_REPO
+BQ = (NOVA_DATA + "/st/bq")
+PANEL_DIR = (NOVA_DATA + "/st/panel")
 EMPTY = BQ + "/subsets/empty.txt"
 PANEL = ["nova_spar_opener", "nova_spar_heavy", "nova_spar_nochase2", "nova_spar_fastbank", "nova_spar_prismhunt",
          "nova_spar_spinner", "nova_spar_topprism", "nova_spar_willow358", "nova_spar_tavi", "nova_spar_anc_dl3",
@@ -289,8 +291,8 @@ def shared_set(live, n):
     return d
 
 
-SF_ON = "/data/USER/st/bq/shared_fresh"
-SF_ROOT = "/data/USER/st/sharedfresh"
+SF_ON = (NOVA_DATA + "/st/bq/shared_fresh")
+SF_ROOT = (NOVA_DATA + "/st/sharedfresh")
 SF_BLK = 1000
 
 

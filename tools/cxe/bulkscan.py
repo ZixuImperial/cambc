@@ -9,6 +9,8 @@ usage: python3 -I tools/cxe/bulkscan.py WASM_OR_BOT [--min 128] [--diff BASE_WAS
   --diff BASE: only the sites NEW in WASM v BASE (same function, size not seen there): what a trunk added.
 Static count only: a site in a hot loop costs far more than one in setup; read the top rows with the fuel profile (fuelprof / lineprof).
 Source lines need a line-table build (tools/cxe/lineprof.py, when present); this lists functions."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO, cambc_cache  # machine paths: .env at the repo root
 import collections
 import glob
 import os
@@ -16,17 +18,17 @@ import re
 import subprocess
 import sys
 
-SDK = "/data/USER/cambc-cache/wasi-sdk-33/bin"
+SDK = cambc_cache("/wasi-sdk-33/bin")
 OBJDUMP, CXXFILT = SDK + "/llvm-objdump", SDK + "/llvm-cxxfilt"
 
 
 def wasm_of(x):
     if x.endswith(".wasm") and os.path.isfile(x):
         return x
-    c = sorted(glob.glob(f"/data/USER/trunkproj/wasm/{x}-*.wasm"), key=os.path.getmtime)
+    c = sorted(glob.glob(f"{NOVA_DATA}/trunkproj/wasm/{x}-*.wasm"), key=os.path.getmtime)
     if c:
         return c[-1]
-    p = f"/homes/USER/cambc/bots/{x}/.cambc/build-release/bot.wasm"
+    p = f"{NOVA_REPO}/bots/{x}/.cambc/build-release/bot.wasm"
     if os.path.isfile(p):
         return p
     sys.exit(f"bulkscan: no wasm for {x} (pass a .wasm path)")

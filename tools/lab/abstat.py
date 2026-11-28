@@ -20,6 +20,8 @@ OUTPUT: per map family and pooled: maps, won both/split/lost both, score with it
 maps one bot won on both sides), gem share (95% CI, map bootstrap), gem margin per map; a verdict; and a warning
 when two families disagree beyond noise (for example pool maps vs generated maps: a sign of tuning to the pool).
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import math
 import os
 import random
@@ -119,7 +121,7 @@ def disagreement(fams):
 # per map name + file mtime in /data/USER/mapbank/mapfeat_cache.json.
 BANDS = [("alt<=2", 0, -1e9, 2), ("alt3-4", 0, 2, 4), ("alt>4", 0, 4, 1e9), ("s2s<=35", 1, -1e9, 35), ("s2s35-56", 1, 35, 56),
          ("s2s>56", 1, 56, 1e9), ("area<=1581", 2, -1e9, 1581), ("area>1581", 2, 1581, 1e9)]
-FEAT_CACHE = "/data/USER/mapbank/mapfeat_cache.json"
+FEAT_CACHE = (NOVA_DATA + "/mapbank/mapfeat_cache.json")
 
 
 def map_feats(names):

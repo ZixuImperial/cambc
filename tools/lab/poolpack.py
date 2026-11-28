@@ -5,13 +5,15 @@ file into condor-work/proj400/maps on the home (6,000 files in a day; quotaguard
 condab's sync skips every map in lw_index.txt (ladderw.packed()), and condab_node.sh takes them from the pack. Entries of ladderw.py's own
 lw_NNN packs are kept. Re-run after new lwN_ maps appear (idempotent: a pack is rewritten only when its member list changes).
 usage: python3 -I tools/lab/poolpack.py [--dry]"""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME  # machine paths: .env at the repo root
 import os
 import re
 import sys
 import tarfile
 
-MAPS = "/data/USER/work301/maps"
-MB = "/homes/USER/condor-work/mapbank"
+MAPS = (NOVA_DATA + "/work301/maps")
+MB = (NOVA_HOME + "/condor-work/mapbank")
 INDEX = os.path.join(MB, "lw_index.txt")
 PER = 100
 PAT = re.compile(r"^lw[0-9]_\d+$")

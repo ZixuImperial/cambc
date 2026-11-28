@@ -21,13 +21,15 @@ calls the rule's helper is skipped):
   EFFHP  hp + shield summed by hand                                  -> eff_hp(b)
   DEF    a new definition whose name looks like a helper's           -> reuse the existing helper
   FENEMY a read of M.f_enemy / M.d_enemy with no M.has_enemy guard     -> guard it (or a fallback): unbuilt for lean draft-memory champions"""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_REPO  # machine paths: .env at the repo root
 import difflib
 import os
 import re
 import sys
 from collections import Counter, defaultdict
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 NUM = r"(?:[-+<>]=?\s*(?:%s)(?![\w.])|(?<![\w.])(?:%s)\s*[-+](?!=))"  # the literal sits in additive / comparison arithmetic
 RULES = [
     ("TRIB", re.compile(r"(?:ceil\w*\s*\([^;]*?/\s*10(?:\.0?f?)?\b|\+\s*9\s*\)\s*/\s*10\b)"), None,

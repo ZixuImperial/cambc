@@ -11,6 +11,8 @@ Gain = share of maps in the evaluated set x (mean win of matched test games - pl
 the tuned K on every map', so compare with P's untuned gain (also printed). Features: gplfeat.py (cache shared with gplfit.py).
 Usage: python3 -I tools/lab/gplknob.py --plan P --knob K [--feats own_gold,c,cen_gem,...] [--in GLOB] [--min-n 20]
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import argparse
 import collections
 import hashlib
@@ -78,9 +80,9 @@ def main():
     ap.add_argument("--plan", type=int, required=True)
     ap.add_argument("--knob", required=True)
     ap.add_argument("--feats", default="own_gold,own_gem,c,cen_gem,cen_gold,con20,h,walk_c")
-    ap.add_argument("--in", dest="inp", default="/data/USER/st/b2392/p3/chunk_*.tsv")
-    ap.add_argument("--mapglob", default="/data/USER/st/b2392/p3/maps_c*/")
-    ap.add_argument("--cache", default="/data/USER/st/b2396/feat_cache.tsv")
+    ap.add_argument("--in", dest="inp", default=(NOVA_DATA + "/st/b2392/p3/chunk_*.tsv"))
+    ap.add_argument("--mapglob", default=(NOVA_DATA + "/st/b2392/p3/maps_c*/"))
+    ap.add_argument("--cache", default=(NOVA_DATA + "/st/b2396/feat_cache.tsv"))
     ap.add_argument("--min-n", type=int, default=20)
     ap.add_argument("--where", default="", help="COL=VAL[,COL=VAL]: keep only plan-P games matching (e.g. trig=1 for tval's meaning)")
     ap.add_argument("--folds", type=int, default=5)

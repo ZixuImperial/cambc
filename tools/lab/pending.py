@@ -17,17 +17,19 @@ State per line, from the tags and paths it names:
   RUNNING  some process's command line names one of its tags or dirs
   WAITING  neither: someone has to start or read it (the line's own command says how)
 A line naming nothing this can check reads WAITING until marked done."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import os
 import re
 import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
-BQ = "/data/USER/st/bq"
+REPO = NOVA_REPO
+BQ = (NOVA_DATA + "/st/bq")
 FILE = BQ + "/pending_reads.txt"
 DONE = BQ + "/pending_reads.done"
-TOKEN = re.compile(r"(/data/USER/\S+?)(?=[\s,;)'\"]|$)|\b(ir[A-Za-z0-9]+_\d{8})\b|\bshipcheck_(\d+)\b|\b((?:fp|pc|pl|nd|cf|kg)[a-z]*\d[A-Za-z0-9_]*)\b")  # a condab run name has a digit (fp1259, pcirtb_03125938_0)
+TOKEN = re.compile((r"(" + NOVA_DATA + r"/\S+?)(?=[\s,;)'\"]|$)|\b(ir[A-Za-z0-9]+_\d{8})\b|\bshipcheck_(\d+)\b|\b((?:fp|pc|pl|nd|cf|kg)[a-z]*\d[A-Za-z0-9_]*)\b"))  # a condab run name has a digit (fp1259, pcirtb_03125938_0)
 
 
 def lines():
@@ -74,7 +76,7 @@ def finished(kind, v):
             return True
         return None
     if kind == "ir":
-        d = f"/data/USER/st/info/{v}"
+        d = f"{NOVA_DATA}/st/info/{v}"
         return os.path.exists(d + "/.done") if os.path.isdir(d) else None
     if kind == "sc":
         return os.path.exists(f"{BQ}/shipcheck_{v}.txt")

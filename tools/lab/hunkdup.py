@@ -12,6 +12,8 @@ Overlap rule: an added line counts when it is real code (stripped, >= 12 chars, 
 they share >= 3 such added lines and the shared part is >= 30% of the smaller change, or they share one identical hunk of >= 2
 such lines. Flag-table values and flag macro names are normalised (FOO_BITS = 7 == BAR_BITS = 3; TOM_ON(N) == BF12_ON(N)); // comments are dropped.
 Output: one line per overlap, then a JSON line {"overlaps": [...], "checked": N}. Exit 0 = none, 1 = overlap, 2 = error."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import difflib
 import glob
 import json
@@ -19,8 +21,8 @@ import os
 import re
 import sys
 
-REPO = "/homes/USER/cambc"
-BQ = "/data/USER/st/bq"
+REPO = NOVA_REPO
+BQ = (NOVA_DATA + "/st/bq")
 STRAY = (".orig", ".rej")
 CODE_EXT = (".cc", ".cpp", ".h", ".hpp", ".c")
 FLAGVAL = re.compile(r"\b([A-Z][A-Z0-9_]*_(?:BITS|ON|K|CAP|B|N|R|WIN|ROUNDS|MAX|MIN)\b\s*[=(,]\s*)-?\d+")

@@ -25,6 +25,8 @@ outcome. A filter claims 'no change is possible elsewhere', so every filtered pr
 coverage = in x f / (in x f + out x (1-f)), in/out the changed shares inside and outside, f the filter's share of the stock (halves' mean). Lineups are keyed on BASE's draft_key,
 else (a private trunk whose flag-0 draft equals live's) on live's: every probe compares the BASE lineups it measures with the stored ones and a mismatch over DS_MISMATCH (2%) is INCONCLUSIVE too.
 Reading: no daemon; fill / lineups are run by hand. As a module: draw, settle, frac, key_for, parse_filter (draftprobe.py, changedprobe.py)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import argparse
 import fcntl
 import json
@@ -39,10 +41,10 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 sys.path.insert(0, REPO + "/tools/lab")
-ROOT = os.environ.get("DS_ROOT", "/data/USER/st/draftstock")
-BQ = "/data/USER/st/bq"
+ROOT = os.environ.get("DS_ROOT", (NOVA_DATA + "/st/draftstock"))
+BQ = (NOVA_DATA + "/st/bq")
 LABELS = ("fam", "team", "area", "spawn", "altar", "terrain", "econ", "pool")
 SET_N = 300
 OUT_N = int(os.environ.get("DS_OUT_N", 300))

@@ -14,6 +14,8 @@ downloaded_by, utc), /data/USER/plat/*/x_<id>*/replay.repl26a and /data/USER/sco
 appended to the register under a lock, by $CAMBC_WHO (else $USER). Platform calls go through tools/lab/platlock.sh, one
 at a time machine-wide; 429 waits as long as the server asks, 409/5xx and timeouts retry with a growing pause.
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA  # machine paths: .env at the repo root
 import fcntl
 import glob
 import json
@@ -24,10 +26,10 @@ import sys
 import time
 import zipfile
 
-PLAT = "/data/USER/plat"
-SCOUT = "/data/USER/scout2"
+PLAT = (NOVA_DATA + "/plat")
+SCOUT = (NOVA_DATA + "/scout2")
 REG = os.path.join(PLAT, "downloads.tsv")
-CLI = "/data/USER/cambc400/bin/cambc400"
+CLI = (NOVA_DATA + "/cambc400/bin/cambc400")
 PLATLOCK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "platlock.sh")
 MEMBER = re.compile(r"^(replay\.repl26a|team-[ab]\.(stdout|debug|fuel))$")
 FULL_ID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")

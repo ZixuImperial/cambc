@@ -29,6 +29,8 @@ usage: python3 -I tools/lab/hetero.py read TAG [TAG ...] [--cand BOT] [--perm 20
   confirm: new fresh maps (stratmaps, never saved) filtered so half are in the rule's leaf and half not; writes
   /data/USER/st/panel/<TAG>/otf.json and prints the inforead command that plays exactly those maps (inforead --resume path).
 """
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME  # machine paths: .env at the repo root
 import collections
 import glob
 import hashlib
@@ -46,11 +48,11 @@ import numpy as np
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(REPO, "tools", "lab"))
-PANEL = "/data/USER/st/panel"
-ROOT = "/data/USER/st/hetero"
+PANEL = (NOVA_DATA + "/st/panel")
+ROOT = (NOVA_DATA + "/st/hetero")
 CACHE = f"{ROOT}/feats.jsonl"
-DR = "/data/USER/st/dr56"
-OUT = "/homes/USER/condor-work/reports/hetero"
+DR = (NOVA_DATA + "/st/dr56")
+OUT = (NOVA_HOME + "/condor-work/reports/hetero")
 FEATS = ["T", "area", "aspect", "gems", "gold", "ggr", "gpb", "apb", "grp", "clu", "heavy", "mono", "dash", "cry", "s2s", "alt",
          "alt_d", "mid", "top1", "d50", "hole", "bush", "wall"]  # dr56 list, frozen per tool version (draft-time computable)
 LABELS = ["fam", "econ", "altar", "terrain", "area_l", "spawn", "pool"]  # generator labels: descriptive only
@@ -464,7 +466,7 @@ def analyse(d, P, min_half):
     return res
 
 
-LADDER = "/data/USER/st/dr56/ladderfeats.json"  # dr56: the same features on the 81 published ladder maps
+LADDER = (NOVA_DATA + "/st/dr56/ladderfeats.json")  # dr56: the same features on the 81 published ladder maps
 
 
 def ladder_share(f, op, c):
@@ -495,7 +497,7 @@ def rs_note(res, b):
     if not rsx:
         return ""
     same = [h for h in rsx if h["f"] == b["f"] and h["op"] == b["op"]]
-    return (f"; read split: {len(same)}/{len(rsx)} pick {b['f']} {b['op']}" + (f" (est. {', '.join(f'{h['d_est']:+.3f} z {h['z_est']:.1f}' for h in same)})" if same else ""))
+    return (f"; read split: {len(same)}/{len(rsx)} pick {b['f']} {b['op']}" + (" (est. " + ", ".join("%+.3f z %.1f" % (h["d_est"], h["z_est"]) for h in same) + ")" if same else ""))
 
 
 def summary_line(res):
@@ -537,9 +539,9 @@ def report(tags, cand, P, min_half, brief, name):
         return res
     name = name or (tags[0] if len(tags) == 1 else f"pool_{hashlib.sha1(' '.join(tags).encode()).hexdigest()[:8]}")
     L = [f"# hetero: {name}", "",
-         f"_{res['n']} map pairs from {len(d.reads)} read(s) ({d.miss} without features); {time.strftime('%Y-%m-%d %H:%MZ', time.gmtime())}; "
-         f"tools/lab/hetero.py, statistics per /data/USER/st/dr56/hetero_stats.md. Reads: {', '.join(d.reads)}. "
-         f"Candidate v base: {'; '.join(f'{c} v {b} ({n})' for (c, b), n in cb.items())}._", "",
+         (f"_{res['n']} map pairs from {len(d.reads)} read(s) ({d.miss} without features); {time.strftime('%Y-%m-%d %H:%MZ', time.gmtime())}; " +
+         f"tools/lab/hetero.py, statistics per {NOVA_DATA}/st/dr56/hetero_stats.md. Reads: {', '.join(d.reads)}. " +
+         f"Candidate v base: {'; '.join(f'{c} v {b} ({n})' for (c, b), n in cb.items())}._"), "",
          "## Summary", "", f"- overall candidate score {res['mean']:.3f} [{res['ci'][0]:.3f}, {res['ci'][1]:.3f}]",
          f"- any heterogeneity: max |z| {res.get('zmax', float('nan')):.2f} over {res.get('n_rules', 0)} rules, permutation p_max "
          f"{res.get('p_max', float('nan')):.3f} (null 95% max |z| {res.get('null_zmax95', float('nan')):.2f}, {P} permutations within read)",
@@ -645,7 +647,7 @@ def confirm(a):
 def calibrate(a):
     k = int(a[a.index("--k") + 1]) if "--k" in a else 127
     P = int(a[a.index("--perm") + 1]) if "--perm" in a else 500
-    tags = [r["tag"] for r in json.load(open("/data/USER/st/fc11/tc_table.json")) if os.path.exists(f"{PANEL}/{r['tag']}/fp_games.jsonl")][:k]
+    tags = [r["tag"] for r in json.load(open((NOVA_DATA + "/st/fc11/tc_table.json"))) if os.path.exists(f"{PANEL}/{r['tag']}/fp_games.jsonl")][:k]
     cache = load_cache()
     ensure_feats(tags, cache)
     ps, hon = [], []
@@ -702,7 +704,7 @@ def main():
         if "--flag" in a:
             tags = read_tags_for(a[a.index("--flag") + 1])
         if "--calib" in a:
-            tags = [r["tag"] for r in json.load(open("/data/USER/st/fc11/tc_table.json"))]
+            tags = [r["tag"] for r in json.load(open((NOVA_DATA + "/st/fc11/tc_table.json")))]
         tags = [t for t in tags if otf_of(t)]
         return ensure_feats(tags, load_cache(need_maps(tags)))
     pos, skip = [], False

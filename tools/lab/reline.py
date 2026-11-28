@@ -9,6 +9,8 @@ armq's own line (nova_trunkNN) is rebuilt from live on every ship; the cbase lin
 Nothing to do (the head already carries them): exit 0. It arms nothing and never touches the head.
 usage: python3 -I tools/lab/reline.py [--head BOT] [--new NAME] [--no-register] [--dry]
 armq starts this once per new live (off: touch /data/USER/st/bq/reline_OFF). --dry prints the edits only."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_HOME, NOVA_REPO  # machine paths: .env at the repo root
 import argparse
 import os
 import re
@@ -16,11 +18,11 @@ import subprocess
 import sys
 import time
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 LAB = f"{REPO}/tools/lab"
 sys.path.insert(0, LAB)
-BQ = "/data/USER/st/bq"
-REG = os.environ.get("TRUNK_REGISTRY", "/homes/USER/condor-work/reports/trunk_registry.md")
+BQ = (NOVA_DATA + "/st/bq")
+REG = os.environ.get("TRUNK_REGISTRY", (NOVA_HOME + "/condor-work/reports/trunk_registry.md"))
 
 
 def say(m):

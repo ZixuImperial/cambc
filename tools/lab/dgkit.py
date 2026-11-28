@@ -23,6 +23,8 @@ In Python, `import dgkit; dgkit.records(path)` yields dict(team="a"|"b", r, slot
 Never arm a diag copy. newbot.sh puts it on /data with a link, so it costs one home file.
 DRAFT TURN: DG() records made during the draft never come out (the buffer drains at a play turn's end, debug only). For draft values use
 tools/lab/dglog.h + tools/lab/draftdiag.py (release build, native engine, every record kept, games stop after round 2)."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import collections
 import glob
 import re
@@ -33,7 +35,7 @@ import sys
 import time
 import zipfile
 
-REPO = "/homes/USER/cambc"
+REPO = NOVA_REPO
 HOOK = "planner::stat_turn_end(planned);\n"
 HOOK2 = "\tact_first_mark_overlong_turn();\n"  # v698 on: play_turn's turn end (no planner stats)
 START = "\tcomms::read();\n"  # brain.cpp turn(): early in every turn  # brain.cpp: every path through a turn (3 places, with SPIN_SELF's loop); the buffer drains here
@@ -199,7 +201,7 @@ def maps_of(maplist):
         if not m or m in seen:
             continue
         seen.add(m)
-        mp = m if m.endswith(".map26a") else f"/data/USER/work301/maps/{m}.map26a"
+        mp = m if m.endswith(".map26a") else f"{NOVA_DATA}/work301/maps/{m}.map26a"
         out.append((os.path.basename(mp)[:-7], mp))
     return out
 
@@ -249,7 +251,7 @@ def release_copy(bot):
     src = os.path.join(REPO, "bots", bot, "src")
     if not os.path.isdir(src):
         sys.exit(f"dgkit --release: no {src}")
-    real = f"/data/USER/st/new/bots/{name}"
+    real = f"{NOVA_DATA}/st/new/bots/{name}"
     link = os.path.join(REPO, "bots", name)
     if os.path.lexists(link) and os.path.realpath(link) != real:
         sys.exit(f"dgkit --release: bots/{name} exists and is not this tool's copy: not touching it")

@@ -6,6 +6,8 @@ For each cut game it decodes the replay once (cached) for the round and the cham
 usage: python3 -I tools/lab/fueltrack.py [--quiet]     rebuild the ledger and the report
        python3 -I tools/lab/fueltrack.py show [N]      the report (latest N versions, default 12)
 Out: /data/USER/st/fueltrack/{ledger.tsv (one row per version), cuts.tsv (one row per cut), report.txt}. healthwatch runs it hourly."""
+import os as _nvo, sys as _nvs; _nvd = _nvo.path.dirname(_nvo.path.abspath(__file__)); _nvs.path += [_nvo.path.join(_nvd, ".."), _nvd]
+from novapaths import NOVA_DATA, NOVA_REPO  # machine paths: .env at the repo root
 import collections
 import glob
 import json
@@ -15,9 +17,9 @@ import struct
 import sys
 import time
 
-PLAT = "/data/USER/plat"
-OUT = "/data/USER/st/fueltrack"
-REPO = "/homes/USER/cambc"
+PLAT = (NOVA_DATA + "/plat")
+OUT = (NOVA_DATA + "/st/fueltrack")
+REPO = NOVA_REPO
 CUT, NEAR, BUDGET = 100000, 90000, 100000
 sys.path.insert(0, os.path.join(REPO, "tools/lab"))
 
