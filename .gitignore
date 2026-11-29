@@ -22,6 +22,8 @@ matches/
 
 # Site working notes, screenshots and raw data dumps: private, not part of the site
 /site/.ref/
+/docs/site-changelog.md
+/docs/site-review-notes.md
 /site/data/*_raw.json
 /site/data/elo_uk_derived_daily.json
 
@@ -31,3 +33,9 @@ matches/
 
 # Cluster-only pipeline and competition instructions: kept in a separate private repository
 /imperial/
+
+# Reference screenshots gathered for the postmortem site: private, not part of the site
+/postmortem-ref/
+
+# The compiler's log beside a built bot bundle: it names the building machine's paths.
+/site/api/_bot/*.log

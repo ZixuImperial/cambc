@@ -114,7 +114,10 @@ class handler(BaseHTTPRequestHandler):
         if fam not in FAMILIES:
             return self._send(400, dict(error="unknown family", families=FAMILIES))
         try:
-            seed = int(q["seed"][0]) if "seed" in q else None
+            raw = q["seed"][0].strip() if "seed" in q else None
+            if raw is not None and not (raw.isascii() and raw.isdigit() and len(raw) <= 10 and int(raw) < 2 ** 31):
+                raise ValueError(raw)  # digits only, 0 to 2,147,483,647
+            seed = int(raw) if raw is not None else None
         except ValueError:
             return self._send(400, dict(error="seed must be an integer"))
         t0 = time.time()
@@ -122,13 +125,13 @@ class handler(BaseHTTPRequestHandler):
         if m is None:
             return self._send(503, dict(error="no seed built in time, try again", tries=tries))
         m.update(fam=fam, tries=tries, ms=round(1000 * (time.time() - t0)))
-        self._send(200, m)
+        self._send(200, m, cache=seed is not None)
 
-    def _send(self, code, obj):
+    def _send(self, code, obj, cache=False):
         body = json.dumps(obj, separators=(",", ":")).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", "public, max-age=3600, s-maxage=604800" if cache else "no-store")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)

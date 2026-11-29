@@ -8,12 +8,28 @@ import os
 import subprocess
 import sys
 import tempfile
+import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def arg(name, default):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
+
+
+def drop_log(path):
+    """The compiler puts its build.log in the bundle and leaves a compile.log beside it, and both name this machine's paths.
+    Nothing reads either (the runner takes manifest.json and bot.wasm), so the first is taken out of the bundle and the second
+    is removed; the other files keep their bytes and their fixed dates."""
+    with zipfile.ZipFile(path) as z:
+        keep = [(i, z.read(i.filename)) for i in z.infolist() if i.filename != "build.log"]
+    with zipfile.ZipFile(path + ".part", "w") as z:
+        for i, data in keep:
+            z.writestr(i, data, compress_type=i.compress_type)
+    os.replace(path + ".part", path)
+    beside = os.path.join(os.path.dirname(path), "compile.log")
+    if os.path.exists(beside):
+        os.remove(beside)
 
 
 bot, ws = arg("--bot", "nova_v919"), os.path.expanduser(arg("--ws", "~/.cache/nova-site/ws"))
@@ -27,4 +43,5 @@ with tempfile.TemporaryDirectory() as tmp:
     if os.path.exists(out):
         os.remove(out)
     subprocess.run([cambc, "compile-job", "--input", src, "--language", "cpp", "--output", out], cwd=ws, env=env, check=True)
+    drop_log(out)
 print("wrote", out, os.path.getsize(out), "bytes")

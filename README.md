@@ -13,7 +13,7 @@ nova is the bot team BattleCats entered in Cambridge Battlecode 2026, a contest 
 
 **Read it online: <https://battlecats-cambc.vercel.app>**
 
-It is a small website you can click through: how the game works, twelve of our finals games replayed, the tournament brackets, our rating over the season, the maps we tested on, and how each of the 919 versions was judged.
+It is a small website you can click through: how the game works, twelve of our finals games replayed, the tournament brackets and our rating over the season, how nova decides and the rule tricks under it, the maps we tested on, a sandbox that plays a duel on the real rules, how each of the 919 versions was judged, and what we learned.
 
 Two earlier write-ups, generated during the competition, are kept as they were: [POSTMORTEM.md](POSTMORTEM.md) and [STRATEGY.md](STRATEGY.md).
 

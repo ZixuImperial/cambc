@@ -53,6 +53,30 @@
     return c;
   }
   var VOID = "#1e1e22", RING = { g: "#e58be8", d: "#f0a51a", w: "#2b2433", e: "#2b2433", L: "#3a3440", M: "#2b2433", A: "#2a2a30" };
+  // The one round token. Every far-view icon on the site is this disc: a soft shadow, a filled disc, the art clipped inside it, a
+  // ring and a dark edge. What it stands for decides the rest: a monster's gold ring and an altar's grey one here, a champion's
+  // team ring, health and gems in NovaArt.champion (js/player.js). The rim is the official visualiser's mark for the icon under
+  // the pointer: a thin ring a small gap outside the token.
+  //   token(c, { x, y, r, fill, ring, art: function (c, x, y, r) {}, health: 0..1, rim: colour, body: false for the rim alone, alpha })
+  var TOKEN_K = { M: 0.86, A: 0.72 }; // a token's radius in tiles: 0.8 unless listed
+  function token(c, o) {
+    var x = o.x, y = o.y, r = o.r, lw = Math.max(1.5, r * 0.2), g = Math.max(1.5, r * 0.12), top = -Math.PI / 2;
+    c.save(); if (o.alpha !== undefined) c.globalAlpha *= o.alpha;
+    if (o.body !== false) {
+      c.fillStyle = "rgba(0,0,0,0.35)"; c.beginPath(); c.ellipse(x + r * 0.1, y + r * 0.95, r * 0.9, r * 0.4, 0, 0, 6.3); c.fill();
+      c.fillStyle = o.fill; c.beginPath(); c.arc(x, y, r, 0, 6.3); c.fill();
+      if (o.art) { c.save(); c.beginPath(); c.arc(x, y, r * 0.86, 0, 6.3); c.clip(); o.art(c, x, y, r); c.restore(); }
+      c.lineWidth = lw; c.strokeStyle = o.ring; c.beginPath(); c.arc(x, y, r - lw / 2, 0, 6.3); c.stroke();
+      if (o.health !== undefined && o.health < 1) { c.strokeStyle = "rgba(0,0,0,0.6)"; c.beginPath(); c.arc(x, y, r - lw / 2, top, top + 6.2832 * (1 - Math.max(0, o.health))); c.stroke(); } // the ring empties clockwise from the top as health falls
+      c.lineWidth = 1; c.strokeStyle = "rgba(40,25,0,0.7)"; c.beginPath(); c.arc(x, y, r, 0, 6.3); c.stroke();
+    }
+    if (o.rim) { c.lineWidth = g; c.strokeStyle = o.rim; c.beginPath(); c.arc(x, y, r + g * 1.5, 0, 6.3); c.stroke(); } // hovered or chosen: a rim one gap away
+    c.restore();
+  }
+  token.HOVER = "#ff8777"; // the rim's colour under the pointer, as in the visualiser
+  token.size = function (ch) { return UNITS[ch] ? TOKEN_K[ch] || 0.8 : 0; }; // the radius, in tiles, of the token the scene draws for a map letter; 0 for none
+  token.CAMP = "#ffd166"; // the visualiser's highlight for a camp's sprite under the pointer
+  token.sprite = function (ch) { var u = UNITS[ch]; return u ? { name: u[0], w: u[1], h: u[2], fx: u[3], fy: u[4], px: UNIT_PX, lift: ch === "A" ? 0.42 : 0 } : null; }; // the close-up sprite the scene draws for a map letter: its name in the art, its size and foot in sheet pixels, sheet pixels a tile, how high it floats in tiles
   function blur(src, w, h) { // 3x3 box blur of a tile field
     var out = new Float32Array(w * h);
     for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
@@ -363,18 +387,10 @@
         }
         for (X = 0; X < W; X++) { // monsters and altars after this row's walls and grass
           ch = at(X, H - 1 - Y); var u = UNITS[ch]; if (!u) continue;
+          if (view && view.skip && view.skip[(H - 1 - Y) * W + X]) continue; // a replay hides the camps that are dead at its round
           if (view && !seen(P.at(X * s, Y * s), s * 1.7, s * 1.2, s * 2.7)) continue; // the tallest sprite stands 2.3 tiles high
           var ft = P.at(X * s + s / 2, Y * s + s * (lod === "icons" ? 0.5 : 0.84)), ku = ft[2] * s / UNIT_PX;
           if (lod === "icons") { tokens.push([ch, ft]); continue; }
-          if (false) {
-            var rad = s * (ch === "M" ? 0.86 : ch === "A" ? 0.72 : 0.8) * ft[2], icx = ft[0], icy = ft[1] - rad * 0.25, ic = sp.icons && sp.icons[ch];
-            c.fillStyle = "rgba(0,0,0,0.35)"; c.beginPath(); c.ellipse(icx + rad * 0.1, icy + rad * 0.95, rad * 0.9, rad * 0.4, 0, 0, 6.3); c.fill();
-            c.fillStyle = RING[ch]; c.beginPath(); c.arc(icx, icy, rad, 0, 6.3); c.fill();
-            if (ic) { var z = rad * (ch === "g" || ch === "d" ? 2.05 : ch === "A" ? 1.5 : 1.42); c.imageSmoothingEnabled = false; c.save(); c.beginPath(); c.arc(icx, icy, rad * 0.86, 0, 6.3); c.clip(); c.drawImage(ic, icx - z / 2, icy - z / 2, z, z); c.restore(); c.imageSmoothingEnabled = true; }
-            c.lineWidth = Math.max(1.5, rad * 0.2); c.strokeStyle = ch === "A" ? "#8d8d96" : "#f5b61f"; c.beginPath(); c.arc(icx, icy, rad - c.lineWidth / 2, 0, 6.3); c.stroke();
-            c.lineWidth = 1; c.strokeStyle = "rgba(40,25,0,0.7)"; c.beginPath(); c.arc(icx, icy, rad, 0, 6.3); c.stroke();
-            continue;
-          }
           var uimg = sp.units && sp.units[ch];
           if (ch === "A") movers++;
           var lift = ch === "A" ? s * ft[2] * (0.42 + 0.09 * Math.sin(ang)) : 0; // the altar floats over its base and bobs
@@ -391,13 +407,11 @@
           }
         }
       }
-      tokens.forEach(function (tk) { // far away: a round token with the game's icon
-        var ch2 = tk[0], ft2 = tk[1], rad = s * (ch2 === "M" ? 0.86 : ch2 === "A" ? 0.72 : 0.8) * ft2[2], icx = ft2[0], icy = ft2[1] - rad * 0.25, ic = sp.icons && sp.icons[ch2];
-        c.fillStyle = "rgba(0,0,0,0.35)"; c.beginPath(); c.ellipse(icx + rad * 0.1, icy + rad * 0.95, rad * 0.9, rad * 0.4, 0, 0, 6.3); c.fill();
-        c.fillStyle = RING[ch2]; c.beginPath(); c.arc(icx, icy, rad, 0, 6.3); c.fill();
-        if (ic) { var z = rad * (ch2 === "g" || ch2 === "d" ? 2.05 : ch2 === "A" ? 1.5 : 1.42); c.imageSmoothingEnabled = false; c.save(); c.beginPath(); c.arc(icx, icy, rad * 0.86, 0, 6.3); c.clip(); c.drawImage(ic, icx - z / 2, icy - z / 2, z, z); c.restore(); c.imageSmoothingEnabled = true; }
-        c.lineWidth = Math.max(1.5, rad * 0.2); c.strokeStyle = ch2 === "A" ? "#8d8d96" : "#f5b61f"; c.beginPath(); c.arc(icx, icy, rad - c.lineWidth / 2, 0, 6.3); c.stroke();
-        c.lineWidth = 1; c.strokeStyle = "rgba(40,25,0,0.7)"; c.beginPath(); c.arc(icx, icy, rad, 0, 6.3); c.stroke();
+      tokens.forEach(function (tk) { // far away: the round token with the game's icon, gold-ringed for a monster and grey for an altar
+        var ch2 = tk[0], ft2 = tk[1], rad = s * token.size(ch2) * ft2[2], ic = sp.icons && sp.icons[ch2];
+        token(c, { x: ft2[0], y: ft2[1] - rad * 0.25, r: rad, fill: RING[ch2], ring: ch2 === "A" ? "#8d8d96" : "#f5b61f",
+          art: ic ? function (c2, x, y, r) { var z = r * (ch2 === "g" || ch2 === "d" ? 2.05 : ch2 === "A" ? 1.5 : 1.42); c2.imageSmoothingEnabled = false; c2.drawImage(ic, x - z / 2, y - z / 2, z, z); } : null });
+        if (ic) c.imageSmoothingEnabled = true;
       });
       if (clip) c.restore();
       composer.movers = movers; composer.fill = fill / 1e6; // millions of pixels painted over the ground
@@ -606,14 +620,7 @@
     ovlKey = key; ovl = document.createElement("canvas"); ovl.width = base.width; ovl.height = base.height;
     var c = ovl.getContext("2d"), s = P.w / m.w, x, y, t;
     c.save(); quad(c, 0, 0, P.w, P.h); c.clip();
-    if (heat) for (y = 0; y < m.h; y++) for (x = 0; x < m.w; x++) {
-      var d = pf.d[y * m.w + x], tc = m.rows[y][x], fy = (m.h - 1 - y) * s; if (tc === "#" || tc === "o" || tc === "A") continue;
-      if (d === 0 && CAMP[tc]) continue; // the pinned camps stay clear
-      if (d < 0) { c.fillStyle = "rgba(12,12,16,0.62)"; } // ground the field never reaches
-      else { var k = d / pf.max; c.fillStyle = "rgba(" + Math.round(40 + 215 * k) + "," + Math.round(200 - 120 * k) + "," + Math.round(255 - 200 * k) + "," + (d === 0 ? 0.7 : Math.floor(d / 5) % 2 ? 0.58 : 0.44) + ")"; } // a band every five steps
-      quad(c, x * s, fy, x * s + s, fy + s); c.fill();
-      if (d > 0 && pf.thru[y * m.w + x]) { c.fillStyle = "rgba(12,12,16,0.3)"; c.fill(); }
-    }
+    // the walk field is drawn as arrows and numbers in marks(): no shading over the map
     if ($("mp-reach").checked) for (y = 0; y < m.h; y++) for (x = 0; x < m.w; x++) {
       t = CAMP[m.rows[y][x]]; if (!t || !t[3]) continue;
       c.fillStyle = "rgba(255,70,60,0.16)"; quad(c, (x - t[3]) * s, (m.h - 1 - y - t[3]) * s, (x + t[3] + 1) * s, (m.h - y + t[3]) * s); c.fill();
@@ -626,10 +633,10 @@
     if ($("mp-heat").checked || $("mp-reach").checked) c.drawImage(overlays(m), 0, 0);
     var pf = $("mp-heat").checked ? pathField() : null;
     if (pf) {
-      var tp2 = tilePx(), T2 = c.getTransform(), cw = c.canvas.width, chh2 = c.canvas.height, nums = tp2 >= 24, small = tp2 < 30, x, y, w2 = m.w, KCOL = ["rgba(255,255,255,0.8)", "#4de3ff", "#ff8be0"];
+      var tp2 = tilePx(), T2 = c.getTransform(), cw = c.canvas.width, chh2 = c.canvas.height, nums = tp2 >= 24, small = tp2 < 30, x, y, w2 = m.w, KCOL = ["#ffffff", "#4de3ff", "#ff8be0"];
       var seen = function (q) { var sx = T2.a * q[0] + T2.e, sy = T2.d * q[1] + T2.f, mg = 40; return sx > -mg && sy > -mg && sx < cw + mg && sy < chh2 + mg; };
       var ctr = function (t) { var tx = t % w2, ty = (t - tx) / w2; return P.at(tx * s + s / 2, (m.h - 1 - ty) * s + s / 2); };
-      if (tp2 >= 19) for (var kd = nums && small ? 1 : 0; kd < 3; kd++) { // (with small numbers on show, only dashes and hops keep their arrows)
+      for (var kd = nums && small ? 1 : 0; kd < 3; kd++) { // (with small numbers on show, only dashes and hops keep their arrows)
         // every tile points at where it goes next: white a step, blue a dash, pink a crystal hop
         c.strokeStyle = KCOL[kd]; c.lineJoin = c.lineCap = "round"; c.beginPath(); var lwA = 0;
         for (var ti = 0; ti < pf.first.length; ti++) {
@@ -639,7 +646,8 @@
           var ln = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / ln, uy = (by - ay) / ln, hd = Math.max(ln * 0.5, s * a0[2] * 0.11); lwA = Math.max(lwA, s * a0[2] * (kd ? 0.085 : 0.055));
           c.moveTo(ax, ay); c.lineTo(bx, by); c.moveTo(bx - hd * (ux - uy * 0.7), by - hd * (uy + ux * 0.7)); c.lineTo(bx, by); c.lineTo(bx - hd * (ux + uy * 0.7), by - hd * (uy - ux * 0.7));
         }
-        c.lineWidth = Math.max(0.8, lwA); c.stroke();
+        c.lineWidth = Math.max(0.8, lwA) * 2.4; var kc = c.strokeStyle; c.strokeStyle = "rgba(0,0,0,0.5)"; c.stroke(); // a dark edge, so an arrow reads on any ground
+        c.lineWidth = Math.max(0.8, lwA); c.strokeStyle = kc; c.stroke();
       }
       if (nums) { // close up: the number stored on each tile
         c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#fff"; c.strokeStyle = "rgba(0,0,0,0.7)";
@@ -693,7 +701,6 @@
   // Budgets are in millions of pixels painted per frame over the ground. Tall grass overlaps many layers deep, so a
   // close-up of dense bush can repaint every screen pixel many times: cheap to calculate, expensive to draw.
   var rest = { key: "", kind: "", v0: null, patch: null }, DENSE = 200, LIVE_MP = 4, SWAY_MP = 7, PATCH_PX = 380000, lastFill = 0, breeze = true, slowRun = 0, ptr = null;
-  try { breeze = localStorage.getItem("nova-breeze") !== "off"; } catch (e) { /* storage blocked */ }
   function drawMarks(view) { // hover, pin and overlays live on their own layer, so pointing at things never redraws the scene
     var mk = $("mp-marks"), m = shown; if (!view || !m) return;
     if (mk.width !== view.w || mk.height !== view.h) { mk.width = view.w; mk.height = view.h; }
@@ -711,14 +718,14 @@
     var sc = $("mp-sharp"), m = shown, view = settled && m && composer ? sharpView() : null;
     if (!view) return sharpOff();
     var t0 = performance.now();
-    if (mode === "live") { rest.key = ""; composer(shownLod, STILL || !breeze ? 0 : (t0 / STEP) % FRAMES, view, sc); }
+    if (mode === "live") { rest.key = ""; composer(shownLod, STILL || !breeze || !glOn ? 0 : (t0 / STEP) % FRAMES, view, sc); }
     else {
       var key = [shownLod, m.seed, m.name, view.w, view.h, view.scale.toFixed(4), view.tx.toFixed(1), view.ty.toFixed(1)].join("|");
       if (key !== rest.key) { rest.key = key; rest.kind = ""; }
       view.key = key; // the drawing keeps this view's ground and only redoes what stands on it
-      if (key === rest.key && rest.kind === "patch" && mode === "tick" && breeze && !STILL) return patchTick(view, sc, t0);
+      if (key === rest.key && rest.kind === "patch" && mode === "tick" && breeze && glOn && !STILL) return patchTick(view, sc, t0);
       rest.patch = null;
-      composer(shownLod, STILL || !breeze || mode !== "tick" || rest.kind !== "sway" ? 0 : (t0 / STEP) % FRAMES, view, sc);
+      composer(shownLod, STILL || !breeze || !glOn || mode !== "tick" || rest.kind !== "sway" ? 0 : (t0 / STEP) % FRAMES, view, sc);
       // light view: everything sways. Heavy view: only a patch around the pointer does, the rest of the screen is left alone.
       if (!rest.kind) rest.kind = !composer.movers ? "still" : composer.movers <= DENSE && composer.fill <= SWAY_MP ? "sway" : "patch";
     }
@@ -738,8 +745,7 @@
     sc.dataset.mode = "patch " + composer.movers + " things, " + composer.fill.toFixed(1) + " MP";
   }
   function setBreeze(on, why) {
-    breeze = on; var box = $("mp-breeze"); box.checked = on; box.parentNode.title = why || "";
-    try { localStorage.setItem("nova-breeze", on ? "on" : "off"); } catch (e) { /* storage blocked */ }
+    breeze = on;
     glKick();
     if (settled) sharpen();
   }
@@ -873,9 +879,9 @@
     out.push("<strong>" + (c ? c[0] : TILE[ch]) + "</strong> <span>(" + p.x + ", " + p.y + ")</span>");
     if (c) {
       if (info.inb.has(i)) out.push("<em>In a bush</em> hidden from anyone not standing in the same bush");
-      out.push(c[1].toLocaleString() + " health" + (c[2] ? ", hits for " + c[2] + " at range " + c[3] : ", does not attack"));
+      out.push(c[1].toLocaleString("en-GB") + " health" + (c[2] ? ", hits for " + c[2] + " at range " + c[3] : ", does not attack"));
       var G = info.groups[g];
-      out.push((G.tiles.length > 1 ? "Group of " + G.tiles.length + " pays " : "Pays ") + G.gems + " gems and " + G.gold + " gold, " + G.hp.toLocaleString() + " health to clear, back after " + G.resp + " rounds");
+      out.push((G.tiles.length > 1 ? "Group of " + G.tiles.length + " pays " : "Pays ") + G.gems + " gems and " + G.gold + " gold, " + G.hp.toLocaleString("en-GB") + " health to clear, back after " + G.resp + " rounds");
     }
     if (ch !== "#" && ch !== "o" && ch !== "A") {
       var t = trip(p), n = function (x) { return x ? x.steps + (x.steps === 1 ? " step" : " steps") : "no route"; };
@@ -922,10 +928,14 @@
     return { x: t[0], y: t[1], px: fx, py: fy, cw: fr.width };
   }
   var IDLE = "Click the map to explore it.", READY = "Hover a tile for details. Click one to pin it.";
+  function plain(f) { // a readable title from a family's description: its first clause, trimmed
+    var t = String(f.desc || f.name).split(/[.:;,(]| and | so | with /)[0].trim(); if (t.length > 44) t = t.slice(0, 42).replace(/\s+\S*$/, "") + "\u2026";
+    return t.charAt(0).toUpperCase() + t.slice(1).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  }
   function heatKey() { var el = document.getElementById("mp-heatfrom"), fr = $("mp-frame"); if (!el || !shown || !info || !$("mp-heat").checked) return; var pf = pathField(); fr.classList.toggle("nofield", !pf); var mx = document.getElementById("mp-heatmax"); if (mx && pf) mx.textContent = pf.max; el.textContent = pf ? pf.name : ""; }
   function fieldLine(pf, q, lead) { // one trip on the field in words
     var qi = q.y * shown.w + q.x, pv = pf.d[qi], rt = pv > 0 ? pf.route(qi) : [], nd = rt.filter(function (r) { return r[2] === 1; }).length, nh = rt.filter(function (r) { return r[2] === 2; }).length;
-    var extra = [nd ? nd + (nd === 1 ? " dash" : " dashes") : "", nh ? "1 crystal hop" : "", pf.thru[qi] ? "other camps wall this tile off, so it must clear one first" : ""].filter(Boolean).join(", ");
+    var extra = [nd ? nd + (nd === 1 ? " dash" : " dashes") : "", nh ? "1 crystal hop" : "", pf.thru[qi] ? "other camps wall this tile off, so a champion must clear one first" : ""].filter(Boolean).join(", ");
     return lead + (pv < 0 ? "no way to " + pf.name : pv === 0 ? "the target (0)" : pv + (pv === 1 ? " turn" : " turns") + " to " + pf.name + (extra ? " <span>(" + extra + ")</span>" : ""));
   }
   function showTip() { heatKey(); // the card in the corner: the pinned tile, else the hovered one, else what to do next
@@ -972,8 +982,8 @@
   var FEATS = [["team", "Team size"], ["area", "Area (tiles)"], ["s2s", "Spawn-to-spawn walk"], ["altars", "Altar tiles"], ["altd", "Walk to nearest altar"], ["gold", "Camp gold"], ["gpg", "Gold per 100 gems"], ["clu", "Gems in clusters", "%"], ["heavy", "Gems in heavy groups", "%"], ["groups", "Camp groups"], ["hole", "Hole", "%"], ["wall", "Wall", "%"], ["gems", "Camp gems"]];
   function rules(d) {
     var out = [];
-    if (d.gold === 0) out.push(["Vendetta is swapped for Marcella", "no camp gold, and Marcella earns 2 gold per gem tributed"]);
-    if (d.s2s !== null && d.s2s <= 60) out.push(["Vesper Vale is swapped for Ryth", "the spawns are within 60 steps"]);
+    if (d.gold === 0) out.push(["Vendetta is swapped for Marcella", "no camp gold, and Marcella earns 2 gold per gem banked"]);
+    if (d.s2s !== null && d.s2s < 60) out.push(["Vesper Vale is swapped for Ryth", "the spawns are under 60 steps apart"]);
     if (d.altars === 1) out.push(["Vendetta is swapped for Ryth", "one altar tile"]);
     if (d.gems <= 60) out.push(["Prism is swapped for Vendetta", "60 camp gems or fewer, so her bag never grows"]);
     return out;
@@ -985,28 +995,77 @@
   function draftKey(m) { return kind === "pool" ? "map:" + m.name : "gen:" + (m.fam || cur) + ":" + m.seed; }
   function draftUrl(m) { return "api/draft?" + (kind === "pool" ? "map=" + encodeURIComponent(m.name) : "fam=" + encodeURIComponent(m.fam || cur) + "&seed=" + m.seed); }
   function remembered(key) { if (drafts[key]) return drafts[key]; try { var v = JSON.parse(localStorage.getItem("nova-draft:" + key)); if (v && v.length) return (drafts[key] = v); } catch (e) { /* storage blocked */ } return null; }
+  // The draft on this map, champion by champion. m.why is what the bot's own draft reported (scripts/build_why.py for the
+  // official maps, the draft function for generated ones): each champion's value in points of win rate a slot, what each of
+  // nine measurements added, what each named term added, the best lineup by value, every swap rule with this map's number
+  // beside its band, and how each pick got its seat. All nine champions we draft are listed in position; choosing one marks
+  // the numbers that give it its value and its seat, each with a short tag. The sentences are in the tooltips.
+  var N9 = [["Gem income per champion", "low", "high", function (v) { return v.toFixed(1) + " per 100 rounds"; }], ["Gold income per champion", "low", "high", function (v) { return Math.round(v) + " per 100 rounds"; }],
+    ["Camp groups per champion", "few", "many", function (v) { return v.toFixed(1); }], ["Expected game length", "short", "long", function (v) { return Math.round(v).toLocaleString("en-GB") + " rounds"; }],
+    ["Monsters hitting back in a group", "few", "many", function (v) { return v.toFixed(1); }], ["Walk from the camps to an altar", "short", "long", function (v) { return Math.round(v) + " steps"; }],
+    ["Spawn to camp to altar", "short", "long", function (v) { return Math.round(v) + " steps"; }], ["Gems one champion can farm alone", "small share", "large share", function (v) { return Math.round(100 * v) + "%"; }],
+    ["How tightly camps are packed", "loose", "tight", function (v) { return Math.exp(v).toFixed(2) + "× splash"; }]];
+  var TERM = { vendetta_chain: "clusters she can chain", ci_centre: "value in one contested area", dash_profit: "what a dash earns here", dash_time: "slow walking, fast dash", vesper_gold: "her extra third of the gold",
+    willow_golem: "five a side with a golem", gold_free: "no gold on the map", gem_heavy: "gems outweigh gold", no_altar: "no altar a walk reaches" };
+  var HOW = { prism_first: "carry plan works", gold_form: "gold-rich camps", one_source: "one big-monster group holds the gems", no_carry: "lineup had no carry", vesper_marcella: "swap rule", cell: "" };
+  var ORD = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th"], whySel = null, whyFor = null;
+  function statWhen(st) { var s = st[0], lo = st[2], hi = st[3]; // a rule's band, in words, for a tooltip
+    return s === "gold" && hi === 0 ? "the camps pay no gold" : s === "gems" && hi === 0 ? "there are no camp gems" : s === "gems" && lo <= 0 ? "there are " + hi + " camp gems or fewer" : s === "altars" && lo === 1 && hi === 1 ? "there is one altar tile" : s === "s2s" ? "the spawns are under " + hi + " steps apart" :
+      s === "tsup" ? "our side needs " + lo + " rounds or more to yield 1,000 gems" : s + " is " + (lo === hi ? lo : hi >= 9999 ? lo + " or more" : lo <= 0 ? hi + " or fewer" : lo + " to " + hi); }
+  function level(z, lo, hi) { return z <= -0.5 ? lo : z >= 0.5 ? hi : "typical"; }
+  function pp(v) { return (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1); }
+  function whyOrder(w) { // every champion we draft, in position: the picks in order, then the rest by value
+    var picked = w.p.map(function (q) { return q[0]; }), rest = Object.keys(w.c).map(Number).filter(function (id) { return picked.indexOf(id) < 0; }).sort(function (x, y) { return w.c[y][0] - w.c[x][0]; });
+    return { picked: picked, all: picked.concat(rest) }; }
+  function whyMarks(mp, id) { // for the chosen champion: stat -> [state, tag, tooltip] over the thirteen numbers (and a fourteenth some rules test), measurement -> points, and its tags
+    var w = mp.why, c = w.c[id], st = {}, nine = {}, tags = [], sum = c[1], q = w.p.filter(function (x) { return x[0] === id; })[0], lost = w.lost[id], rank = Object.keys(w.c).map(Number).sort(function (x, y) { return w.c[y][0] - w.c[x][0]; }).indexOf(id);
+    var put = function (s, state, tag, tip) { var rk = { gain: 4, loss: 4, use: 3, met: 2, test: 1 }; if (!st[s] || rk[state] > rk[st[s][0]]) st[s] = [state, tag, tip]; };
+    put("team", "use", "table " + pp(c[1]), CHAMP[id][0] + "'s value in a team of " + w.k + ", from the table fitted on our test games");
+    w.r.forEach(function (r) { if ((r[0] !== id && r[1] !== id) || !w.c[r[0]] || !w.c[r[1]]) return; var gives = r[0] === id, other = CHAMP[gives ? r[1] : r[0]][0], fired = w.p.some(function (x) { return x[0] === r[1] && x[1] === "cell" && x[2] === r[0]; });
+      r[3].forEach(function (s) { put(s[0], fired ? (gives ? "loss" : "gain") : r[2] ? "met" : "test", fired ? (gives ? "seat to " : "seat from ") + other : "", (gives ? "Gives its seat to " + other : "Takes " + other + "'s seat") + " when " + statWhen(s) + ". " + (fired ? "Applied on this map." : r[2] ? "True on this map, but the swap was not made." : "Not true on this map.")); if (s[0] === "tsup") st.tsup.push(s[1]); }); });
+    c[2].forEach(function (s) { sum += s[1]; nine[s[0]] = s[1]; });
+    tags.push([ORD[rank] + " of 9 by value", ""]);
+    if (q) tags.push([q[1] ? (q[2] >= 0 && q[1] !== "prism_first" ? "seat from " + CHAMP[q[2]][0] : "picked first") + (HOW[q[1]] ? ": " + HOW[q[1]] : "") : "in the best lineup", q[1] ? "up" : ""]);
+    else tags.push(lost ? ["seat to " + CHAMP[lost[1]][0] + (HOW[lost[0]] ? ": " + HOW[lost[0]] : ""), "dn"] : ["not in the best lineup", ""]);
+    c[3].forEach(function (s) { sum += s[1]; if (Math.abs(s[1]) >= 0.15) tags.push([(TERM[s[0]] || s[0]) + " " + pp(s[1]), s[1] > 0 ? "up" : "dn"]); }); // a term under that is not worth a tag
+    if (Math.abs(c[0] - sum) >= 0.15) tags.push(["set by hand " + pp(c[0] - sum), c[0] - sum > 0 ? "up" : "dn"]);
+    return { st: st, nine: nine, tags: tags };
+  }
+  function whyStrip(mp) { // the nine in position, as buttons
+    var w = mp.why, o = whyOrder(w); if (whyFor !== mp) { whyFor = mp; whySel = w.p.length ? w.p[0][0] : null; }
+    return o.all.map(function (id) { var at = o.picked.indexOf(id);
+      return '<li class="' + (at >= 0 ? "in" : "out") + (id === whySel ? " on" : "") + '"><button type="button" data-why="' + id + '" aria-pressed="' + (id === whySel) + '"><span class="wo">' + (at >= 0 ? at + 1 : "·") + "</span><b>" + CHAMP[id][0] + '</b><span class="wv" title="Its value on this map, in points of win rate a slot">' + pp(w.c[id][0]) + "</span></button></li>"; }).join("");
+  }
+  function whyOpen() { var f = $("mp-whys").closest("details"); return !!(f && f.open); }
   function showPicks(list) {
     $("mp-picks").innerHTML = list.map(function (id, i) {
       var c = CHAMP[id] || ["Champion " + id, ""];
-      return '<li><span class="ord">' + (i + 1) + "</span>" + (c[1] ? '<img src="img/' + c[1] + '.webp" alt="" width="96" height="54" loading="lazy">' : "") + "<strong>" + c[0] + "</strong></li>";
+      return '<li data-why="' + id + '"' + (shown && shown.why && id === whySel && whyOpen() ? ' class="on"' : "") + '><span class="ord">' + (i + 1) + "</span>" + (c[1] ? '<img src="img/' + c[1] + '.webp" alt="" width="96" height="54" loading="lazy">' : "") + "<strong>" + c[0] + "</strong></li>";
     }).join("");
   }
   function picks(m) {
-    var key = draftKey(m), have = remembered(key);
-    if (have) return showPicks(have);
+    var key = draftKey(m), have = m.why ? m.why.p.map(function (q) { return q[0]; }) : remembered(key); // an official map carries its own picks, with the record of its draft
+    if (have && !m.why && drafts[key + ":why"]) { m.why = drafts[key + ":why"]; panel(m); }
+    if (have && (m.why || drafts[key + ":nowhy"])) return showPicks(have);
     $("mp-picks").innerHTML = '<li class="nopick">Drafting: the final version of nova is playing this map.</li>';
-    fetch(draftUrl(m)).then(function (r) { return r.json().then(function (d) { if (!r.ok || !d.picks) throw new Error(d.error || r.status); return d.picks; }); }).then(function (list) {
-      drafts[key] = list; try { localStorage.setItem("nova-draft:" + key, JSON.stringify(list)); } catch (e) { /* storage blocked */ }
-      if (shown === m) showPicks(list);
+    fetch(draftUrl(m)).then(function (r) { return r.json().then(function (d) { if (!r.ok || !d.picks) throw new Error(d.error || r.status); return d; }); }).then(function (d) { var list = d.picks;
+      drafts[key] = list; drafts[key + (d.why ? ":why" : ":nowhy")] = d.why || 1; try { localStorage.setItem("nova-draft:" + key, JSON.stringify(list)); } catch (e) { /* storage blocked */ }
+      if (d.why) m.why = d.why; // the record of this map's draft, for the marks
+      if (shown === m) { if (d.why) panel(m); showPicks(list); }
     }).catch(function () {
-      if (shown === m) $("mp-picks").innerHTML = '<li class="nopick">The draft function could not be reached, so there is no pick order for this map right now.</li>';
+      if (shown === m) $("mp-picks").innerHTML = '<li class="nopick">The draft server could not be reached, so there is no pick order for this map right now.</li>';
     });
   }
   function panel(m) {
-    var d = m.draft;
-    $("mp-draft").innerHTML = FEATS.map(function (f) {
-      var v = d[f[0]]; return "<div><dt>" + f[1] + "</dt><dd>" + (v === null || v === undefined ? "none" : v.toLocaleString() + (f[2] || "")) + "</dd></div>";
-    }).join("");
+    var d = m.draft, w = m.why, mk = null;
+    $("mp-whys").hidden = !w; $("mp-ordnote").hidden = !w; $("mp-wtags").hidden = !w; $("mp-nine-wrap").hidden = !w; $("mp-rules-wrap").hidden = !!w;
+    if (w) { $("mp-whys").innerHTML = whyStrip(m); mk = whySel !== null && w.c[whySel] ? whyMarks(m, whySel) : null;
+      $("mp-wtags").innerHTML = mk ? "<b>" + CHAMP[whySel][0] + "</b>" + mk.tags.map(function (t) { return '<i class="' + t[1] + '">' + t[0] + "</i>"; }).join("") : ""; }
+    var cell = function (label, value, mark) { return "<div" + (mark ? ' class="hit ' + mark[0] + '" title="' + mark[2].replace(/"/g, "&quot;") + '"' : "") + "><dt>" + label + "</dt><dd>" + value + (mark && mark[1] ? "<em>" + mark[1] + "</em>" : "") + "</dd></div>"; };
+    $("mp-draft").innerHTML = FEATS.map(function (f) { var v = d[f[0]]; return cell(f[1], v === null || v === undefined ? "none" : v.toLocaleString("en-GB") + (f[2] || ""), mk && mk.st[f[0]]); }).join("") +
+      (mk && mk.st.tsup ? cell("Rounds our side needs for 1,000 gems", (mk.st.tsup[3] || 0).toLocaleString("en-GB"), mk.st.tsup) : ""); // a fourteenth number, shown only for the champions a rule on it names
+    if (w) $("mp-nine").innerHTML = N9.map(function (f, i) { var v = mk ? mk.nine[i] : undefined;
+      return cell(f[0], f[3](w.x[i]) + " <small>" + level(w.z[i], f[1], f[2]) + "</small>", v === undefined ? null : [v > 0.04 ? "gain" : v < -0.04 ? "loss" : "use", pp(v), "Adds " + pp(v) + " points to " + CHAMP[whySel][0] + "'s value on this map"]); }).join("");
     var r = rules(d);
     $("mp-rules").innerHTML = r.length
       ? "<ul>" + r.map(function (x) { return "<li><strong>" + x[0] + "</strong>: " + x[1] + ".</li>"; }).join("") + "</ul>"
@@ -1015,7 +1074,7 @@
 
   function items() {
     var q = $("mp-q").value.trim().toLowerCase();
-    var all = kind === "family" ? index.families : index.pool.map(function (n) { return { id: n, name: n, desc: "An official map, downloaded from the platform and drawn with its own colour theme.", stress: "" }; });
+    var all = kind === "family" ? index.families : index.pool.map(function (n) { return { id: n, name: n.replace(/^\d+/, "").replace(/[-_]+/g, " ").replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); }), desc: "An official map, downloaded from the platform and drawn with its own colour theme.", stress: "" }; });
     return all.filter(function (f) { return !q || (f.name + " " + f.desc + " " + (f.stress || "")).toLowerCase().indexOf(q) >= 0; });
   }
   function render() {
@@ -1032,8 +1091,8 @@
     Promise.all([load(file), loadSprites()]).then(function (a) {
       if (want !== cur + ":" + idx) return;
       var maps = (live[cur] || []).concat(a[0]), m = maps[idx % maps.length];
-      $("mp-next").hidden = kind !== "family";
-      $("mp-count").textContent = m.w + " × " + m.h + " · " + (kind !== "family" ? "official map" : m.ms !== undefined ? "generated just now on the server in " + m.ms + " ms, seed " + m.seed : "from the bank, seed " + m.seed) + (liveNote ? " · " + liveNote : "");
+      $("mp-next").hidden = kind !== "family"; $("mp-seedbox").hidden = kind !== "family";
+      $("mp-count").textContent = m.w + " × " + m.h + " · " + (kind !== "family" ? "official map" : (m.ms !== undefined ? "generated just now" : "one of the saved examples") + (m.seed !== undefined ? ", seed " + m.seed : "")) + (liveNote ? " · " + liveNote : "");
       $("mp-canvas").setAttribute("aria-label", meta.name + " map, " + m.w + " by " + m.h + " tiles");
       shown = m; hover = pin = null; showTip(); resetView();
       info = analyse(m); draw(m, a[1], (m.seed || cur.length) % 9973, info); sharpCost = 0;
@@ -1047,16 +1106,19 @@
     }).catch(function () { $("mp-count").textContent = "This map file could not be loaded."; $("mp-loading").hidden = true; });
   }
 
-  function newMap() { // ask the server for a brand-new map; fall back to the bank when there is no server
+  function newMap(seed) { // ask the server for a brand-new map, or for the one a given seed makes; fall back to the bank when there is no server
     if (kind !== "family" || !cur) return;
+    var box = $("mp-seed"), raw = box.value.replace(/\D/g, "").slice(0, 10), help = $("mp-seedhelp"); box.value = raw; // digits only; blank means a random map
+    if (raw !== "" && +raw > 2147483647) { box.setAttribute("aria-invalid", "true"); help.textContent = "A seed is a whole number from 0 to 2,147,483,647."; help.classList.add("bad"); return; }
+    box.removeAttribute("aria-invalid"); help.textContent = "Leave blank for a random map."; help.classList.remove("bad"); seed = raw === "" ? null : +raw;
     var fam = cur, btn = $("mp-next"), ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
     btn.disabled = true; btn.textContent = "Generating";
-    fetch("api/genmap?fam=" + encodeURIComponent(fam), ctl ? { signal: ctl.signal } : {}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (m) {
+    fetch("api/genmap?fam=" + encodeURIComponent(fam) + (seed !== null ? "&seed=" + seed : ""), ctl ? { signal: ctl.signal } : {}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (m) {
       if (!m.rows) throw new Error("bad map");
-      m.theme = index.themes[Math.floor(Math.random() * index.themes.length)];
+      m.theme = index.themes[seed !== null ? seed % index.themes.length : Math.floor(Math.random() * index.themes.length)]; // a typed seed always gets the same colours too
       (live[fam] = live[fam] || []).unshift(m); liveNote = ""; if (cur === fam) idx = 0;
-    }).catch(function () { liveNote = "live generator not reachable, showing the bank"; if (cur === fam) idx++; })
-      .then(function () { clearTimeout(timer); btn.disabled = false; btn.textContent = "New map"; render(); });
+    }).catch(function () { liveNote = "the live generator could not be reached"; if (cur === fam) idx++; })
+      .then(function () { clearTimeout(timer); btn.textContent = "New map"; render(); setTimeout(function () { btn.disabled = false; }, 1500); }); // a short pause between maps: each one is a server call
   }
 
   // The map as the Maps tab draws it, for other tabs: a picture plus where each tile centre sits on it.
@@ -1064,16 +1126,21 @@
     return loadSprites().then(function (sp) {
       var keep = [P, composer, bases, glPending, GLR]; GLR = null; // no graphics-card scene is needed for a still picture
       draw(m, sp, (m.w * 31 + m.h) % 9973, analyse(m));
-      var cv = composer("icons", 0), p = P, s = p.w / m.w;
+      var cv = composer("icons", 0), p = P, s = p.w / m.w, comp = composer;
       P = keep[0]; composer = keep[1]; bases = keep[2]; glPending = keep[3]; GLR = keep[4];
-      return { canvas: cv, tile: function (x, y) { return p.at(x * s + s / 2, (m.h - 1 - y) * s + s / 2); }, size: s };
+      // redraw(lod, view, target): the same scene again at another view, for a replay that zooms in. lod is "icons" or "sprites";
+      // view is { scale, tx, ty, w, h, skip } in the target's pixels. The scene's own camera is put back for the call.
+      var redraw = function (lod, view, target) { var kp = P, kc = composer; P = p; composer = comp; try { return comp(lod, 0, view, target); } finally { P = kp; composer = kc; } };
+      var units = []; m.rows.forEach(function (row, y) { for (var x = 0; x < m.w; x++) if (token.size(row[x])) units.push([x, y, row[x], token.size(row[x])]); }); // every camp and altar: [x, y, letter, token radius in tiles], nearest row first
+      return { canvas: cv, tile: function (x, y) { return p.at(x * s + s / 2, (m.h - 1 - y) * s + s / 2); }, size: s, redraw: redraw, units: units };
     });
   }
-  window.NovaMaps = { picture: picture, start: function () {
+  window.NovaMaps = { picture: picture, token: token, start: function () {
     $("mp-kind").addEventListener("change", function () { kind = this.value; cur = null; idx = 0; cache = {}; liveNote = ""; if (index) render(); });
     $("mp-q").addEventListener("input", function () { if (index) render(); });
     $("mp-list").addEventListener("click", function (e) { var b = e.target.closest("[data-fam]"); if (b) { cur = b.dataset.fam; idx = 0; liveNote = ""; render(); } });
-    $("mp-next").addEventListener("click", newMap);
+    $("mp-next").addEventListener("click", function () { newMap(); });
+    $("mp-seed").addEventListener("input", function () { var v = this.value.replace(/\D/g, "").slice(0, 10); if (v !== this.value) this.value = v; this.removeAttribute("aria-invalid"); $("mp-seedhelp").textContent = "Leave blank for a random map."; $("mp-seedhelp").classList.remove("bad"); });
     $("mp-rand").addEventListener("click", function () {
       if (!index) return; kind = "family"; $("mp-kind").value = "family"; $("mp-q").value = ""; cache = {}; liveNote = "";
       var f = index.families[Math.floor(Math.random() * index.families.length)]; cur = f.id; idx = Math.floor(Math.random() * f.n); render();
@@ -1132,8 +1199,13 @@
         var found = null; for (var y = 0; y < shown.h && !found; y++) for (var x = 0; x < shown.w; x++) if (shown.rows[y][x] === "A") { found = { x: x, y: y }; break; }
         if (found) pin = found;
       } showTip(); paint(); if (glOn) glKick(); }); });
+    $("maps").addEventListener("click", function (e) { var t = e.target.closest("[data-why]"); if (!t || !shown || !shown.why) return; whySel = +t.dataset.why; if (t.closest("#mp-picks")) $("mp-whys").closest("details").open = true; panel(shown); showPicks(shown.why.p.map(function (q) { return q[0]; })); });
+    $("mp-whys").closest("details").addEventListener("toggle", function () { if (shown && shown.why) showPicks(shown.why.p.map(function (q) { return q[0]; })); }); // choose a champion: its card opens and the numbers its seat depends on are marked
+    document.addEventListener("click", function (e) { var l = e.target.closest && e.target.closest("[data-walkfield]"), n = 0; if (!l) return; // a link beside a claim on another tab opens the map with its walk field on (and the dash or the crystal hop, if the link names them)
+      var go = function () { if (!(shown && info) && ++n < 40) return setTimeout(go, 150); [["mp-heat", true], ["mp-dash", /dash/.test(l.dataset.walkfield)], ["mp-hop", /hop/.test(l.dataset.walkfield)]].forEach(function (q) { var el = $(q[0]); if (el.checked !== q[1]) { el.checked = q[1]; el.dispatchEvent(new Event("change")); } }); $("mp-frame").scrollIntoView({ block: "center", behavior: "smooth" }); };
+      setTimeout(go, 60); });
     setInterval(function () { // the breeze, close up
-      if (STILL || !breeze || !shown || !settled || drag || goal || document.hidden || !document.getElementById("maps").classList.contains("active")) return;
+      if (STILL || !breeze || !glOn || !shown || !settled || drag || goal || document.hidden || !document.getElementById("maps").classList.contains("active")) return;
       if (!$("mp-sharp").classList.contains("on") || (rest.kind !== "sway" && rest.kind !== "patch") || performance.now() - sharpAt < 100) return;
       var t = performance.now(); sharpen("tick");
       requestAnimationFrame(function () { requestAnimationFrame(function () { // did that frame reach the screen promptly?
@@ -1141,8 +1213,6 @@
         if (slowRun >= 8) { slowRun = 0; setBreeze(false, "Turned off because this device was struggling to animate it. Click to turn it back on."); }
       }); });
     }, 40);
-    $("mp-breeze").checked = breeze;
-    $("mp-breeze").addEventListener("change", function () { slowRun = 0; glSeen = 0; glEma = 16; glLast = 0; setBreeze(this.checked); });
     // The wheel zooms only after a click on the map, so scrolling the page past it is never hijacked.
     var active = false, hintT = 0;
     var setActive = function (on) { active = on; fr.classList.toggle("live", on); if (on) $("mp-wheel").hidden = true; showTip(); };
@@ -1157,6 +1227,6 @@
         index = d; $("mp-kind").options[1].textContent = "Official maps (" + d.pool.length + ")";
         render();
       })
-      .catch(function () { $("mp-name").textContent = "Maps could not be loaded"; $("mp-desc").textContent = "Serve the site over http (python3 site/scripts/dev_server.py) so the map files can be fetched."; });
+      .catch(function () { $("mp-name").textContent = "Maps could not be loaded"; $("mp-desc").textContent = "The map files could not be fetched. Reload the page to try again."; });
   } };
 })();

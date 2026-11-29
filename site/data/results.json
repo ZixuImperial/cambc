@@ -3,7 +3,7 @@
  "total": 831,
  "us": {
   "rank": 4,
-  "rating": 2771,
+  "rating": 2770,
   "matches": 4134,
   "peak": {
    "rating": 2828,
@@ -55,7 +55,7 @@
    "name": "Finals",
    "field": "16 teams",
    "place": "5th-6th",
-   "note": "Seeded 4th. Won two series, lost two, and went out level with test4.",
+   "note": "Seeded 4th. Won two series, lost two, and went out level with the team called test4.",
    "date": "18 Nov",
    "tone": "top"
   }
@@ -88,7 +88,7 @@
   {
    "rank": 4,
    "name": "BattleCats",
-   "rating": 2771,
+   "rating": 2770,
    "matches": 4134,
    "route": "UK",
    "us": true
@@ -320,7 +320,7 @@
        ]
       },
       {
-       "round": "Final reset",
+       "round": "Final reset (played only if the losers-bracket team wins the first final)",
        "matches": [
         {
          "a": "prism best fih",
@@ -489,7 +489,7 @@
      "Round 6",
      "Round 7",
      "Grand final",
-     "Final reset"
+     "Final reset (played only if the losers-bracket team wins the first final)"
     ],
     "labels": [
      {
@@ -1036,7 +1036,7 @@
        ]
       },
       {
-       "round": "Final reset",
+       "round": "Final reset (played only if the losers-bracket team wins the first final)",
        "matches": [
         {
          "a": "BattleCats",
@@ -1119,7 +1119,7 @@
      "Round 14",
      "Round 15",
      "Grand final",
-     "Final reset"
+     "Final reset (played only if the losers-bracket team wins the first final)"
     ],
     "labels": [
      {

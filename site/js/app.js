@@ -1,30 +1,41 @@
 // Router, theme switch and start-up.
 (function () {
-  var root = document.documentElement, VIEWS = ["overview", "basics", "games", "results", "season", "maps", "process", "rules", "play", "lessons"];
+  var root = document.documentElement, VIEWS = ["overview", "basics", "games", "results", "strategy", "tricks", "process", "maps", "sandbox", "lessons"];
   root.classList.add("js");
 
   function show() {
     var id = (location.hash || "#overview").slice(1), spot = null;
-    if (VIEWS.indexOf(id) < 0) { spot = document.getElementById(id); var sec = spot && spot.closest(".view"); id = sec ? sec.id : "overview"; } // a link to a section inside a tab
+    if (VIEWS.indexOf(id) < 0) { spot = document.getElementById(id); var sec = spot && spot.closest(".view"); id = sec && VIEWS.indexOf(sec.id) >= 0 ? sec.id : "overview"; if (id === "overview") spot = null; } // a link to a section inside a tab
     VIEWS.forEach(function (v) { document.getElementById(v).classList.toggle("active", v === id); });
     document.querySelectorAll("#tabs a").forEach(function (a) {
       if (a.getAttribute("href") === "#" + id) { a.setAttribute("aria-current", "page"); var bar = a.parentNode; bar.scrollLeft = a.offsetLeft - bar.clientWidth / 2 + a.offsetWidth / 2; } else a.removeAttribute("aria-current");
     });
     var cur = document.querySelector('#tabs a[aria-current]'); document.title = (cur ? cur.textContent + " · " : "") + "nova postmortem";
+    for (var d = spot && spot.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) d.open = true; // a link into a fold opens it
     if (spot) { spot.scrollIntoView({ block: "start" }); setTimeout(function () { spot.scrollIntoView({ block: "start" }); }, 700); } else window.scrollTo(0, 0); // again once the tab has drawn and its height is known
   }
   window.addEventListener("hashchange", show);
+  // Depth sits behind folds (details.fold.more). Each tab that has some gets one control in its own navigation to open or close all of them.
+  document.querySelectorAll(".view").forEach(function (v) {
+    var folds = v.querySelectorAll("details.fold.more"), nav = v.querySelector("nav.toc"); if (!folds.length || !nav) return;
+    var b = document.createElement("button"); b.type = "button"; b.className = "foldall"; b.setAttribute("aria-pressed", "false"); b.textContent = "Open all detail";
+    b.addEventListener("click", function () { var on = b.getAttribute("aria-pressed") !== "true"; folds.forEach(function (f) { f.open = on; }); b.setAttribute("aria-pressed", on); b.textContent = on ? "Close all detail" : "Open all detail"; });
+    nav.appendChild(b);
+  });
 
   function isDark() {
     var t = root.getAttribute("data-theme");
     return t ? t === "dark" : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
   }
   try { var saved = localStorage.getItem("nova-theme"); if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved); } catch (e) { /* storage blocked */ }
+  function themeLabel() { document.getElementById("theme").textContent = isDark() ? "Light mode" : "Dark mode"; } // names the mode the button switches to
+  themeLabel();
   document.getElementById("theme").addEventListener("click", function () {
     var next = isDark() ? "light" : "dark";
     root.setAttribute("data-theme", next);
     try { localStorage.setItem("nova-theme", next); } catch (e) { /* storage blocked */ }
     document.dispatchEvent(new Event("nova:theme"));
+    themeLabel();
   });
 
   // Tournament and ladder facts pulled from the platform (data/results.json).
@@ -34,17 +45,16 @@
     document.getElementById("events").innerHTML = d.tournaments.map(function (t) { // one card per event, in date order
       return '<li class="' + esc(t.tone || "") + '"><span class="when">' + esc(t.date) + "</span><b>" + esc(t.name) + '</b><strong>' + esc(t.place) + "</strong><small>" + esc(t.field) + "</small><p>" + esc(t.note) + "</p></li>"; }).join("");
     var h = "";
-    if (d.us) h += "<p>On the ladder BattleCats finished with a rating of " + d.us.rating.toLocaleString() + " after " + d.us.matches.toLocaleString() + " ranked matches, rank " + d.us.rank + " of " + d.total + (d.us.peak ? ". Its peak was " + d.us.peak.rating.toLocaleString() + ", rank " + d.us.peak.rank : "") + ".</p>";
+    if (d.us) h += "<p>On the ladder BattleCats finished with a rating of " + d.us.rating.toLocaleString("en-GB") + " after " + d.us.matches.toLocaleString("en-GB") + " ranked matches, rank " + d.us.rank + " of " + d.total + (d.us.peak ? ". Its peak was " + d.us.peak.rating.toLocaleString("en-GB") + ", rank " + d.us.peak.rank : "") + ".</p>";
     if (d.finalists && d.finalists.length) {
       var top = Math.max.apply(null, d.finalists.map(function (f) { return f.rating; })), low = Math.min.apply(null, d.finalists.map(function (f) { return f.rating; })) - 100;
       h += "<h4>The 16 finalists, by ladder rank among all " + d.total + " teams</h4>" + '<div class="tblwrap"><table><thead><tr><th>Ladder rank</th><th>Team</th><th>Route</th><th>Rating</th><th></th></tr></thead><tbody>' +
         d.finalists.map(function (f) {
-          return "<tr" + (f.us ? ' class="us"' : "") + '><td class="n">' + f.rank + "</td><td>" + esc(f.name) + "</td><td>" + esc(f.route) + '</td><td class="n">' + f.rating.toLocaleString() + '</td><td class="barcell"><div class="track"><div class="fill' + (f.us ? " usf" : " sh") + '" style="width:' + Math.round(100 * (f.rating - low) / (top - low)) + '%"></div></div></td></tr>';
+          return "<tr" + (f.us ? ' class="us"' : "") + '><td class="n">' + f.rank + "</td><td>" + esc(f.name) + "</td><td>" + esc(f.route) + '</td><td class="n">' + f.rating.toLocaleString("en-GB") + '</td><td class="barcell"><div class="track"><div class="fill' + (f.us ? " usf" : " sh") + '" style="width:' + Math.round(100 * (f.rating - low) / (top - low)) + '%"></div></div></td></tr>';
         }).join("") + '</tbody></table></div><p class="hint">Ladder rank comes from ranked matches and is separate from the finals result. These are the ratings when the ladder froze.</p>';
     }
     document.getElementById("tournaments").innerHTML = h;
-    // Optional extras in results.json: "links": [{ "label", "url" }] and "brackets": [{ "title", "note", "groups": [{ "title", "rounds": [{ "round", "matches": [{ "a", "b", "score", "winner" }] }] }], "placings" }].
-    if (d.links && d.links.length) document.getElementById("finals-links").innerHTML = '<p class="linkrow">' + d.links.map(function (l) { return '<a class="b small" href="' + esc(l.url).replace(/"/g, "&quot;") + '" target="_blank" rel="noopener">' + esc(l.label) + "</a>"; }).join("") + "</p>";
+    // Optional in results.json: "brackets": [{ "title", "note", "groups": [{ "title", "rounds": [{ "round", "matches": [{ "a", "b", "score", "winner" }] }] }], "placings" }].
     if (d.brackets && d.brackets.length) {
       var row = function (t, sd, sc, won) { return '<span class="' + (won ? "won" : "") + (t === "BattleCats" ? " us" : "") + '">' + (sd ? "<i>#" + sd + "</i>" : "") + "<em>" + esc(t) + "</em><b>" + esc(sc) + "</b></span>"; };
       var tie = function (m, extra) {
@@ -82,13 +92,6 @@
     if (String(fixed) !== el.value) { el.value = fixed; el.dispatchEvent(new Event("input", { bubbles: true })); }
   });
 
-  // Champion roster filter on the Rules tab.
-  var cf = document.getElementById("champ-filter");
-  if (cf) cf.addEventListener("click", function (e) {
-    var b = e.target.closest("[data-f]"); if (!b) return; var f = b.dataset.f;
-    cf.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
-    document.querySelectorAll(".champ").forEach(function (c) { c.hidden = f !== "all" && (" " + c.dataset.attack + " " + c.dataset.kit + " ").indexOf(" " + f + " ") < 0; });
-  });
 
   // The finals recording: a poster first, the YouTube player only once it is asked for.
   var yt = document.getElementById("yt");
@@ -97,6 +100,24 @@
     yt.innerHTML = '<iframe src="https://www.youtube.com/embed/' + yt.dataset.id + '?autoplay=1&rel=0" title="Cambridge Battlecode 2026 finals" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
   });
 
-  window.NovaGame.start(); window.NovaRules.start(); window.NovaMaps.start(); window.NovaProcess.start(); window.NovaGames.start(); window.NovaElo.start();
+  // Previous and next tab at the foot of every tab, in the order of the tab bar.
+  VIEWS.forEach(function (v, i) {
+    var view = document.getElementById(v), label = function (id) { var t = document.querySelector('#tabs a[href="#' + id + '"]'); return t ? t.textContent : id; };
+    var nav = document.createElement("nav"); nav.className = "pager"; nav.setAttribute("aria-label", "Previous and next tab");
+    nav.innerHTML = (i > 0 ? '<a class="pg-prev" href="#' + VIEWS[i - 1] + '"><i aria-hidden="true">\u2190</i><span><small>Previous</small><b>' + label(VIEWS[i - 1]) + "</b></span></a>" : "<span></span>") +
+      '<a class="pg-top" href="#' + v + '">Back to top</a>' +
+      (i + 1 < VIEWS.length ? '<a class="pg-next" href="#' + VIEWS[i + 1] + '"><span><small>Next</small><b>' + label(VIEWS[i + 1]) + '</b></span><i aria-hidden="true">\u2192</i></a>' : "<span></span>");
+    nav.querySelector(".pg-top").addEventListener("click", function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    view.appendChild(nav);
+  });
+  window.NovaRules.start(); window.NovaSandbox.start(); window.NovaMaps.start(); window.NovaProcess.start(); window.NovaGames.start(); window.NovaElo.start();
+  // The process loop (.loop) lights up once, in order, when it scrolls into view.
+  if ("IntersectionObserver" in window && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+    var seq = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("play"); seq.unobserve(e.target); } }); }, { threshold: 0.5 });
+    document.querySelectorAll(".loop").forEach(function (el) { // only where the order is the point; before-and-after strips read at a glance and stay still
+      var n = 0; el.querySelectorAll("li").forEach(function (c) { c.style.setProperty("--i", n++); });
+      el.classList.add("anim"); seq.observe(el);
+    });
+  } window.NovaThink.start();
   show();
 })();
