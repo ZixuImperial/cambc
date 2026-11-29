@@ -28,8 +28,11 @@
     return t ? t === "dark" : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
   }
   try { var saved = localStorage.getItem("nova-theme"); if (saved === "dark" || saved === "light") root.setAttribute("data-theme", saved); } catch (e) { /* storage blocked */ }
-  function themeLabel() { document.getElementById("theme").textContent = isDark() ? "Light mode" : "Dark mode"; } // names the mode the button switches to
+  var tint = document.querySelector('meta[name="theme-color"]'), osDark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function themeLabel() { document.getElementById("theme").textContent = isDark() ? "Light mode" : "Dark mode"; // names the mode the button switches to
+    var bg = getComputedStyle(root).getPropertyValue("--bg").trim(); if (tint && bg) tint.setAttribute("content", bg); } // a phone's toolbar takes the page's colour in either mode. The accent written in the page is for link previews, which run no script
   themeLabel();
+  if (osDark && osDark.addEventListener) osDark.addEventListener("change", themeLabel);
   document.getElementById("theme").addEventListener("click", function () {
     var next = isDark() ? "light" : "dark";
     root.setAttribute("data-theme", next);
